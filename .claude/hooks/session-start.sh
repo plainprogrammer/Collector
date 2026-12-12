@@ -52,6 +52,7 @@ if [ ! -x "$RBENV_ROOT/versions/$RUBY_VERSION/bin/ruby" ]; then
     # older one and pin the tarball's checksum (from https://cache.ruby-lang.org/pub/ruby/index.txt).
     case "$RUBY_VERSION" in
       4.0.7) sha256="911ace20f90d068ca0e4dda6d0e4f0f81e52e52f2dd4f4004c721e253412e82d" ;;
+      4.0.10) sha256="b53eef3371fa5d3e3b74340edcd015f06d5d8853968d4e539a5264fce41ed9f1" ;;
       *) echo "No ruby-build definition or pinned checksum for Ruby $RUBY_VERSION; update this hook." >&2; exit 1 ;;
     esac
     base="$(ls "$definitions" | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)"
@@ -62,7 +63,7 @@ if [ ! -x "$RBENV_ROOT/versions/$RUBY_VERSION/bin/ruby" ]; then
   MAKE_OPTS="-j$(nproc)" RUBY_CONFIGURE_OPTS="--disable-install-doc" \
     "$RBENV_ROOT/plugins/ruby-build/bin/ruby-build" "$build_definition" "$RBENV_ROOT/versions/$RUBY_VERSION"
 fi
-# .ruby-version names the version "ruby-4.0.7", which is the directory name rbenv looks for.
+# .ruby-version names the version "ruby-4.0.10", which is the directory name rbenv looks for.
 pinned="$(tr -d '[:space:]' < .ruby-version)"
 [ "$pinned" = "$RUBY_VERSION" ] || ln -sfn "$RBENV_ROOT/versions/$RUBY_VERSION" "$RBENV_ROOT/versions/$pinned"
 rbenv rehash
