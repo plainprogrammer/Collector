@@ -15,7 +15,7 @@ Cable, all backed by SQLite.
 
 ## Requirements
 
-- Ruby 4.0.7 (see `.ruby-version`)
+- Ruby 4.0.10 (see `.ruby-version`)
 - SQLite is provided by the `sqlite3` gem; no separate database server is needed
 - Firefox, for the system specs (run headless)
 - libvips, for Active Storage image variants (ADR 0013): `sudo dnf install vips` on Fedora,
