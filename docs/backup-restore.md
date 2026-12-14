@@ -4,7 +4,7 @@ How the backup file made by `bin/rails "backup:create[DIRECTORY]"` is laid out, 
 
 ## The file
 
-`collector-backup-YYYYMMDDTHHMMSSZ.tar.gz`: the UTC time the backup started, to the second, with no colon (a colon breaks `docker cp`, `scp` and Windows shares). While it is being made it has a `.partial` name ending in a random part; only a finished, verified backup is linked to the final name, and a final name is never replaced.
+`wyrms-hoard-backup-YYYYMMDDTHHMMSSZ.tar.gz`: the UTC time the backup started, to the second, with no colon (a colon breaks `docker cp`, `scp` and Windows shares). While it is being made it has a `.partial` name ending in a random part; only a finished, verified backup is linked to the final name, and a final name is never replaced.
 
 It is a gzip-compressed tar of these files, in this order, each mode 0600 (backup format version 2, spec 081 decision 6):
 
@@ -43,7 +43,7 @@ In this order, before it changes the volume: the volume is empty (none of the fi
 You don't need Collector to open a backup:
 
 ```sh
-tar -xzf collector-backup-20261021T142100Z.tar.gz        # manifest.json, primary.sqlite3 and prices.sqlite3
+tar -xzf wyrms-hoard-backup-20261021T142100Z.tar.gz        # manifest.json, primary.sqlite3 and prices.sqlite3
 cat manifest.json
 sha256sum primary.sqlite3 prices.sqlite3                 # the manifest's snapshot_sha256 and prices.snapshot_sha256
 sqlite3 primary.sqlite3 "PRAGMA integrity_check;"        # ok

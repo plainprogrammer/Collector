@@ -63,7 +63,7 @@ Neighbouring areas: the backup that holds the prices database, its format and it
 
 There is no prices page until #367, so a daily failure shows in three places and has one standing cause worth knowing (spec 089 decision 7, Gate A, 2026-11-13):
 
-- **One Failed job a day** under `/admin/jobs` (`Prices::RefreshJob`, queue `sync`), whose exception says what happened: `Prices::Refresh::GuardError` with how many of how many prices the file lacked, or `no valid quotes`; `Zlib::Error` for a cut-short or corrupt file; `Catalog::Sources::ConfigurationError` naming an unsupported `COLLECTOR_MTG_LANGUAGES` code. Solid Queue's hourly clearing removes only finished jobs, so an admin discards a failed job by hand.
+- **One Failed job a day** under `/admin/jobs` (`Prices::RefreshJob`, queue `sync`), whose exception says what happened: `Prices::Refresh::GuardError` with how many of how many prices the file lacked, or `no valid quotes`; `Zlib::Error` for a cut-short or corrupt file; `Catalog::Sources::ConfigurationError` naming an unsupported `WYRMS_HOARD_MTG_LANGUAGES` code. Solid Queue's hourly clearing removes only finished jobs, so an admin discards a failed job by hand.
 - **A failed run row** in `price_refresh_runs` (read with `bin/rails runner`) with the same text in `error` and the counts so far; changes written before the failure stand, and nothing was removed.
 - **A standing ceiling breach.** A real, lasting drop above `MAX_REMOVED_SHARE` of the market's prices is refused every day until that constant moves; it is a first guess until #366's run records measure the daily share of prices that disappear. A truncated or damaged file fixes itself with the next day's file. The "as of" label lags while no run finishes.
 
