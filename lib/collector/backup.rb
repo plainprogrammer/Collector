@@ -7,6 +7,10 @@ require "sqlite3"
 require "zlib"
 require "rubygems/package"
 
+# The application's code under `lib/collector/` that isn't a model, controller or job: the operator's backup,
+# restore and start check, settings read at boot, build facts and third-party licences, the OCR engine's fetch, the
+# scanner's findings, and development and CI tooling. Some of it is required by path and never autoloaded; each
+# class's own comment says which.
 module Collector
   module Backup
     # The databases a backup holds, by configuration name, and the archive entry each is stored as, in archive order
