@@ -19,6 +19,14 @@ RSpec.describe Collector::CiGroups do
       expect(described_class.parse([ "rspec", "2/4" ])).to have_attributes(group: :rspec, index: 2, total: 4)
     end
 
+    it "selects the whole suite in one process (spec 093 decision 2)" do
+      expect(described_class.parse([ "rspec", "serial" ])).to have_attributes(group: :serial, index: nil, total: nil)
+    end
+
+    it "selects the fast tier (spec 093 decision 2)" do
+      expect(described_class.parse([ "fast" ])).to have_attributes(group: :fast, index: nil, total: nil)
+    end
+
     [ [ "rspec", "5/4" ], [ "rspec", "0/4" ], [ "rspec", "1/0" ], [ "rspec", "a/b" ],
       [ "lint" ], [ "checks", "1/2" ], [ "rspec", "1/2", "x" ] ].each do |argv|
       it "refuses #{argv.join(' ').inspect} and names the accepted forms (AC-1.6)", :aggregate_failures do

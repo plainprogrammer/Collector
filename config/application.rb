@@ -31,8 +31,11 @@ module Collector
     # collector/backup is the operator's backup and restore (spec 030): required by path before the app boots, never autoloaded.
     # collector/ci_groups, collector/ci_shard and collector/push_scope are bin/ci's and the pre-push hook's development
     # tooling (spec 035): required by path, never autoloaded.
+    # collector/ci_workers, ci_lock, ci_worker_run and ci_worker_databases are bin/ci's parallel workers (spec 093);
+    # collector/test_worker is read by config/environments/test.rb before the app loads, and collector/setup_steps by
+    # bin/setup (spec 093): all required by path, never autoloaded.
     # collector/start_check is the container's start check (spec 086): required by path from lib/tasks/start.rake, never autoloaded.
-    config.autoload_lib(ignore: %w[assets tasks collector/backup.rb collector/backup collector/ci_groups.rb collector/ci_shard.rb collector/push_scope.rb collector/start_check.rb])
+    config.autoload_lib(ignore: %w[assets tasks collector/backup.rb collector/backup collector/ci_groups.rb collector/ci_shard.rb collector/push_scope.rb collector/ci_workers.rb collector/ci_lock.rb collector/ci_worker_run.rb collector/ci_worker_databases.rb collector/test_worker.rb collector/setup_steps.rb collector/start_check.rb])
 
     # Configuration for the application, engines, and railties goes here.
     #
