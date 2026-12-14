@@ -18,3 +18,5 @@ Task T2.3: complete — commits fca674f7..fca674f7 — tests: plan search empty;
 Task T2.4: complete — commits fca674f7..fca674f7 — tests: 4 ignored warnings re-fingerprinted; Brakeman exit 0
 Task T2.5: complete — commits c762ba99..c762ba99 — tests: 8 examples, 0 failures
 Task T2.6: complete — commits e158386b..e158386b — tests: bin/ci passed, 5283 examples, 0 failures, 1 pending; manual AC-2.3 (all assets 200), AC-2.7 (stale token refused once, sign-in kept, fresh token accepted), AC-2.8 (Button preview styled)
+Wave 3: check — files disjoint: no; deps earlier-wave: yes
+Ruling: Phase 3 (pull request C, #437) runs its three implementers one at a time, in place on 092-rename-operator-contract (T3.1-T3.3, then T3.4-T3.6, then T3.7-T3.8); the coordinator runs T3.9 — T3.2, T3.3 and T3.7 share bin/image-smoke, compose.yaml, config/deploy.yml and ci.yml, and T3.6 and T3.7 share spec/script/upgrade/harness_spec.rb — wall time only
