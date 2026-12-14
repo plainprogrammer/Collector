@@ -57,6 +57,9 @@ module BackupHelpers
   RUBY
   Seed = Data.define(:user, :entries, :lots, :values)
 
+  # The example's scratch directory, made on first use; {#remove_scratch!} deletes it.
+  #
+  # @return [Pathname]
   def scratch_root = (@scratch_root ||= Pathname(Dir.mktmpdir("collector-backup-spec")))
 
   # A directory under the example's scratch root, created. Several names make several directories.
@@ -81,6 +84,9 @@ module BackupHelpers
   def instance_database = Collector::Backup::Databases.configured.primary
   # The test environment's prices database file, beside instance_database (spec 081 decision 12).
   def instance_prices_database = Collector::Backup::Databases.configured.prices
+  # The primary's schema versions as this release's migrations name them, what a restore compares a backup's with.
+  #
+  # @return [Array<String>]
   def release_versions = Collector::Backup.release_schema_versions
 
   # The examples' clock: the second a backup is taken (decision 5's file name).
@@ -119,6 +125,13 @@ module BackupHelpers
     Collector::Backup::Create.new(directory: into, source:, prices_source:, clock:, **options).call.path
   end
 
+  # Restores +file+ onto +volume+ through Collector::Backup::Restore as the rake task does, with this release's versions.
+  #
+  # @param file [Pathname, String] a backup file
+  # @param volume [Pathname] the directory to restore onto, a fresh scratch directory by default
+  # @param options [Hash] further Restore options, such as +free_space:+ or +checkpoint:+
+  # @return [Collector::Backup::Restore::Result]
+  # @raise [Collector::Backup::Refusal] when the restore refuses
   def restore_backup(file, volume: scratch("volume"), **options)
     Collector::Backup::Restore.new(file:, databases: databases_for(volume), release_versions:, **options).call
   end
