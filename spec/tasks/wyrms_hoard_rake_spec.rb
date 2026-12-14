@@ -20,13 +20,13 @@ RSpec.describe "collector:user", type: :task do
     $stdout, $stderr = original_out, original_err
   end
 
-  it "uses COLLECTOR_PASSWORD and never prints it", :aggregate_failures do
-    ENV["COLLECTOR_PASSWORD"] = "from the environment"
+  it "uses WYRMS_HOARD_PASSWORD and never prints it", :aggregate_failures do
+    ENV["WYRMS_HOARD_PASSWORD"] = "from the environment"
     output = run_task("owner@example.test")
     expect(User.find_by(email_address: "owner@example.test").authenticate("from the environment")).to be_truthy
     expect(output).to include("Created admin owner@example.test").and not_include("from the environment")
   ensure
-    ENV.delete("COLLECTOR_PASSWORD")
+    ENV.delete("WYRMS_HOARD_PASSWORD")
   end
 
   it "prompts for the password in a terminal without echoing it", :aggregate_failures do

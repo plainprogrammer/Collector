@@ -115,7 +115,7 @@ RSpec.describe "post-checkout hook", :git_sandbox do
       fake = put_on_path("mise", "#!/bin/sh\necho \"$@\" > mise-ran.txt\nshift 2\nexec \"$@\"\n")
       FileUtils.mkdir_p(File.join(dir, "elsewhere"))
       FileUtils.mv(fake, File.join(dir, "elsewhere/mise"))
-      add_worktree(env: { "PATH" => minimal_path, "COLLECTOR_MISE_SEARCH" => File.join(dir, "elsewhere") })
+      add_worktree(env: { "PATH" => minimal_path, "WYRMS_HOARD_MISE_SEARCH" => File.join(dir, "elsewhere") })
       expect(File.read(File.join(worktree, "mise-ran.txt")).strip).to eq("exec -- bin/setup --skip-server")
       expect(File.read(File.join(worktree, "setup-ran.txt")).strip).to eq("--skip-server")
     end
@@ -124,7 +124,7 @@ RSpec.describe "post-checkout hook", :git_sandbox do
       without_mise = ENV.fetch("PATH").split(File::PATH_SEPARATOR).reject { File.executable?(File.join(it, "mise")) }
       git_path = Open3.capture2("sh", "-c", "command -v git").first.strip
       File.symlink(git_path, File.join(bin_dir, "git"))
-      add_worktree(env: { "PATH" => [ bin_dir, *without_mise ].join(File::PATH_SEPARATOR), "COLLECTOR_MISE_SEARCH" => File.join(dir, "empty") })
+      add_worktree(env: { "PATH" => [ bin_dir, *without_mise ].join(File::PATH_SEPARATOR), "WYRMS_HOARD_MISE_SEARCH" => File.join(dir, "empty") })
       expect(File.read(File.join(worktree, "setup-ran.txt")).strip).to eq("--skip-server")
     end
   end

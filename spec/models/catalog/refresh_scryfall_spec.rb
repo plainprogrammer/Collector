@@ -114,7 +114,7 @@ RSpec.describe Catalog::Refresh, type: :model do
   end
 
   context "when Japanese is configured" do
-    let(:env) { { "COLLECTOR_MTG_LANGUAGES" => "ja" } }
+    let(:env) { { "WYRMS_HOARD_MTG_LANGUAGES" => "ja" } }
 
     it "also ingests Japanese printings and never digital-only ones", :aggregate_failures do
       stub_scryfall(cards:, type: "all_cards")

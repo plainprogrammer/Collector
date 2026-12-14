@@ -19,7 +19,7 @@ RSpec.describe WyrmsHoard::DevCertificate do
 
   describe "DIR" do
     it "defaults outside the repository" do
-      expect(described_class::DIR).to eq(ENV.fetch("COLLECTOR_DEV_CERT_DIR", File.expand_path("~/.local/share/collector-dev-https")))
+      expect(described_class::DIR).to eq(ENV.fetch("WYRMS_HOARD_DEV_CERT_DIR", File.expand_path("~/.local/share/collector-dev-https")))
     end
   end
 

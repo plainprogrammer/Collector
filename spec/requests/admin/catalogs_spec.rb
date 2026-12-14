@@ -329,7 +329,7 @@ RSpec.describe "Admin catalog page", :solid_queue, type: :request do
       it "says art matching is off, with the setting and no button (AC-4.6)", :aggregate_failures do
         get admin_catalog_path
 
-        expect(text(section("art_index"))).to eq("Art index Art matching is off. Set COLLECTOR_MTG_ART_MATCHING=true to turn it on.")
+        expect(text(section("art_index"))).to eq("Art index Art matching is off. Set WYRMS_HOARD_MTG_ART_MATCHING=true to turn it on.")
         expect(section("art_index").at_css("button")).to be_nil
       end
 

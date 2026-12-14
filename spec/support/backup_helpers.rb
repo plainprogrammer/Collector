@@ -12,7 +12,7 @@ module BackupHelpers
     "queue" => "production_queue.sqlite3", "cable" => "production_cable.sqlite3", "prices" => "production_prices.sqlite3" }.freeze
   SECRETS = { "SECRET_KEY_BASE" => "sk-recognisable-secret-key-base-value-30303",
     "RAILS_MASTER_KEY" => "mk-recognisable-master-key-value-40404",
-    "COLLECTOR_TRUSTED_PROXIES" => "198.51.100.77" }.freeze
+    "WYRMS_HOARD_TRUSTED_PROXIES" => "198.51.100.77" }.freeze
   # The app's writers for AC-1.2, AC-1.3 and AC-4.8, as a script for a child process with a connection of its own, so that nothing of
   # the backup's process (its Ruby threads, its Active Record pool) can stand in for contention. Each commit is logged as
   # "kind started finished account_id" in wall-clock seconds, and a file's appearance stops it.

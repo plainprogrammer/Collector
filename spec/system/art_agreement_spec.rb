@@ -2,13 +2,13 @@ require "rails_helper"
 
 # Spec 011 AC-8.2: the shipped build and the shipped page fingerprint the same Scryfall small images to 0 bits, on the 134
 # artworks spec 010 checked. Opt-in, so the gating suite never needs Scryfall images. Run on the desktop before the sitting:
-#   COLLECTOR_ART_AGREEMENT=~/card-scanner-corpus/art-cache bin/rspec spec/system/art_agreement_spec.rb
+#   WYRMS_HOARD_ART_AGREEMENT=~/card-scanner-corpus/art-cache bin/rspec spec/system/art_agreement_spec.rb
 # Medians are conventional (the mean of the middle two for an even count).
 RSpec.describe "Art fingerprint agreement on Scryfall images", type: :system do
-  let(:cache) { Pathname(File.expand_path(ENV.fetch("COLLECTOR_ART_AGREEMENT", ""))) }
+  let(:cache) { Pathname(File.expand_path(ENV.fetch("WYRMS_HOARD_ART_AGREEMENT", ""))) }
 
   before do
-    skip "Set COLLECTOR_ART_AGREEMENT to the spike's art-cache directory" if ENV["COLLECTOR_ART_AGREEMENT"].blank?
+    skip "Set WYRMS_HOARD_ART_AGREEMENT to the spike's art-cache directory" if ENV["WYRMS_HOARD_ART_AGREEMENT"].blank?
     system_sign_in_as(create(:user))
     visit scanner_path
   end
