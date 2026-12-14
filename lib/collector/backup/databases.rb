@@ -6,6 +6,10 @@ module Collector
     class Databases
       SIDECARS = [ "", "-wal", "-shm", "-journal" ].freeze
 
+      # The databases of the running application's configuration, read from config/database.yml.
+      #
+      # @param env [String, Symbol] the environment whose databases to read
+      # @return [Databases] every configured database of +env+, by configuration name, at its path under Rails.root
       def self.configured(env: Rails.env)
         configs = ActiveRecord::DatabaseConfigurations.new(Rails.application.config.database_configuration).configs_for(env_name: env.to_s)
         new(configs.to_h { |config| [ config.name, Rails.root.join(config.database) ] })
@@ -37,6 +41,9 @@ module Collector
       # @raise [KeyError] when the configuration has no database of that name
       def path(name) = @paths.fetch(name)
 
+      # The directory that holds the databases: the persistent volume, where a restore places its files.
+      #
+      # @return [Pathname]
       def directory = primary.dirname
 
       # Every file of the five databases that exists, a stale -wal or -journal included: a -wal beside a restored

@@ -14,6 +14,8 @@ module Collector
       CHUNK = 1024 * 1024
       MANIFEST_LIMIT = 64 * 1024
 
+      # What {read} found: the manifest, and the primary snapshot's SHA-256 and size in bytes, for the caller to compare with
+      # what it wrote or placed.
       Result = Data.define(:manifest, :sha256, :bytes)
 
       # Writes the archive at +path+, a new private file: manifest.json, the primary snapshot and, when +prices+ is given,

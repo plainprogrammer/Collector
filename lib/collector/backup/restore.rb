@@ -19,6 +19,8 @@ module Collector
       RESTORE_SUFFIXES = [ "", "-journal" ].freeze # the temporary file is in rollback-journal mode: no -wal, no -shm (FR-6)
       MARGIN = 16 * 1024 * 1024 # room for the delete's journal and the rename, beyond the snapshots' own sizes
 
+      # What a restore did: the backup file, the volume it was placed on and the backup's manifest, from which {#report} tells
+      # the operator what was restored.
       Result = Data.define(:file, :volume, :manifest) do
         # The operator's report. A version 2 backup's second line gives both schema versions and both sets of counts; a
         # version 1 backup's says it holds no prices and that the first start creates an empty prices database.
