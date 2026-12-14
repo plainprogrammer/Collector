@@ -54,6 +54,8 @@ module OldName
       reason: "the examples of that rule (decision 13)"),
     Exclusion.new(path: "spec/support/upgrade_fakes.rb", pattern: %r{ghcr\.io/plainprogrammer/collector|collector-backup},
       reason: "the fake of a release of 0.3.0 or earlier (decision 13)"),
+    Exclusion.new(path: "lib/wyrms_hoard/backup/create.rb", pattern: /collector-backup/,
+      reason: "the sweep removes the partial files an interrupted backup of 0.3.0 left (decision 12)"),
     Exclusion.new(path: "lib/wyrms_hoard/backup/restore.rb", pattern: /collector-restore/,
       reason: "the restore removes what a stopped restore of 0.3.0 left (decision 12)"),
     Exclusion.new(path: "spec/lib/wyrms_hoard/backup/create_spec.rb", pattern: /collector-backup/,

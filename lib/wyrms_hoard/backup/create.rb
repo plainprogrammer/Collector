@@ -19,7 +19,7 @@ module WyrmsHoard
       # A stale partial file of an interrupted backup, under the backup's prefix since the rename or the one a release of
       # 0.3.0 or earlier wrote, so what an interrupted 0.3.0 left in the same directory is still swept (spec 092 decision 12):
       # <prefix>-backup-<time>.(tar.gz|sqlite3|prices.sqlite3).<16 hex>.partial[-journal|-wal|-shm] (contracts/archive.md).
-      PARTIAL = /\A(?:wyrms-hoard|collector)-backup-\d{8}T\d{6}Z\.(?:tar\.gz|sqlite3|prices\.sqlite3)\.\h{16}\.partial(?:-journal|-wal|-shm)?\z/
+      PARTIAL = /\A(?:wyrms-hoard-backup|collector-backup)-\d{8}T\d{6}Z\.(?:tar\.gz|sqlite3|prices\.sqlite3)\.\h{16}\.partial(?:-journal|-wal|-shm)?\z/
 
       # @param directory [String, Pathname] an existing, writable directory
       # @param source [String, Pathname] the primary database file
