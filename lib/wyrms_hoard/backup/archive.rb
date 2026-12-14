@@ -161,7 +161,7 @@ module WyrmsHoard
         if head.lstrip.start_with?("{") && head.include?('"format_version"')
           Refusal.new("#{name} is a Collector export file, not a backup.", "Import it in the app with Import collection (More, then Import collection).")
         else
-          Refusal.new("#{name} isn't a Collector backup.", "Give a collector-backup-….tar.gz file made by backup:create.")
+          Refusal.new("#{name} isn't a Collector backup.", "Give a wyrms-hoard-backup-….tar.gz file made by backup:create.")
         end
       end
 

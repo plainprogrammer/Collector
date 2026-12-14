@@ -174,7 +174,7 @@ done
 wait "$background" || true
 [ "$(cat "$work/backup.status")" = "0" ] || fail "backup:create failed:"$'\n'"$(cat "$work/backup.out")"
 [ "$samples" -ge 1 ] || fail "the backup finished before /up could be polled"
-grep -q "^Backup written: /backups/collector-backup-" "$work/backup.out" || fail "backup:create didn't print its file:"$'\n'"$(cat "$work/backup.out")"
+grep -q "^Backup written: /backups/wyrms-hoard-backup-" "$work/backup.out" || fail "backup:create didn't print its file:"$'\n'"$(cat "$work/backup.out")"
 file="$("$cli" exec "$a" sh -c 'ls /backups')"
 [ "$(wc -l <<<"$file" | tr -d ' ')" = "1" ] || fail "the backup directory should hold exactly one file; it holds: $file"
 "$cli" cp "$a:/backups/$file" "$work/out/$file"

@@ -16,9 +16,10 @@ module WyrmsHoard
         end
       end
 
-      # The three temporary names, and the sidecars SQLite may leave beside one a killed run was using:
-      # collector-backup-<time>.(tar.gz|sqlite3|prices.sqlite3).<16 hex>.partial[-journal|-wal|-shm] (contracts/archive.md).
-      PARTIAL = /\Acollector-backup-\d{8}T\d{6}Z\.(?:tar\.gz|sqlite3|prices\.sqlite3)\.\h{16}\.partial(?:-journal|-wal|-shm)?\z/
+      # A stale partial file of an interrupted backup, under the backup's prefix since the rename or the one a release of
+      # 0.3.0 or earlier wrote, so what an interrupted 0.3.0 left in the same directory is still swept (spec 092 decision 12):
+      # <prefix>-backup-<time>.(tar.gz|sqlite3|prices.sqlite3).<16 hex>.partial[-journal|-wal|-shm] (contracts/archive.md).
+      PARTIAL = /\A(?:wyrms-hoard|collector)-backup-\d{8}T\d{6}Z\.(?:tar\.gz|sqlite3|prices\.sqlite3)\.\h{16}\.partial(?:-journal|-wal|-shm)?\z/
 
       # @param directory [String, Pathname] an existing, writable directory
       # @param source [String, Pathname] the primary database file
@@ -42,7 +43,7 @@ module WyrmsHoard
           started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
           check_destination
           taken_at = Time.at(@clock.now.to_i).utc
-          final = @directory.join("collector-backup-#{taken_at.strftime("%Y%m%dT%H%M%SZ")}.tar.gz")
+          final = @directory.join("wyrms-hoard-backup-#{taken_at.strftime("%Y%m%dT%H%M%SZ")}.tar.gz")
           raise name_taken(final) if final.exist?
 
           sweep_stale_partials
