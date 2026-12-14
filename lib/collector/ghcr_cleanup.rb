@@ -15,14 +15,22 @@ module Collector
     PLATFORMS = %w[linux/amd64 linux/arm64].freeze
     GRACE = 7 * 86_400
 
+    # A run that must stop: something the cleanup could not read, or did not understand, so it deletes nothing more.
     class Failure < StandardError; end
+    # GitHub refused a delete. A kind of {Failure}, kept apart so a refusal is told from a read that failed.
     class Refused < Failure; end
 
+    # One version of the container package, as the packages API lists it: its +id+, +digest+, +created_at+ and the
+    # +tags+ it carries (none for an untagged version).
     Version = Data.define(:id, :digest, :created_at, :tags) do
+      # Whether the version carries any tag; tagged versions are never deleted.
       def tagged? = tags.any?
+      # How an error or report names the version: its tags and digest, or the digest alone when untagged.
       def label = tagged? ? "tag #{tags.join(", ")} (#{digest})" : digest
     end
 
+    # A manifest read from the registry: its +media_type+, the digests of the manifests it lists as +children+ (empty
+    # for a single image) and their +platforms+ as `os/architecture`.
     Manifest = Data.define(:media_type, :children, :platforms) do
       # The media type comes from Content-Type, falling back to the body's mediaType (FR-1).
       def self.parse(content_type, body)
@@ -41,21 +49,34 @@ module Collector
         raise Failure, "manifest is not JSON"
       end
 
+      # Whether this is a manifest list (an OCI index or a Docker manifest list), the only kind a tag may point at.
       def list? = LIST_TYPES.include?(media_type)
+      # Whether the cleanup understands the media type, a manifest list or a single image; it refuses to plan around
+      # anything else.
       def known? = list? || IMAGE_TYPES.include?(media_type)
     end
 
     # An orphan unit; its manifest lists come first so an interrupted run leaves only standalone images (FR-1).
     Unit = Data.define(:lists, :images) do
+      # Every version in the unit, manifest lists first.
       def members = lists + images
+      # How long ago the unit's newest member was created, in seconds; a unit is as young as its youngest version.
       def age(now) = now - members.map(&:created_at).max
+      # Whether the unit is older than GRACE and so may be deleted.
       def past_grace?(now) = age(now) > GRACE
     end
 
+    # What a run decided: the units +selected+ for deletion, the +young+ ones kept by the grace period, and the +counts+
+    # of tagged, referenced, young and selected versions for the report.
     Plan = Data.define(:selected, :young, :counts)
 
     module_function
 
+    # The token the run reads the package with, from GH_TOKEN or else GITHUB_TOKEN.
+    #
+    # @param env [Hash, #[]] the environment
+    # @return [String] the first non-empty token
+    # @raise [Failure] when neither is set
     def token_from(env)
       token = [ env["GH_TOKEN"], env["GITHUB_TOKEN"] ].find { |value| value && !value.empty? }
       token or raise Failure, "set GH_TOKEN (or GITHUB_TOKEN) to a token that can read the package"
@@ -69,6 +90,13 @@ module Collector
       end
     end
 
+    # Fails closed on a tagged version that isn't a manifest list for exactly the two PLATFORMS, since a tag that
+    # has lost a platform means something was deleted that shouldn't have been.
+    #
+    # @param version [Version] the tagged version, named in the error
+    # @param manifest [Manifest] its manifest
+    # @return [nil]
+    # @raise [Failure] when it isn't a manifest list or its platforms aren't linux/amd64 and linux/arm64
     def check_tagged!(version, manifest)
       raise Failure, "#{version.label} is #{manifest.media_type.inspect}, not a manifest list" unless manifest.list?
       return if manifest.platforms.sort == PLATFORMS
@@ -99,6 +127,10 @@ module Collector
                                             selected: selected.sum { |unit| unit.members.size } })
     end
 
+    # A span of seconds as whole days and hours, for the report ("3d 4h").
+    #
+    # @param seconds [Numeric]
+    # @return [String]
     def duration(seconds)
       days, rest = seconds.to_i.divmod(86_400)
       "#{days}d #{rest / 3600}h"
@@ -127,6 +159,11 @@ module Collector
         end
       end
 
+      # Reads a manifest from the registry by digest.
+      #
+      # @param digest [String] a `sha256:` digest
+      # @return [Manifest]
+      # @raise [Failure] when the registry doesn't answer 200 or the body isn't a manifest
       def manifest(digest)
         url = REGISTRY + digest
         response = request(Net::HTTP::Get, url, registry_headers)
@@ -135,6 +172,12 @@ module Collector
         Manifest.parse(response["content-type"], response.body)
       end
 
+      # Whether the registry still serves a manifest, asked with a HEAD request. Used after a delete to prove each tagged
+      # list's children are still there.
+      #
+      # @param digest [String] a `sha256:` digest
+      # @return [Boolean] true for a 200, false for a 404
+      # @raise [Failure] for any other answer
       def fetchable?(digest)
         url = REGISTRY + digest
         code = request(Net::HTTP::Head, url, registry_headers).code

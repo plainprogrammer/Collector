@@ -10,6 +10,13 @@ module Collector
 
     module_function
 
+    # The port the dev server listens on for this checkout: PORT when set, 3000 outside development and in the main
+    # checkout, and a stable per-worktree port in a linked worktree (a linked worktree's `.git` is a file).
+    #
+    # @param root [String] the checkout's root directory
+    # @param env [Hash, #[]] the environment to read PORT and RAILS_ENV from
+    # @return [Integer] the port
+    # @raise [ArgumentError] when PORT is set to something that isn't an integer
     def resolve(root:, env: ENV)
       return Integer(env["PORT"]) if env["PORT"] && !env["PORT"].empty?
       return DEFAULT unless env.fetch("RAILS_ENV", "development") == "development"
@@ -19,6 +26,11 @@ module Collector
       for_worktree(File.realpath(root))
     end
 
+    # The port for one worktree, from a checksum of its path, so it is the same on every start and spread over
+    # WORKTREE_RANGE. Two worktrees can still collide; PORT is the way out.
+    #
+    # @param path [String] the worktree's real path
+    # @return [Integer] a port in WORKTREE_RANGE
     def for_worktree(path)
       WORKTREE_RANGE.first + (Zlib.crc32(path) % WORKTREE_RANGE.size)
     end

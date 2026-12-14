@@ -13,6 +13,9 @@ class Collector::ScannerFindings::Report
     @output = Pathname(output)
   end
 
+  # The findings' Markdown: rates, misses, timings, coverage and replay differences.
+  #
+  # @return [String]
   def to_markdown = [ rates, misses, timings, coverage, replays ].join("\n\n")
 
   # The scored run as text-only fixtures beside Phase 0's, keyed by manifest file (AC-6.6).

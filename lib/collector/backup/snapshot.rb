@@ -6,6 +6,8 @@ module Collector
     class Snapshot
       Damaged = Class.new(StandardError) # the file can't be read as a sound Collector database
 
+      # Raised by {#verify!} when the file's foreign-key check finds rows that point at nothing; +count+ is the number of
+      # rows (not of broken keys), so the refusal can say how many.
       class OrphanRows < StandardError
         attr_reader :count
 
@@ -59,6 +61,10 @@ module Collector
         with(readonly: true) { |database| names.to_h { |table| [ table, database.get_first_value("SELECT COUNT(*) FROM #{table}") ] } }
       end
 
+      # The migration versions the file's database records as run, for the manifest and for the restore's check against the
+      # release's own migrations.
+      #
+      # @return [Array<String>] the version digits, in no particular order
       def schema_versions
         with(readonly: true) { |database| database.execute("SELECT version FROM schema_migrations").flatten }
       end
@@ -73,6 +79,11 @@ module Collector
         end
       end
 
+      # Puts the file in rollback-journal mode and removes the sidecars of any other, so the one file is the whole database
+      # when it is placed (no -wal that would be replayed into it).
+      #
+      # @return [void]
+      # @raise [Damaged] when the file is still not in rollback-journal mode afterwards
       def rollback_journal!
         with { |database| database.execute("PRAGMA journal_mode = DELETE") }
         [ "-wal", "-shm", "-journal" ].each { FileUtils.rm_f("#{path}#{it}") }

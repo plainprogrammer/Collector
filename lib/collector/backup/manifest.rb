@@ -9,6 +9,8 @@ module Collector
     class Manifest
       Invalid = Class.new(StandardError)
 
+      # Raised by {parse} for a manifest whose backup format version this release doesn't restore (AC-3.4), so the caller
+      # can refuse by version, naming it, and not as damage.
       class UnknownVersion < StandardError
         attr_reader :version
 

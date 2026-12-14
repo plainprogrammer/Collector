@@ -7,6 +7,10 @@ require "sqlite3"
 require "zlib"
 require "rubygems/package"
 
+# The application's code under `lib/collector/` that isn't a model, controller or job: the operator's backup,
+# restore and start check, settings read at boot, build facts and third-party licences, the OCR engine's fetch, the
+# scanner's findings, and development and CI tooling. Some of it is required by path and never autoloaded; each
+# class's own comment says which.
 module Collector
   module Backup
     # The databases a backup holds, by configuration name, and the archive entry each is stored as, in archive order
@@ -70,6 +74,10 @@ module Collector
       error.message.split(/ [@-] /).first.to_s.strip.sub(/\A./, &:upcase)
     end
 
+    # A size for the operator's report: whole bytes under a kilobyte, else one decimal in the largest unit that fits.
+    #
+    # @param bytes [Integer]
+    # @return [String] such as "1 byte", "512 bytes" or "3.5 MB"
     def self.size_phrase(bytes)
       units = %w[bytes KB MB GB TB]
       value = bytes.to_f
@@ -91,6 +99,10 @@ module Collector
       "#{n} current #{n == 1 ? "price" : "prices"} and #{m} price #{m == 1 ? "change" : "changes"}"
     end
 
+    # The manifest's primary counts as a sentence part, "1 account, 2 users and 3 lots".
+    #
+    # @param counts [Hash{String => Integer}] the manifest's +accounts+, +users+ and +lots+ counts
+    # @return [String]
     def self.counts_phrase(counts)
       parts = %w[accounts users lots].map { |name| "#{counts.fetch(name)} #{counts.fetch(name) == 1 ? name.chomp("s") : name}" }
       "#{parts[0..-2].join(", ")} and #{parts.last}"
@@ -119,6 +131,12 @@ module Collector
       suffixes.each { |suffix| FileUtils.rm_f("#{path}#{suffix}") }
     end
 
+    # Flushes a file's contents to disk, so a snapshot or archive is durable before the run reports it written. Unlike
+    # {fsync_directory}, a failure here is the run's failure.
+    #
+    # @param path [String, Pathname] an existing file
+    # @return [void]
+    # @raise [SystemCallError] when the file can't be opened or flushed
     def self.fsync_file(path)
       File.open(path, "r") { it.fsync }
     end

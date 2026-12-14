@@ -6,8 +6,10 @@
 # → 1-based capture number) when its first capture read the wrong card, e.g. the previous one scanned again after the
 # manifest advanced; the table, the summary and the fixture say so.
 class Collector::ScannerFindings::ArtSittingReport
+  # One scored card: its sitting +outcome+ and the art reading of the capture it is scored on (+capture+, 1-based).
   Row = Data.define(:file, :outcome, :tier, :right_card_first, :confident_wrong, :nearest, :second, :second_other_card,
     :overruled, :overruled_scope, :art_ms, :capture) do
+    # The row as a hash with string keys, the outcome reduced to its kind, for the committed fixture.
     def to_h = super.merge(outcome: outcome.kind).transform_keys(&:to_s)
   end
 
@@ -30,6 +32,9 @@ class Collector::ScannerFindings::ArtSittingReport
     @readings = run.readings.index_by { it["reading_key"] }
   end
 
+  # One scored row per card in the sitting, memoized.
+  #
+  # @return [Array<Row>]
   def rows
     @rows ||= @sitting.outcomes.map do |outcome|
       number = @captures.fetch(outcome.file, 1)
@@ -43,6 +48,9 @@ class Collector::ScannerFindings::ArtSittingReport
     end
   end
 
+  # The sitting's table and its art summary as Markdown, for the spec's research notes.
+  #
+  # @return [String]
   def to_markdown
     art_ms = rows.filter_map(&:art_ms)
     [ @sitting.to_markdown, "", *summary(art_ms), "",

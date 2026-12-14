@@ -23,6 +23,10 @@ module Collector
       @git = git
     end
 
+    # What kind of checkout the root is, from git's own directories: the main checkout, a linked worktree, or no git
+    # checkout at all. Memoized.
+    #
+    # @return [Symbol] `:main`, `:linked` or `:none`
     def checkout_kind
       @checkout_kind ||= begin
         git_dir, common_dir = git_output("rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir")&.lines(chomp: true)
@@ -33,10 +37,17 @@ module Collector
       end
     end
 
+    # The checkout kind in words, for setup's messages.
+    #
+    # @return [String]
     def checkout_label
       CHECKOUT_LABELS.fetch(checkout_kind)
     end
 
+    # The main checkout's path, the source of the files a linked worktree copies.
+    #
+    # @return [String, nil] the root itself in the main checkout; nil in a non-git directory and when the repository is
+    #   bare, where there is nothing to copy
     def main_checkout
       return root if checkout_kind == :main
       return unless checkout_kind == :linked
@@ -48,6 +59,9 @@ module Collector
       first.find { |line| line.start_with?("worktree ") }&.delete_prefix("worktree ")
     end
 
+    # The paths listed in `.worktreeinclude`, without blank lines and comments.
+    #
+    # @return [Array<String>] relative paths; empty when the file is missing
     def included_paths
       list = File.join(root, INCLUDE_LIST)
       return [] unless File.file?(list)
@@ -55,6 +69,11 @@ module Collector
       File.readlines(list, chomp: true).map(&:strip).reject { |line| line.empty? || line.start_with?("#") }
     end
 
+    # Copies each listed file the worktree lacks from the main checkout (mode 0600, never over an existing file) and
+    # collects what to tell the developer: copies made, files missing in the main checkout too, and a note when
+    # Orca's root differs from git's. Safe to run again.
+    #
+    # @return [Array<String>] the messages to print
     def copy_included_files
       return [ NOT_GIT ] if checkout_kind == :none
 
