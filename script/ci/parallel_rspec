@@ -1,0 +1,12 @@
+#!/usr/bin/env ruby
+# Runs RSpec in parallel workers (spec 093 decision 5): `script/ci/parallel_rspec SEED GROUPS_JSON`, GROUPS_JSON being a
+# JSON array of arrays of spec file paths, one array per worker. Exits 0 when every worker passed, 1 otherwise.
+require "json"
+require_relative "../../lib/collector/ci_worker_run"
+
+seed, groups_json = ARGV
+abort "usage: script/ci/parallel_rspec SEED GROUPS_JSON" unless seed&.match?(/\A\d+\z/) && groups_json
+
+Dir.chdir(File.expand_path("../..", __dir__))
+groups = JSON.parse(groups_json)
+exit Collector::CiWorkerRun.new(groups: groups, seed: seed.to_i).call ? 0 : 1

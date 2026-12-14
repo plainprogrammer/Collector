@@ -85,6 +85,7 @@
 /lib/collector/ci_worker_databases.rb
 /lib/collector/ci_workers.rb
 /lib/collector/test_worker.rb
+/lib/collector/ci_worker_run.rb
 /lib/collector/push_scope.rb
 
 # The API documentation: the generated site, its cache, its options and its binstub run only on a checkout and in CI
