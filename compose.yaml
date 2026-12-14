@@ -1,30 +1,30 @@
 # Self-host Collector with Docker Compose (or podman compose) from the published image.
 # Required: SECRET_KEY_BASE (generate with: openssl rand -hex 64)
-# Optional: COLLECTOR_IMAGE (image to run, default ghcr.io/plainprogrammer/collector:latest;
+# Optional: WYRMS_HOARD_IMAGE (image to run, default ghcr.io/plainprogrammer/collector:latest;
 #           e.g. collector:local, built as README.md's "Building from source" says, with the build facts)
-# Optional: COLLECTOR_PORT (host port, default 3000)
-# Optional: COLLECTOR_MTG_LANGUAGES (extra card languages, e.g. "ja,de")
-# Optional: COLLECTOR_MTG_ART_MATCHING ("true" turns on art matching for the scanner; first build ~708 MB, ~2.6 h)
-# Optional: COLLECTOR_PUBLIC_CATALOG ("true" opens catalog search and card pages to visitors who aren't signed in; default off)
-# Optional: COLLECTOR_CURRENCY (the currency a new account starts with for the price you paid, default USD; each collector changes theirs from More)
-# Optional: COLLECTOR_HTTPS ("true" when served over HTTPS, e.g. behind a TLS proxy; default false)
-# Optional: COLLECTOR_TRUSTED_PROXIES (extra reverse proxy IPs/CIDRs, comma-separated)
+# Optional: WYRMS_HOARD_PORT (host port, default 3000)
+# Optional: WYRMS_HOARD_MTG_LANGUAGES (extra card languages, e.g. "ja,de")
+# Optional: WYRMS_HOARD_MTG_ART_MATCHING ("true" turns on art matching for the scanner; first build ~708 MB, ~2.6 h)
+# Optional: WYRMS_HOARD_PUBLIC_CATALOG ("true" opens catalog search and card pages to visitors who aren't signed in; default off)
+# Optional: WYRMS_HOARD_CURRENCY (the currency a new account starts with for the price you paid, default USD; each collector changes theirs from More)
+# Optional: WYRMS_HOARD_HTTPS ("true" when served over HTTPS, e.g. behind a TLS proxy; default false)
+# Optional: WYRMS_HOARD_TRUSTED_PROXIES (extra reverse proxy IPs/CIDRs, comma-separated)
 services:
   web:
-    image: ${COLLECTOR_IMAGE:-ghcr.io/plainprogrammer/collector:latest}
+    image: ${WYRMS_HOARD_IMAGE:-ghcr.io/plainprogrammer/collector:latest}
     restart: unless-stopped
     ports:
-      - "${COLLECTOR_PORT:-3000}:8080"
+      - "${WYRMS_HOARD_PORT:-3000}:8080"
     environment:
       SECRET_KEY_BASE: "${SECRET_KEY_BASE:?SECRET_KEY_BASE is required (generate with: openssl rand -hex 64)}"
       SOLID_QUEUE_IN_PUMA: "true"
       HTTP_PORT: "8080"
-      COLLECTOR_MTG_LANGUAGES: "${COLLECTOR_MTG_LANGUAGES:-}"
-      COLLECTOR_MTG_ART_MATCHING: "${COLLECTOR_MTG_ART_MATCHING:-}"
-      COLLECTOR_PUBLIC_CATALOG: "${COLLECTOR_PUBLIC_CATALOG:-}"
-      COLLECTOR_CURRENCY: "${COLLECTOR_CURRENCY:-USD}"
-      COLLECTOR_HTTPS: "${COLLECTOR_HTTPS:-false}"
-      COLLECTOR_TRUSTED_PROXIES: "${COLLECTOR_TRUSTED_PROXIES:-}"
+      WYRMS_HOARD_MTG_LANGUAGES: "${WYRMS_HOARD_MTG_LANGUAGES:-}"
+      WYRMS_HOARD_MTG_ART_MATCHING: "${WYRMS_HOARD_MTG_ART_MATCHING:-}"
+      WYRMS_HOARD_PUBLIC_CATALOG: "${WYRMS_HOARD_PUBLIC_CATALOG:-}"
+      WYRMS_HOARD_CURRENCY: "${WYRMS_HOARD_CURRENCY:-USD}"
+      WYRMS_HOARD_HTTPS: "${WYRMS_HOARD_HTTPS:-false}"
+      WYRMS_HOARD_TRUSTED_PROXIES: "${WYRMS_HOARD_TRUSTED_PROXIES:-}"
     volumes:
       - collector_storage:/rails/storage
     healthcheck:

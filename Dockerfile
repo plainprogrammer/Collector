@@ -81,12 +81,12 @@ ENV MAX_REQUEST_BODY="40000000"
 # that commit's source. CI passes them (docs/releasing.md); a build by hand passes them with --build-arg. Declared last,
 # so these values, which change with every commit, invalidate no earlier layer. Without them the footer reads "unknown
 # version" and bin/image-smoke fails.
-ARG COLLECTOR_VERSION=""
-ARG COLLECTOR_REVISION=""
-ARG COLLECTOR_SOURCE_URL=""
-ENV COLLECTOR_VERSION="${COLLECTOR_VERSION}" \
-    COLLECTOR_REVISION="${COLLECTOR_REVISION}" \
-    COLLECTOR_SOURCE_URL="${COLLECTOR_SOURCE_URL}"
+ARG WYRMS_HOARD_VERSION=""
+ARG WYRMS_HOARD_REVISION=""
+ARG WYRMS_HOARD_SOURCE_URL=""
+ENV WYRMS_HOARD_VERSION="${WYRMS_HOARD_VERSION}" \
+    WYRMS_HOARD_REVISION="${WYRMS_HOARD_REVISION}" \
+    WYRMS_HOARD_SOURCE_URL="${WYRMS_HOARD_SOURCE_URL}"
 
 # Entrypoint prepares the database.
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]

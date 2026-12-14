@@ -47,7 +47,7 @@ echo "== operational tasks"
 catalog_status="$("$cli" exec "$name" bin/rails "catalog:status[mtg]" 2>&1)" || fail "catalog:status[mtg] exited $?:"$'\n'"$catalog_status"
 grep -qxF "No mtg refresh runs yet." <<<"$catalog_status" \
   || fail "catalog:status[mtg] did not print the line 'No mtg refresh runs yet.' (AC-6.3); it printed:"$'\n'"$catalog_status"
-user_task="$("$cli" exec -e COLLECTOR_PASSWORD=smoke-password-1234 "$name" bin/rails "collector:user[smoke@example.com]" 2>&1)" \
+user_task="$("$cli" exec -e WYRMS_HOARD_PASSWORD=smoke-password-1234 "$name" bin/rails "collector:user[smoke@example.com]" 2>&1)" \
   || fail "collector:user exited $?:"$'\n'"$user_task"
 grep -qxF "Created admin smoke@example.com." <<<"$user_task" \
   || fail "collector:user did not print the line 'Created admin smoke@example.com.' (AC-6.3); it printed:"$'\n'"$user_task"
@@ -67,9 +67,9 @@ echo "== pages and assets (a user exists now, so first-run redirects are over)"
 # The image's build passes its facts as build arguments (spec 084 decision 3); an image without them shows "unknown
 # version" and is never published. Only the two named variables are read, captured and then tested (no pipe).
 echo "== the build facts (spec 084)"
-build_args="build it with --build-arg COLLECTOR_VERSION=<version> --build-arg COLLECTOR_REVISION=<40-character SHA> --build-arg COLLECTOR_SOURCE_URL=<https address of the source> (README.md, Building from source)"
-version="$(trim "$("$cli" exec "$name" printenv COLLECTOR_VERSION 2>/dev/null || true)")"
-revision="$(trim "$("$cli" exec "$name" printenv COLLECTOR_REVISION 2>/dev/null || true)")"
+build_args="build it with --build-arg WYRMS_HOARD_VERSION=<version> --build-arg WYRMS_HOARD_REVISION=<40-character SHA> --build-arg WYRMS_HOARD_SOURCE_URL=<https address of the source> (README.md, Building from source)"
+version="$(trim "$("$cli" exec "$name" printenv WYRMS_HOARD_VERSION 2>/dev/null || true)")"
+revision="$(trim "$("$cli" exec "$name" printenv WYRMS_HOARD_REVISION 2>/dev/null || true)")"
 [ -n "$version" ] || fail "the image reports no version: ${build_args}"
 grep -qxE '[0-9A-Fa-f]{40}' <<<"$revision" || fail "the image reports no 40-character revision (got '${revision}'): ${build_args}"
 short="$(tr 'A-F' 'a-f' <<<"${revision:0:7}")"

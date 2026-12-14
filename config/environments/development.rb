@@ -84,18 +84,18 @@ Rails.application.configure do
   # Card scanner measurement mode (spec 007 Story 5): captures of the cards in the manifest are stored in the
   # run directory, outside the repository. Point both somewhere else for a tuning run.
   config.x.scanner_measurement = {
-    manifest: ENV.fetch("COLLECTOR_SCANNER_MANIFEST", "~/card-scanner-corpus/manifest.csv"),
-    dir: ENV.fetch("COLLECTOR_SCANNER_RUN_DIR", "~/card-scanner-corpus/runs/live"),
-    # Spec 010: COLLECTOR_SCANNER_KEEP_FRAMES=1 also keeps each live capture's full frame.
-    keep_frames: ENV["COLLECTOR_SCANNER_KEEP_FRAMES"] == "1"
+    manifest: ENV.fetch("WYRMS_HOARD_SCANNER_MANIFEST", "~/card-scanner-corpus/manifest.csv"),
+    dir: ENV.fetch("WYRMS_HOARD_SCANNER_RUN_DIR", "~/card-scanner-corpus/runs/live"),
+    # Spec 010: WYRMS_HOARD_SCANNER_KEEP_FRAMES=1 also keeps each live capture's full frame.
+    keep_frames: ENV["WYRMS_HOARD_SCANNER_KEEP_FRAMES"] == "1"
   }
 
-  # Response sizes for the scanner's on-device load measurements (spec 007 AC-6.5): COLLECTOR_REQUEST_LOG=1
+  # Response sizes for the scanner's on-device load measurements (spec 007 AC-6.5): WYRMS_HOARD_REQUEST_LOG=1
   # writes one JSON line per response to log/requests.jsonl.
-  config.middleware.insert_before 0, WyrmsHoard::RequestLog, path: Rails.root.join("log/requests.jsonl") if ENV["COLLECTOR_REQUEST_LOG"] == "1"
+  config.middleware.insert_before 0, WyrmsHoard::RequestLog, path: Rails.root.join("log/requests.jsonl") if ENV["WYRMS_HOARD_REQUEST_LOG"] == "1"
 
   # Reaching the dev server from a phone through your own HTTPS tunnel (spec 007 AC-7.1): Rails' own
-  # RAILS_DEVELOPMENT_HOSTS names the tunnel's hosts, and COLLECTOR_HTTPS=true (as in production) says the tunnel
+  # RAILS_DEVELOPMENT_HOSTS names the tunnel's hosts, and WYRMS_HOARD_HTTPS=true (as in production) says the tunnel
   # ends TLS, so Rails treats requests as HTTPS and their Origin matches.
-  config.assume_ssl = ENV["COLLECTOR_HTTPS"] == "true"
+  config.assume_ssl = ENV["WYRMS_HOARD_HTTPS"] == "true"
 end

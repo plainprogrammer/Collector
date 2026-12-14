@@ -49,7 +49,7 @@ module WyrmsHoard
     config.x.catalog_download_dir = Rails.root.join("storage/catalog")
 
     # Reverse proxies whose X-Forwarded-For is trusted (spec 004 AC-4.8).
-    config.action_dispatch.trusted_proxies = WyrmsHoard::TrustedProxies.parse(ENV["COLLECTOR_TRUSTED_PROXIES"])
+    config.action_dispatch.trusted_proxies = WyrmsHoard::TrustedProxies.parse(ENV["WYRMS_HOARD_TRUSTED_PROXIES"])
     config.x.sign_in_rate_limit_store = nil # nil: Rails.cache
 
     # Card scanner measurement mode (spec 007 Story 5): off unless an environment sets it.

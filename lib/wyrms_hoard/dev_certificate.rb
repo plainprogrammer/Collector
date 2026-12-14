@@ -7,7 +7,7 @@ module WyrmsHoard
   # address that a phone trusts once, kept outside the repository, served by Puma's ssl:// bind. Stdlib only:
   # loaded by bin/dev-certificate without the app.
   module DevCertificate
-    DIR = ENV.fetch("COLLECTOR_DEV_CERT_DIR", File.expand_path("~/.local/share/collector-dev-https"))
+    DIR = ENV.fetch("WYRMS_HOARD_DEV_CERT_DIR", File.expand_path("~/.local/share/collector-dev-https"))
     VALID_DAYS = 397 # Apple rejects TLS certificates valid for more than 398 days.
     RENEW_DAYS = 30
     DAY = 86_400

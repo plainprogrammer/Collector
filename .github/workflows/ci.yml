@@ -158,9 +158,9 @@ jobs:
           tags: collector:smoke
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            COLLECTOR_VERSION=${{ steps.meta.outputs.version || format('pr-{0}', github.event.pull_request.number) }}
-            COLLECTOR_REVISION=${{ github.sha }}
-            COLLECTOR_SOURCE_URL=${{ github.server_url }}/${{ github.repository }}/tree/${{ github.sha }}
+            WYRMS_HOARD_VERSION=${{ steps.meta.outputs.version || format('pr-{0}', github.event.pull_request.number) }}
+            WYRMS_HOARD_REVISION=${{ github.sha }}
+            WYRMS_HOARD_SOURCE_URL=${{ github.server_url }}/${{ github.repository }}/tree/${{ github.sha }}
           provenance: false
           sbom: false
           cache-from: type=gha,scope=${{ steps.platform.outputs.pair }}
@@ -200,9 +200,9 @@ jobs:
           platforms: ${{ matrix.platform }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            COLLECTOR_VERSION=${{ steps.meta.outputs.version || format('pr-{0}', github.event.pull_request.number) }}
-            COLLECTOR_REVISION=${{ github.sha }}
-            COLLECTOR_SOURCE_URL=${{ github.server_url }}/${{ github.repository }}/tree/${{ github.sha }}
+            WYRMS_HOARD_VERSION=${{ steps.meta.outputs.version || format('pr-{0}', github.event.pull_request.number) }}
+            WYRMS_HOARD_REVISION=${{ github.sha }}
+            WYRMS_HOARD_SOURCE_URL=${{ github.server_url }}/${{ github.repository }}/tree/${{ github.sha }}
           provenance: false
           sbom: false
           cache-from: type=gha,scope=${{ steps.platform.outputs.pair }}

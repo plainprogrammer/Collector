@@ -52,23 +52,23 @@ env:
     SOLID_QUEUE_IN_PUMA: true
 
     # Extra card languages to ingest from Scryfall, comma-separated (e.g. "ja,de").
-    # COLLECTOR_MTG_LANGUAGES: ja   # extra Scryfall languages; English is always included
+    # WYRMS_HOARD_MTG_LANGUAGES: ja   # extra Scryfall languages; English is always included
 
     # Art matching for the card scanner: downloads one small image per artwork (~708 MB, ~2.6 h) after a refresh.
-    # COLLECTOR_MTG_ART_MATCHING: true
+    # WYRMS_HOARD_MTG_ART_MATCHING: true
 
     # Open catalog search and card pages to visitors who aren't signed in (a hosted instance; see the README).
-    # COLLECTOR_PUBLIC_CATALOG: true
+    # WYRMS_HOARD_PUBLIC_CATALOG: true
 
     # The currency a new account starts with for the price you paid (ISO 4217 code; see the README for the supported list).
     # Each collector changes theirs from More; changing this later changes no existing account.
-    # COLLECTOR_CURRENCY: USD
+    # WYRMS_HOARD_CURRENCY: USD
 
     # Set to "true" when the app is served over HTTPS (secure cookies, redirect to HTTPS).
-    # COLLECTOR_HTTPS: true
+    # WYRMS_HOARD_HTTPS: true
 
     # Extra reverse proxies (IPs or CIDRs, comma-separated) whose X-Forwarded-For is trusted.
-    # COLLECTOR_TRUSTED_PROXIES: 10.0.0.5
+    # WYRMS_HOARD_TRUSTED_PROXIES: 10.0.0.5
 
     # Set number of processes dedicated to Solid Queue (default: 1)
     # JOB_CONCURRENCY: 3

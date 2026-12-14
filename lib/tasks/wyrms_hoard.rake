@@ -1,7 +1,7 @@
 namespace :collector do
-  desc "Set a user's password, or create an admin with that email (password from COLLECTOR_PASSWORD, a prompt, or generated)"
+  desc "Set a user's password, or create an admin with that email (password from WYRMS_HOARD_PASSWORD, a prompt, or generated)"
   task :user, [ :email ] => :environment do |_task, args|
-    password = ENV["COLLECTOR_PASSWORD"].presence
+    password = ENV["WYRMS_HOARD_PASSWORD"].presence
     generated = false
     if password.nil? && $stdin.tty?
       require "io/console"
