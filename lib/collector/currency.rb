@@ -2,6 +2,8 @@ module Collector
   # Currencies price paid can be shown in (spec 004 FR-6): an account's own (accounts.currency) and the default a new
   # account starts with (spec 038). Amounts are stored in minor units and always shown with two decimals.
   module Currency
+    # A supported currency: its ISO 4217 +code+ and the +symbol+ that prefixes an amount (some symbols carry a trailing
+    # space, as in "kr ").
     Unit = Data.define(:code, :symbol)
 
     SYMBOLS = {

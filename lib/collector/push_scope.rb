@@ -1,10 +1,12 @@
 require "open3"
 require "shellwords"
 
-# What the pre-push hook runs (spec 035 decision 3): bin/ci checks for a documentation-only branch pushed with a
-# plain push form, the full bin/ci otherwise. Anything it can't determine runs the full bin/ci (FR-4). Development
-# tooling, required by path from .claude/hooks/pre_push_ci.rb; not autoloaded and not in the image.
 module Collector
+  # What the pre-push hook runs (spec 035 decision 3): `bin/ci checks` for a documentation-only branch pushed with a
+  # plain push form, the full `bin/ci` otherwise. Anything it can't determine runs the full `bin/ci` (FR-4). Development
+  # tooling, required by path from `.claude/hooks/pre_push_ci.rb`; not autoloaded and not in the image.
+  #
+  # @see file:release-and-deploy.md
   module PushScope
     CODE_DIRS = %w[app/ bin/ config/ db/ lib/ script/ spec/ vendor/].freeze
     EXCLUDED_DIRS = %w[docs/export-format/ .claude/hooks/].freeze
@@ -22,16 +24,31 @@ module Collector
     # The changed paths can't be determined: the hook runs the full bin/ci.
     class Unknown < StandardError; end
 
+    # How a push command was read: whether it +accepted+ as one of the plain push forms, the directory a leading `cd`
+    # or `git -C` names (+cd+, +git_c+) and the +reason+ it was accepted or refused.
     Parsed = Data.define(:accepted, :cd, :git_c, :reason)
 
+    # Whether a changed path is documentation: anything under `docs/` and a Markdown file outside the code directories,
+    # except the export format's documents and the hook and settings files, which change behaviour.
+    #
+    # @param path [String] a path relative to the repository root
+    # @return [Boolean]
     def self.documentation?(path)
       return false if path.start_with?(*EXCLUDED_DIRS) || EXCLUDED_FILES.include?(path)
 
       path.start_with?("docs/") || (path.end_with?(".md") && !path.start_with?(*CODE_DIRS))
     end
 
+    # Whether a branch changed documentation and nothing else. An empty list is not documentation-only.
+    #
+    # @param paths [Array<String>] the changed paths
+    # @return [Boolean]
     def self.documentation_only?(paths) = paths.any? && paths.all? { |path| documentation?(path) }
 
+    # Whether a shell command contains a `git push`, so the hook knows to act on it.
+    #
+    # @param command [String]
+    # @return [Boolean]
     def self.push?(command) = PUSH.match?(command)
 
     # Whether a command is one of decision 3's push forms. cd and git_c are filled for every command, so a refused
@@ -89,6 +106,12 @@ module Collector
     end
     private_class_method :push_arguments_refusal
 
+    # Runs git in a directory with the hook-set `GIT_*` variables cleared, so it reads the repository the directory is in.
+    #
+    # @param directory [String]
+    # @param args [Array<String>] the git arguments
+    # @return [String] standard output, as UTF-8
+    # @raise [Unknown] when git fails or can't be run
     def self.git!(directory, *args)
       out, err, status = Open3.capture3(GIT_ENV, "git", *args, chdir: directory)
       raise Unknown, "git #{args.join(' ')} failed: #{err.strip}" unless status.success?
@@ -98,6 +121,10 @@ module Collector
       raise Unknown, "git #{args.join(' ')} failed: #{error.message}"
     end
 
+    # The checked-out branch's name.
+    #
+    # @param directory [String]
+    # @return [String, nil] the branch, or nil when HEAD is detached
     def self.current_branch(directory)
       out, _err, status = Open3.capture3(GIT_ENV, "git", "symbolic-ref", "-q", "--short", "HEAD", chdir: directory)
       status.success? ? out.strip : nil

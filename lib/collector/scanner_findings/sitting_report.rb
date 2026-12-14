@@ -8,10 +8,17 @@ class Collector::ScannerFindings::SittingReport
   # rank, so the report reads the same as before the pane).
   CORRECTIONS = [ "a candidate other than the first", "Other printings", "Undo and re-add", "details edited" ].freeze
 
+  # How one manifest card ended: its ground +truth+, the sitting +entry+ it was added as (nil when not added), the
+  # +finish+ it ended with, the +corrections+ made on the way and how many captures (+scans+) it took.
   Outcome = Data.define(:file, :truth, :entry, :finish, :corrections, :scans, :name_text, :collector_text) do
+    # Whether the card was added to the sitting at all.
     def added? = !entry.nil?
+    # Whether it was added as the real printing in the real finish.
     def right? = added? && entry.printing.external_key == truth["external_key"] && finish == truth["finish"]
 
+    # The outcome as one of KINDS: not added, wrong, right after a correction, or right first time.
+    #
+    # @return [String]
     def kind
       if !added? then "not added"
       elsif !right? then "wrong"
@@ -27,6 +34,9 @@ class Collector::ScannerFindings::SittingReport
     @truth = JSON.parse(Pathname(ground_truth).expand_path.read).fetch("photos").to_h { [ it["file"], it ] }
   end
 
+  # The outcome of every manifest row that has ground truth, memoized.
+  #
+  # @return [Array<Outcome>]
   def outcomes
     @outcomes ||= @run.rows.filter_map do |row|
       next unless (truth = @truth[row.file])
@@ -46,6 +56,9 @@ class Collector::ScannerFindings::SittingReport
     adds.each_cons(2).map { |earlier, later| (later - earlier).round(1) }
   end
 
+  # The sitting's summary table, its corrections and times, and a row for each card that wasn't right first time.
+  #
+  # @return [String]
   def to_markdown
     groups = { "all" => outcomes, "foil" => outcomes.select { it.truth["foil"] }, "non-foil" => outcomes.reject { it.truth["foil"] } }
     rows = groups.map { |label, list| "| #{label} | #{KINDS.map { |kind| "#{list.count { it.kind == kind }}/#{list.size}" }.join(" | ")} |" }

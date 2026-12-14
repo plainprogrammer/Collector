@@ -3,8 +3,11 @@ module Collector
   # §3 and §5): every rate overall, per era, foil and frame treatment, with its sample size. A record is one
   # card's ground truth (ground_truth.json's fields) merged with what a run read and ranked.
   module ScannerFindings
+    # A hit count out of a sample size, so no rate is shown without it (spec 007 AC-6.2).
     Rate = Data.define(:hits, :total) do
+      # The hits as a percentage to one decimal, or nil for an empty sample.
       def percent = total.zero? ? nil : (100.0 * hits / total).round(1)
+      # The rate as "hits/total (percent%)", or "(n/a)" for an empty sample.
       def to_s = "#{hits}/#{total} (#{percent.nil? ? "n/a" : "#{percent}%"})"
     end
     GROUPINGS = {
@@ -20,6 +23,12 @@ module Collector
 
     module_function
 
+    # The rate of a hit overall and per era, foil and frame treatment (GROUPINGS), each group with its sample size.
+    #
+    # @param records [Array<Hash>] the scored records
+    # @yieldparam record [Hash] one record
+    # @yieldreturn [Boolean] whether the record is a hit
+    # @return [Hash{String => Hash{String => Rate}}] grouping label => group value => rate
     def breakdown(records, &hit)
       GROUPINGS.to_h do |label, key|
         [ label, records.group_by(&key).sort_by(&:first).to_h { |value, rows| [ value, Rate.new(hits: rows.count(&hit), total: rows.size) ] } ]
@@ -34,6 +43,11 @@ module Collector
       [ "| #{title} | Group | #{columns.keys.join(" | ")} |", "|---|---|#{"---|" * columns.size}", *rows ].join("\n")
     end
 
+    # The value at a percentile, by the nearest rank over the sorted values.
+    #
+    # @param values [Array<Numeric>]
+    # @param percent [Numeric] 0 to 100
+    # @return [Numeric, nil] nil for no values
     def percentile(values, percent)
       return nil if values.empty?
 
@@ -41,12 +55,28 @@ module Collector
       sorted[((percent / 100.0) * (sorted.size - 1)).round]
     end
 
+    # Whether the card's name strip was read as the name it should be, compared as the catalog's name index compares
+    # (`Catalog::NameKey`), so case and punctuation don't count against it.
+    #
+    # @param record [Hash] a scored record
+    # @param against [String] the record key holding the expected name: the name bar's text or the catalog name
+    # @return [Boolean]
     def name_read?(record, against: "name_bar") = Catalog::NameKey.call(record["name_text"]) == Catalog::NameKey.call(record[against])
 
+    # Whether the lookup found exactly one printing and it is the card's real one.
+    #
+    # @param record [Hash] a scored record
+    # @return [Boolean]
     def printing_identified?(record)
       record.dig("lookup", "status") == "one" && record.dig("lookup", "external_keys") == [ record["external_key"] ]
     end
 
+    # Whether the card's name is among the first +count+ of a ranking the record holds.
+    #
+    # @param record [Hash] a scored record
+    # @param ranking [String] the record key of the ranking, such as `final_candidates`
+    # @param count [Integer] how many places count
+    # @return [Boolean]
     def in_top?(record, ranking, count) = Array(record[ranking]).first(count).include?(record["name"])
 
     # Phase 0's committed fixtures as records: its OCR text, its lookup and its name-only ranking.
@@ -86,6 +116,11 @@ module Collector
         ("outline found #{rate(found) { it["outline"] == "found" }}" if found.any?) ].compact.join("; ")
     end
 
+    # The hits among some records as a {Rate}.
+    #
+    # @param rows [Array<Hash>]
+    # @yieldreturn [Boolean] whether a row is a hit
+    # @return [Rate]
     def rate(rows, &) = Rate.new(hits: rows.count(&), total: rows.size)
 
     # [gained, lost]: files whose raw name strip read the name in one run and not in the other (AC-6.4).
@@ -117,6 +152,11 @@ module Collector
       end
     end
 
+    # The names of catalog identities, in the order of the ids given.
+    #
+    # @param ids [Array<Integer>] `catalog_identity_id` values
+    # @return [Array<String>]
+    # @raise [KeyError] for an id that has no identity
     def identity_names(ids)
       names = Catalog::Identity.where(id: ids).pluck(:id, :name).to_h
       ids.map { names.fetch(it) }
@@ -136,6 +176,11 @@ module Collector
       end
     end
 
+    # One manifest row and its catalog entry as a ground-truth record, shaped like `ground_truth.json`'s photos.
+    #
+    # @param row [Hash] the manifest row
+    # @param entry [Catalog::Entry] the printing the row names
+    # @return [Hash]
     def truth_record(row, entry)
       printing = MTG::Printing.find_by!(catalog_entry_id: entry.id)
       { "file" => row["file"], "name" => entry.name, "name_bar" => printing.faces.first.fetch("name"), "set_code" => entry.set.code,
@@ -145,6 +190,10 @@ module Collector
         "borderless_or_showcase" => printing.border_color == "borderless" || printing.variant_tags.include?("showcase") }
     end
 
+    # The era a printing falls in, by its release date: before Magic 2015, up to March of the Machine, or later.
+    #
+    # @param released_on [Date]
+    # @return [String] "pre-M15", "M15–ONE" or "MOM+"
     def era_for(released_on)
       if released_on < M15_RELEASE then "pre-M15"
       elsif released_on < MOM_RELEASE then "M15–ONE"

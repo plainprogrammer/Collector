@@ -11,7 +11,9 @@ module Collector
   # checked file by file against pinned SHA-256 digests, and served by the app from /ocr/<VERSION>/.
   # Stdlib only: bin/fetch-ocr-engine runs it before the app boots (bin/setup, the Dockerfile build).
   module OcrEngine
+    # Anything that stops the engine being fetched: an unreachable or unsuccessful download, too many redirects.
     class Error < StandardError; end
+    # A fetched file whose SHA-256 isn't the pinned one, or a tarball that lacks a file it should hold.
     class IntegrityError < Error; end
 
     Package = Struct.new(:url, :sha256, :files, keyword_init: true) # files: { "path in tarball" => "served path" }
@@ -45,10 +47,24 @@ module Collector
 
     module_function
 
+    # The file on disk for a served path, only for the pinned files, so a request can't name anything else.
+    #
+    # @param relative [String] the path below `/ocr/<VERSION>/`
+    # @return [String, nil] the absolute path, or nil when the file isn't one of FILES
     def path_for(relative) = FILES.key?(relative) ? File.join(ROOT, relative) : nil
 
+    # The Content-Type to serve a pinned file with, from its extension.
+    #
+    # @param path [String]
+    # @return [String]
+    # @raise [KeyError] for an extension not in CONTENT_TYPES
     def content_type(path) = CONTENT_TYPES.fetch(File.extname(path))
 
+    # Whether a file exists and has the expected SHA-256, so an install fetches only what is missing or damaged.
+    #
+    # @param path [String]
+    # @param digest [String] the expected hex digest
+    # @return [Boolean]
     def intact?(path, digest) = File.file?(path) && Digest::SHA256.file(path).hexdigest == digest
 
     # Fetches whatever is missing or damaged, verifies it, and returns the served paths written.
@@ -64,10 +80,23 @@ module Collector
       end
     end
 
+    # Compares a digest with the pinned one.
+    #
+    # @param what [String] what was hashed, for the error
+    # @param actual [String] the digest found
+    # @param expected [String] the digest pinned
+    # @return [nil]
+    # @raise [IntegrityError] when they differ
     def check!(what, actual, expected)
       raise IntegrityError, "#{what}: sha256 #{actual}, expected #{expected}" unless actual == expected
     end
 
+    # Reads the wanted files out of an npm tarball in memory.
+    #
+    # @param tarball [String] the gzipped tar's bytes
+    # @param wanted [Hash{String => String}] the path in the tarball => the served path
+    # @return [Hash{String => String}] the served path => the file's bytes
+    # @raise [IntegrityError] when the tarball lacks any wanted file
     def unpack(tarball, wanted)
       found = {}
       Gem::Package::TarReader.new(Zlib::GzipReader.new(StringIO.new(tarball))) do |tar|
@@ -79,12 +108,23 @@ module Collector
       found
     end
 
+    # Writes a file through a `.part` file and a rename, so a crash never leaves a half-written file that looks intact.
+    #
+    # @param path [String] where the file goes; its directory is created
+    # @param data [String] the bytes
+    # @return [Integer] 0, from the rename
     def write(path, data)
       FileUtils.mkdir_p(File.dirname(path))
       File.binwrite("#{path}.part", data)
       File.rename("#{path}.part", path)
     end
 
+    # Fetches a URL's body with short timeouts, following up to +redirects+ redirects (the registry redirects).
+    #
+    # @param url [String]
+    # @param redirects [Integer] how many redirects may still be followed
+    # @return [String] the response body
+    # @raise [Error] on a non-success answer or when the redirects run out
     def download(url, redirects: 3)
       uri = URI(url)
       response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: 10, read_timeout: 60) do |http|

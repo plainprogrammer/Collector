@@ -16,6 +16,9 @@ module Collector
 
     module_function
 
+    # The machine's private IPv4 addresses, the ones a phone on the same network reaches the dev server by.
+    #
+    # @return [Array<String>] the addresses, sorted and without duplicates; empty when the machine has no LAN address
     def lan_addresses
       Socket.ip_address_list.select(&:ipv4_private?).map(&:ip_address).uniq.sort
     end
@@ -57,6 +60,15 @@ module Collector
       server&.close
     end
 
+    # Whether the certificate already on disk can be kept: both files exist and parse, the key belongs to the
+    # certificate, every address is in its subject alternative names, and at least RENEW_DAYS of validity remain. A
+    # reusable certificate means the phone doesn't have to trust a new one. Unreadable files count as not reusable.
+    #
+    # @param key_path [String] the private key file
+    # @param cert_path [String] the certificate file
+    # @param addresses [Array<String>] the addresses the certificate has to cover
+    # @param now [Time] the time to measure the remaining validity from
+    # @return [Boolean]
     def reusable?(key_path, cert_path, addresses, now)
       return false unless File.file?(key_path) && File.file?(cert_path)
 
@@ -70,6 +82,14 @@ module Collector
       false
     end
 
+    # Builds the self-signed certificate. It is its own CA (`CA:TRUE`), which is what lets a phone trust it as one
+    # root, and it names every LAN address plus 127.0.0.1 and localhost so one certificate serves each way in. It
+    # lasts VALID_DAYS and starts a minute in the past to forgive clock skew.
+    #
+    # @param key [OpenSSL::PKey::RSA] the key the certificate is for and signed with
+    # @param addresses [Array<String>] the LAN addresses to name; the first goes in the common name
+    # @param now [Time] the time the validity is counted from
+    # @return [OpenSSL::X509::Certificate]
     def build(key, addresses, now)
       cert = OpenSSL::X509::Certificate.new
       cert.version = 2

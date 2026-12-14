@@ -39,11 +39,18 @@ class Collector::ScannerFindings::Ranking
     end
   end
 
+  # Writes the current ranking to the committed baseline file. Taken once, under spec 007's ranking; rewriting it
+  # would erase what later rankings are compared with.
+  #
+  # @return [Integer] the bytes written
   def write_baseline!
     @fixtures.join(BASELINE).write(JSON.pretty_generate("format_version" => 1, "spec" => "009", "ranking" => "spec 007",
       "catalog" => catalog_version, "runs" => rankings))
   end
 
+  # The committed baseline's runs, read from the fixtures.
+  #
+  # @return [Hash{String => Array<Hash>}] the same shape as {#rankings}
   def baseline = json(BASELINE).fetch("runs")
 
   # [run, file] for each reading the baseline had right first and now doesn't (AC-5.4: none allowed).
@@ -52,6 +59,10 @@ class Collector::ScannerFindings::Ranking
   # [run, file] for each reading whose right card left the name-only top 3 (AC-6.1: none allowed).
   def name_losses(now, against: baseline) = lost(now, against) { it.present? && it["name"].first(3).include?(it["expected"]) }
 
+  # Whether every reading named in MISREADS is now right first.
+  #
+  # @param now [Hash{String => Array<Hash>}] a ranking as {#rankings} returns it
+  # @return [Boolean]
   def misreads_fixed?(now)
     @misreads.all? { |run, files| files.all? { |file| right_first?(now.fetch(run).find { it["file"] == file }) } }
   end
