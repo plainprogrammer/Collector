@@ -99,7 +99,6 @@ RSpec.describe OldName::Check, type: :model do # rubocop:disable RSpec/SpecFileP
   end
 
   it "finds nothing in the real tree (AC-7.1)" do
-    pending "until T4.7 renames the last documents the check reads" # T4.7 removes this line
     found = described_class.new(Rails.root).call
     expect(found.map(&:to_s)).to eq([])
   end
