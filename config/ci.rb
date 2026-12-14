@@ -33,6 +33,7 @@ CI.run do
     step "Security: Gem audit", "bin/bundler-audit"
     step "Security: Importmap vulnerability audit", "bin/importmap audit"
     step "Licences: dependencies are under allowed licences", "bin/rails licences:check"
+    step "Names: the old name stays out", "ruby script/old_name/check.rb"
   end
 
   step "Tests: RSpec", rspec unless selection.group == :checks
