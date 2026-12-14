@@ -67,7 +67,7 @@ RSpec.describe MTG::Scryfall::Client, type: :model do
 
     it "sends a descriptive User-Agent and Accept header", :aggregate_failures do
       stub = stub_request(:get, "https://api.scryfall.com/sets")
-        .with(headers: { "User-Agent" => %r{\ACollector/}, "Accept" => "application/json" })
+        .with(headers: { "User-Agent" => %r{\Awyrms-hoard/}, "Accept" => "application/json" })
         .to_return(json_response("data" => []))
 
       expect(client.get_json("/sets")).to eq("data" => [])
@@ -253,7 +253,7 @@ RSpec.describe MTG::Scryfall::Client, type: :model do
     end
 
     it "asks for a JPEG with the app's User-Agent and returns its bytes", :aggregate_failures do
-      stub = stub_request(:get, url).with(headers: { "User-Agent" => %r{\ACollector/}, "Accept" => "image/jpeg" })
+      stub = stub_request(:get, url).with(headers: { "User-Agent" => %r{\Awyrms-hoard/}, "Accept" => "image/jpeg" })
         .to_return(body: "\xFF\xD8jpeg".b)
 
       expect(client.fetch_image(url)).to eq("\xFF\xD8jpeg".b)

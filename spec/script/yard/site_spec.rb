@@ -27,7 +27,7 @@ RSpec.describe "The extension in a YARD run", type: :model do
       expect(beta).to include('id="What_it_keeps"')
       expect(beta).to include('href="file.alpha.html#Option_A__The__VACUUM_INTO__step"')
       expect(alpha).to include('id="Option_A__The__VACUUM_INTO__step"')
-      expect(alpha).to include('href="https://github.com/plainprogrammer/Collector/blob/main/notes/outside.md#what-each-trigger-publishes"')
+      expect(alpha).to include('href="https://github.com/plainprogrammer/wyrmshoard/blob/main/notes/outside.md#what-each-trigger-publishes"')
       expect(alpha).to include('href="https://example.com/page"')
     end
   end

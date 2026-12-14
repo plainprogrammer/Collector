@@ -1,19 +1,19 @@
 require "rails_helper"
 
 # Spec 018: every page carries one footer with the content notices of the registered catalog types; spec 084 adds the
-# last line, Collector's own licence line.
+# last line, Wyrm's Hoard's own licence line.
 RSpec.describe "The footer", type: :request do
   let(:notice) do
-    "Collector is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. " \
+    "Wyrm's Hoard is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. " \
       "Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC."
   end
   let(:attribution) { "Card data and images provided by Scryfall." }
   let(:links) do
     [ [ "Fan Content Policy", "https://company.wizards.com/en/legal/fancontentpolicy" ], [ "Scryfall", "https://scryfall.com" ],
-      [ "AGPL-3.0", "https://www.gnu.org/licenses/agpl-3.0.html" ], [ "source code", "https://github.com/plainprogrammer/Collector" ], [ "third-party licences", "/licences" ] ]
+      [ "AGPL-3.0", "https://www.gnu.org/licenses/agpl-3.0.html" ], [ "source code", "https://github.com/plainprogrammer/wyrmshoard" ], [ "third-party licences", "/licences" ] ]
   end
 
-  def licence = "Collector (unknown version) is free software under the AGPL-3.0. Get the source code. Read the third-party licences."
+  def licence = "Wyrm's Hoard (unknown version) is free software under the AGPL-3.0. Get the source code. Read the third-party licences."
 
   def html = Nokogiri::HTML5(response.body)
 

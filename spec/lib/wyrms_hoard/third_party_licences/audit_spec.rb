@@ -220,7 +220,7 @@ RSpec.describe WyrmsHoard::ThirdPartyLicences::Audit, type: :model do
       expect(Rails.application.assets.load_path.find("turbo.min.js").path.to_s).to end_with("turbo.min.js")
     end
 
-    it "takes the application pin and the pin_all_from directories for Collector's own", :aggregate_failures do
+    it "takes the application pin and the pin_all_from directories for Wyrm's Hoard's own", :aggregate_failures do
       expect(audit.problems).to eq([])
       expect(Rails.application.importmap.directories.keys).to all(start_with("app/javascript"))
     end

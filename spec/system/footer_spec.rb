@@ -171,7 +171,7 @@ RSpec.describe "The footer", type: :system do
       expect(page).to have_css("#{sheet}[open] .c-sheet__foot")
       hrefs = find("#{sheet} .c-sheet__foot").all("a").map { |link| link[:href] } # the last, a path, resolved against the host
       expect(hrefs.first(4)).to eq([ "https://company.wizards.com/en/legal/fancontentpolicy", "https://scryfall.com/",
-        "https://www.gnu.org/licenses/agpl-3.0.html", "https://github.com/plainprogrammer/Collector" ])
+        "https://www.gnu.org/licenses/agpl-3.0.html", "https://github.com/plainprogrammer/wyrmshoard" ])
       expect(URI(hrefs.last).path).to eq(licences_path) # spec 087's link, through the shared partial
       click_on "Close"
       expect(page).to have_no_css("dialog[open]")

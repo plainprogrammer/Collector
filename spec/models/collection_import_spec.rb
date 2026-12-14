@@ -49,12 +49,12 @@ RSpec.describe CollectionImport, type: :model do
       allow(big).to receive(:read).and_call_original
 
       expect(described_class.new(account:, file: big).refusal)
-        .to eq(described_class::Refusal.new("too_large", "", "This file is larger than 32 MB, so it can't be an export Collector reads."))
+        .to eq(described_class::Refusal.new("too_large", "", "This file is larger than 32 MB, so it can't be an export Wyrm's Hoard reads."))
       expect(big).not_to have_received(:read)
     end
 
     it "refuses a file it can't read as JSON", :aggregate_failures do
-      reason = "This file isn't a Collector export: it isn't readable JSON."
+      reason = "This file isn't a Wyrm's Hoard export: it isn't readable JSON."
       expect(refusal_of("{\"a\":\"\xE9\"}".b)).to eq([ "not_utf8", "", reason ])
       expect(refusal_of("{")).to eq([ "not_json", "", reason ])
       expect(refusal_of('{"a":1,"a":2}')).to eq([ "not_json", "", reason ])
@@ -62,7 +62,7 @@ RSpec.describe CollectionImport, type: :model do
     end
 
     it "refuses JSON that isn't an export", :aggregate_failures do
-      reason = "This file isn't a Collector export."
+      reason = "This file isn't a Wyrm's Hoard export."
       expect(refusal_of([])).to eq([ "type", "", reason ])
       expect(refusal_of(file([]).except("format"))).to eq([ "required", "/format", reason ])
       expect(refusal_of(file([], format: "other-export"))).to eq([ "const", "/format", reason ])
@@ -78,7 +78,7 @@ RSpec.describe CollectionImport, type: :model do
 
     it "refuses a newer version as newer, before the schema (AC-3.2)", :aggregate_failures do
       expect(refusal_of(file([], format_version: 5).except("lots", "profile"))).to eq(
-        [ "newer_version", "/format_version", "This file was written by a newer version of Collector (format version 5). This instance reads version 4." ])
+        [ "newer_version", "/format_version", "This file was written by a newer version of Wyrm's Hoard (format version 5). This instance reads version 4." ])
       expect(refusal_of(file([], format_version: 5.0)).first).to eq("newer_version")
       expect(import(file([], format_version: 1.0))).not_to be_refused
     end
@@ -105,7 +105,7 @@ RSpec.describe CollectionImport, type: :model do
     end
 
     it "refuses a well-formed currency this instance can't show (spec 038 AC-6.6)", :aggregate_failures do
-      expect(refusal_of(file([], currency: "XYZ"))).to eq([ "unsupported_currency", "/currency", "Collector can't show prices in XYZ." ])
+      expect(refusal_of(file([], currency: "XYZ"))).to eq([ "unsupported_currency", "/currency", "Wyrm's Hoard can't show prices in XYZ." ])
       expect(refusal_of(file([], currency: "EURO")).first(2)).to eq([ "pattern", "/currency" ])
       expect(refusal_of(file([], currency: "xyz")).first(2)).to eq([ "pattern", "/currency" ])
     end

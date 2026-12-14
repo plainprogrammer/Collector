@@ -52,7 +52,7 @@ RSpec.describe WyrmsHoard::Backup::Restore, :backup, :committed do
       expect { [ primary, prices ].each { WyrmsHoard::Backup::Snapshot.new(it).verify! } }.not_to raise_error
       expect(result.report.lines(chomp: true)).to include("Restored #{path.basename} into #{volume}.")
       expect(result.report).to include("at schema version #{release_versions.max_by(&:to_i)} (prices #{prices_versions.max_by(&:to_i)}); it holds 1 account, 1 user and 3 lots; 0 current prices and 0 price changes.", "Everyone signs in again",
-        "pending bulk-removal Undos and selections are gone", "Start Collector now", "Build art index")
+        "pending bulk-removal Undos and selections are gone", "Start Wyrm's Hoard now", "Build art index")
     end
 
     it "restores an instance with no users and says who becomes its admin (AC-2.11)" do
@@ -76,7 +76,7 @@ RSpec.describe WyrmsHoard::Backup::Restore, :backup, :committed do
       result = restore_backup(archive_of(copy_of_instance), volume:)
 
       expect(volume.children.map { it.basename.to_s }).to eq([ "production.sqlite3" ])
-      expect(result.report.lines(chomp: true)[1]).to include("it holds 1 account, 1 user and 3 lots. The backup holds no prices; Collector's first start creates an empty prices database. Compare")
+      expect(result.report.lines(chomp: true)[1]).to include("it holds 1 account, 1 user and 3 lots. The backup holds no prices; Wyrm's Hoard's first start creates an empty prices database. Compare")
     end
 
     it "restores from a file that lives in the volume, and leaves it as it was", :aggregate_failures do
@@ -113,7 +113,7 @@ RSpec.describe WyrmsHoard::Backup::Restore, :backup, :committed do
         path = create_backup
 
         expect_refused(path, "The volume at #{volume} isn't empty: it holds #{name}.",
-          "Restore onto a new, empty volume and start Collector on that. Nothing was changed.")
+          "Restore onto a new, empty volume and start Wyrm's Hoard on that. Nothing was changed.")
       end
     end
 
@@ -126,7 +126,7 @@ RSpec.describe WyrmsHoard::Backup::Restore, :backup, :committed do
         path = create_backup
 
         refusal = expect_refused(path, "The volume at #{volume} isn't empty: it holds #{name}.",
-          "It may be the prices database of a restore that stopped: remove production_prices.sqlite3 and its -wal, -shm and -journal files, then restore again. Collector refuses to start on this volume as it is.")
+          "It may be the prices database of a restore that stopped: remove production_prices.sqlite3 and its -wal, -shm and -journal files, then restore again. Wyrm's Hoard refuses to start on this volume as it is.")
         expect(refusal.advice).not_to include("#375")
       end
     end
@@ -246,13 +246,13 @@ RSpec.describe WyrmsHoard::Backup::Restore, :backup, :committed do
       path = create_backup
       path.chmod(0o000)
 
-      expect_refused(path, "#{path} can't be read by the user Collector runs as (uid #{Process.uid}).",
+      expect_refused(path, "#{path} can't be read by the user Wyrm's Hoard runs as (uid #{Process.uid}).",
         "Give it to that user (chown 1000:1000), as the README's restore steps do, then run this again. Nothing was changed.")
 
       path.chmod(0o600)
       volume.chmod(0o500)
 
-      expect_refused(path, "The volume at #{volume} isn't writable by the user Collector runs as (uid #{Process.uid}).",
+      expect_refused(path, "The volume at #{volume} isn't writable by the user Wyrm's Hoard runs as (uid #{Process.uid}).",
         "Give the volume to that user (chown 1000:1000), then run this again. Nothing was changed.")
     end
   end
@@ -278,12 +278,12 @@ RSpec.describe WyrmsHoard::Backup::Restore, :backup, :committed do
       expect_refused(altered, "#{altered.basename} doesn't match its checksum; it was changed or damaged after it was made.", "Use another copy of the backup.")
     end
 
-    it "refuses what isn't a backup, and a Collector export, saying so (AC-3.3)", :aggregate_failures do
+    it "refuses what isn't a backup, and a Wyrm's Hoard export, saying so (AC-3.3)", :aggregate_failures do
       text = scratch_path("note.txt").tap { it.write("hello") }
       export = scratch_path("collector-export-2026-10-21.json").tap { it.write(CollectionExport.new(account: seed.user.account, at: Time.utc(2026, 10, 21)).to_json) }
 
-      expect_refused(text, "#{text.basename} isn't a Collector backup.", "Give a wyrms-hoard-backup-….tar.gz file made by backup:create.")
-      expect(expect_refused(export, "#{export.basename} is a Collector export file, not a backup.").advice).to include("Import collection")
+      expect_refused(text, "#{text.basename} isn't a Wyrm's Hoard backup.", "Give a wyrms-hoard-backup-….tar.gz file made by backup:create.")
+      expect(expect_refused(export, "#{export.basename} is a Wyrm's Hoard export file, not a backup.").advice).to include("Import collection")
     end
 
     it "refuses an unknown backup format version, naming the ones it restores (AC-3.4)" do
@@ -296,7 +296,7 @@ RSpec.describe WyrmsHoard::Backup::Restore, :backup, :committed do
       newer = copy_of_instance("newer.sqlite3").tap { |copy| sqlite(copy) { |database| database.execute("INSERT INTO schema_migrations (version) VALUES ('29991231235959')") } }
       archive = archive_of(newer)
 
-      expect_refused(archive, "#{archive.basename} was taken by a newer release of Collector (schema version 29991231235959; this release has #{release_versions.max_by(&:to_i)}).",
+      expect_refused(archive, "#{archive.basename} was taken by a newer release of Wyrm's Hoard (schema version 29991231235959; this release has #{release_versions.max_by(&:to_i)}).",
         "Restore it onto that release or a newer one.")
     end
 
@@ -340,7 +340,7 @@ RSpec.describe WyrmsHoard::Backup::Restore, :backup, :committed do
         sqlite(prices_copy) { |database| database.execute("INSERT INTO schema_migrations (version) VALUES ('29991231000000')") }
         archive = archive_of(primary_copy, prices_snapshot: prices_copy)
 
-        expect_refused(archive, "#{archive.basename} was taken by a newer release of Collector (prices schema version 29991231000000; this release has #{prices_versions.max_by(&:to_i)}).",
+        expect_refused(archive, "#{archive.basename} was taken by a newer release of Wyrm's Hoard (prices schema version 29991231000000; this release has #{prices_versions.max_by(&:to_i)}).",
           "Restore it onto that release or a newer one.")
         expect(volume.children).to be_empty
       end

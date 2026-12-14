@@ -17,7 +17,7 @@ RSpec.describe "Deck formats", type: :request do
         get edit_deck_format_path(deck)
 
         expect(response).to have_http_status(:ok)
-        expect(html.at_css("title").text).to eq("Change format of Izzet Tempo · Collector")
+        expect(html.at_css("title").text).to eq("Change format of Izzet Tempo · Wyrm's Hoard")
         expect(html.at_css("h1").text).to eq("Change format")
         expect(html.at_css(".c-pagehead__stats").text.squish).to eq("Izzet Tempo · Modern")
         expect(html.css("select[name='deck[format]'] option").map(&:text)).to include("Casual", "Commander", "Modern")

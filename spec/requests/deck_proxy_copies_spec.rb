@@ -19,7 +19,7 @@ RSpec.describe "Add a new copy", type: :request do
         get new_deck_proxy_copy_path(deck, proxy)
 
         expect(response).to have_http_status(:ok)
-        expect(html.at_css("title").text).to eq("Add a new copy of Lightning Bolt · Collector")
+        expect(html.at_css("title").text).to eq("Add a new copy of Lightning Bolt · Wyrm's Hoard")
         expect(html.at_css("header.c-appbar--detail a[aria-label='Back'][href='#{deck_path(deck)}']")).to be_present
         expect(html.at_css("main")["class"].split).to include("c-decks")
         expect(html.at_css(".c-pagehead__stats").text.squish).to eq("Replaces 3 proxies in Izzet Tempo › Main · MH2 · 138, Foil")

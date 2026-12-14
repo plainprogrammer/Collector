@@ -399,7 +399,7 @@ RSpec.describe "The catalog for visitors", type: :request do
           get path
           header = html.at_css("body > header.c-appbar#appbar")
           brand = header.at_css("a.c-appbar__brand")
-          expect([ brand["href"], brand["aria-label"] ]).to eq([ catalog_entries_path, "Collector search" ]), path
+          expect([ brand["href"], brand["aria-label"] ]).to eq([ catalog_entries_path, "Wyrm's Hoard search" ]), path
           nav = header.css("nav.c-appbar__nav > *").map { [ it.name, it.text, it["href"], it["aria-current"] ] }
           expect(nav).to eq([ [ "a", "Search", catalog_entries_path, "page" ] ]), path
           actions = header.css(".c-appbar__actions > *").map { [ it.name, it.text, it["href"], it["class"] ] }

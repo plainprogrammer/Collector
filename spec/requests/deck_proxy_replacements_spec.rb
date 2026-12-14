@@ -39,7 +39,7 @@ RSpec.describe "Use my copy", type: :request do
         get new_deck_proxy_replacement_path(deck, proxy)
 
         expect(response).to have_http_status(:ok)
-        expect(html.at_css("title").text).to eq("Use my copy of Lightning Bolt · Collector")
+        expect(html.at_css("title").text).to eq("Use my copy of Lightning Bolt · Wyrm's Hoard")
         expect(html.at_css("header.c-appbar--detail a[aria-label='Back'][href='#{deck_path(deck)}']")).to be_present
         expect(html.at_css("main")["class"].split).to include("c-decks")
         expect(html.at_css("h1").text).to eq("Use my copy of Lightning Bolt")

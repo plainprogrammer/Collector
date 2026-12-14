@@ -43,7 +43,7 @@ RSpec.describe WyrmsHoard::DevPort do
   end
 
   describe ".for_worktree" do
-    let(:paths) { %w[/home/a/Collector/wt-1 /home/a/Collector/wt-2 /srv/orca/Collector/feature /tmp/x] }
+    let(:paths) { %w[/home/a/wyrmshoard/wt-1 /home/a/wyrmshoard/wt-2 /srv/orca/wyrmshoard/feature /tmp/x] }
 
     it "is a pure, in-range function of the path", :aggregate_failures do
       ports = paths.map { |p| described_class.for_worktree(p) }

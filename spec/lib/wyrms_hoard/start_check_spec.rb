@@ -103,7 +103,7 @@ RSpec.describe WyrmsHoard::StartCheck, :backup, type: :model do
         expect(refusal.size).to eq(3)
         expect(message).to include(
           "storage directory #{volume}", "no primary database", "-wal, -shm and -journal",
-          "restore again onto a volume that holds no other Collector database", "start Collector blank",
+          "restore again onto a volume that holds no other Wyrm's Hoard database", "start Wyrm's Hoard blank",
           "Run nothing else on the volume", "Nothing was changed"
         )
       end
