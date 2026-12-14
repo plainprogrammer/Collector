@@ -1,0 +1,70 @@
+name: Serial RSpec
+
+# The whole suite in one process, weekly, so an order dependency or a shared-state flake that four workers hide still
+# shows (spec 093 decision 7). It builds and publishes nothing.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  serial:
+    name: RSpec (serial)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          bundler-cache: true
+
+      # The downloaded .deb files are cached per runner image (spec 093 decision 8), so a hit installs without the mirror.
+      - name: Restore the libvips and ImageMagick packages
+        id: apt-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/apt-archives
+          key: apt-${{ runner.os }}-${{ env.ImageOS }}-${{ env.ImageVersion }}-libvips-imagemagick
+
+      - name: Install libvips (Active Storage variants, ADR 0013) and ImageMagick (art matching's decoder, ADR 0012)
+        # A cache hit installs the cached packages; if that fails, or on a miss, install from the mirror. When the
+        # runner's resolver can't resolve Ubuntu's mirrors, apt retries for about 13 minutes and every shard fails before
+        # running an example (#306). Check the mirror first, fall back to public resolvers if it doesn't resolve, and fail
+        # in seconds with a clear error if that doesn't help either. A working resolver is left alone.
+        env:
+          CACHE_HIT: ${{ steps.apt-cache.outputs.cache-hit }}
+        run: |
+          if [ "$CACHE_HIT" = true ] && ls ~/apt-archives/*.deb > /dev/null 2>&1 \
+            && sudo apt-get install -y --no-install-recommends ~/apt-archives/*.deb; then
+            exit 0
+          fi
+          mirror=azure.archive.ubuntu.com
+          if ! getent hosts "$mirror" > /dev/null; then
+            echo "::warning::$mirror does not resolve with the runner's resolver; using 1.1.1.1 and 8.8.8.8 (#306)"
+            sudo rm -f /etc/resolv.conf
+            printf 'nameserver 1.1.1.1\nnameserver 8.8.8.8\n' | sudo tee /etc/resolv.conf > /dev/null
+            getent hosts "$mirror" > /dev/null || { echo "::error::$mirror does not resolve with public resolvers either (#306)"; exit 1; }
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libvips imagemagick
+          mkdir -p ~/apt-archives
+          cp /var/cache/apt/archives/*.deb ~/apt-archives/
+
+      - name: Run bin/ci rspec serial
+        run: bin/ci rspec serial
+
+      - name: Keep screenshots from failed system specs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: screenshots-serial
+          path: tmp/capybara
+          if-no-files-found: ignore
