@@ -1,4 +1,4 @@
-Collector is a free, open-source catalog for physical collectibles — trading cards first, then comics and whatever the community adds. It is built for active collectors: people who play the cards they collect and read the comics they bag. Most instances are self-hosted by one hobbyist for themselves, their family and friends; some will be run by small shops for their community.
+Wyrm's Hoard is a free, open-source catalog for physical collectibles — trading cards first, then comics and whatever the community adds. It is built for active collectors: people who play the cards they collect and read the comics they bag. Most instances are self-hosted by one hobbyist for themselves, their family and friends; some will be run by small shops for their community.
 
 It should feel like a well-kept archive that gets used: warm paper, deep ink, one confident teal, and a flash of foil gold where something is special. Calm enough to scan several thousand rows, quick enough to update between games.
 
@@ -17,7 +17,7 @@ It should feel like a well-kept archive that gets used: warm paper, deep ink, on
 - Speak to the user as "you"; the app never says "we".
 - Numbers are facts: show counts and prices exactly ("3 of 4 owned", "$12.40"), never "lots" or "great value".
 - No emoji, no exclamation marks, no hype. Empty states say what to do next: "No cards in this binder yet. Search a set to start adding."
-- Never use a game's trademarks, set symbols, mana symbols or card-frame art as UI decoration. Card images appear only as the collected item itself. Mana costs use Collector's own `ManaCost` pips (coloured circles with a letter), never Wizards' symbols; rarity is a word.
+- Never use a game's trademarks, set symbols, mana symbols or card-frame art as UI decoration. Card images appear only as the collected item itself. Mana costs use Wyrm's Hoard's own `ManaCost` pips (coloured circles with a letter), never Wizards' symbols; rarity is a word.
 
 ## Color
 
@@ -36,7 +36,7 @@ It should feel like a well-kept archive that gets used: warm paper, deep ink, on
 - **Mana colours.** The `mana-*` colours are data colours, used only to show mana: the `ManaCost` pips and charts of mana symbols. The fills stay apart from `success`, `warning` and `danger` and are the same in both themes. The letter or number always shows, and every use has a 1px `line-strong` outline.
 - **Charts.** Fills are neutral: `ink-muted` for the main series, a hatched `line-strong` fill (45°, 1.5px lines every 5px, as `DeckShape` draws it) with an `ink-muted` outline for a second series stacked on it; never `brand` (brand means an action) and never a status colour. Every column or segment carries a word or a number (a count above a column; a letter and count in a segment; a segment too narrow for its label shows them in the caption beneath), and a legend or caption names each series, so colour or pattern is never the only signal. The chart is `role="img"` with an `aria-label` that reads the values. Fills and outlines hold 3:1 against the ground they sit on. A chart of mana symbols may use the `mana-*` fills, each with a 1px `line-strong` outline, and a divider between segments, because the white and black fills disappear on the light and dark ground.
 - Dividers use `line`; control borders use `line-strong` (≥3:1 on every surface).
-- Instance operators (a shop, a club) may re-skin their instance by overriding `brand`, `brand-hover`, `on-brand` and `brand-tint` only, keeping the same contrast floors. Everything else stays fixed so the app remains recognisably Collector.
+- Instance operators (a shop, a club) may re-skin their instance by overriding `brand`, `brand-hover`, `on-brand` and `brand-tint` only, keeping the same contrast floors. Everything else stays fixed so the app remains recognisably Wyrm's Hoard.
 - Both themes are first-class: set `data-theme="dark"` on `<html>`. Never hard-code a hex; use the tokens.
 
 ## Type

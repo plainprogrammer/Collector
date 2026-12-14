@@ -1,4 +1,4 @@
-# Collector export format
+# Wyrm's Hoard export format
 
 **Format name:** `collector-export`
 **Format version:** 4
@@ -6,8 +6,8 @@
 An export is one file that holds one collector's data: their profile, the currency their prices are in, the locations they keep their collection in, from version 4 their decks and the proxies in them, and every lot in their collection.
 
 - **It is personal.** The file contains your name and your email address. It never contains your password.
-- **It is complete.** The file contains everything needed to rebuild your collection on another Collector instance.
-- **It is yours.** It is plain JSON, and it names every item so that a person can read it without Collector.
+- **It is complete.** The file contains everything needed to rebuild your collection on another Wyrm's Hoard instance.
+- **It is yours.** It is plain JSON, and it names every item so that a person can read it without Wyrm's Hoard.
 
 This document defines the format. Export and import are built against it, and so is the check that a restored collection matches the one exported. The decision and the alternatives it rejected are in [ADR 0020](../adr/0020-export-format.md). [`v1.schema.json`](v1.schema.json), [`v2.schema.json`](v2.schema.json), [`v3.schema.json`](v3.schema.json) and [`v4.schema.json`](v4.schema.json) state the same rules for a program, one for each version, and [`examples/`](examples/) holds files that the test suite checks against all four. Locations and the version 2 are the decision of [ADR 0023](../adr/0023-locations-make-export-format-version-2.md); a lot's location and the version 3 are the decision of [ADR 0025](../adr/0025-a-lots-location-is-part-of-its-identity.md); decks, zones and the version 4 are the decision of [ADR 0028](../adr/0028-decks-are-locations-with-zones.md).
 
@@ -21,10 +21,10 @@ A file describes exactly one account's collection at one moment. It needs no oth
 
 | Field | Value | Meaning |
 |---|---|---|
-| `format` | The string `collector-export` | Says that the file is a Collector export. A reader refuses a file with any other value. |
+| `format` | The string `collector-export` | Says that the file is a Wyrm's Hoard export. A reader refuses a file with any other value. |
 | `format_version` | A whole number | The version of this format that the file follows: 1, 2, 3 or 4. See [Versions](#versions). |
 | `exported_at` | A [time](#times) | When the file was written. Information only. |
-| `generator` | A string; may be left out | The program that wrote the file, and its version (`Collector 0.2.1`). Information only. |
+| `generator` | A string; may be left out | The program that wrote the file, and its version (`Wyrm's Hoard 0.4.0`). Information only. |
 | `profile` | An object | The collector. See [Profile](#profile). |
 | `currency` | A string | The currency of every price in the file. See [Currency](#currency). |
 | `locations` | A list | From version 2: the places the collection is kept. See [Locations](#locations). From version 4 it lists places only: a deck is in `decks`. It may be empty, and its order has no meaning. A version 1 file has no `locations`. |
@@ -75,7 +75,7 @@ A collector may leave a lot's finish, condition or price blank. The file writes 
 | Field | Value | Meaning |
 |---|---|---|
 | `name` | A string that isn't blank | The collector's name, without spaces around it. |
-| `email_address` | A string that isn't blank | The collector's email address. Collector writes it in lower case. |
+| `email_address` | A string that isn't blank | The collector's email address. Wyrm's Hoard writes it in lower case. |
 | `collection_view` | A string that isn't blank | How the collector likes to see their collection: `grid` or `table` today. |
 
 `collection_view` is a preference. A reader that doesn't know its value uses its own default, and that isn't an error.
@@ -88,7 +88,7 @@ A file never carries a password in any form, a role on the instance, sign-in ses
 
 `currency` is one [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html) code of three upper-case letters. Every `price_paid` in the file is in that currency; there is no currency per lot.
 
-A file is well-formed with any three upper-case letters. A file written by Collector carries one of these:
+A file is well-formed with any three upper-case letters. A file written by Wyrm's Hoard carries one of these:
 
 `USD`, `CAD`, `AUD`, `NZD`, `EUR`, `GBP`, `CHF`, `SEK`, `NOK`, `DKK`, `PLN`, `CZK`, `JPY`, `CNY`, `KRW`, `SGD`, `HKD`, `BRL`, `MXN`, `ZAR`
 
@@ -121,7 +121,7 @@ From version 3 all eight fields are always present, and a lot without `location`
 
 `"12.50"`, `"0.00"` and `"1200.00"` are prices. `12.5`, `"12.5"`, `"012.50"`, `"-1.00"`, `"$3.00"` and `"1,200.00"` are not well-formed.
 
-Two places apply to every currency, including those that are usually written without any, because that is how Collector stores and shows a price.
+Two places apply to every currency, including those that are usually written without any, because that is how Wyrm's Hoard stores and shows a price.
 
 `null` and `"0.00"` are different. `null` is a price that wasn't recorded. `"0.00"` is a copy that was free.
 
@@ -164,7 +164,7 @@ Any other character is allowed, in any script.
 
 `v2.schema.json`, `v3.schema.json` and `v4.schema.json` state these rules as one pattern that uses Unicode property escapes (`\p{Cc}`, `\p{Cf}`), which is ECMA-262 syntax with the `u` flag. A program that validates with a regular expression engine without them (Python's `re`, for one) can't compile the pattern as it stands; the rules in words above are the definition, and the pattern is their statement for a validator that can read it.
 
-A writer writes a name in Unicode normalisation form NFC, as Collector does. A name in another form is still well-formed, because a schema can't state the form. A reader **normalises each name on read**: it makes it NFC, then removes White_Space at both ends and makes each run of White_Space inside the name one U+0020, before it matches, compares, judges duplicates or stores the name. For a well-formed name the second step changes nothing.
+A writer writes a name in Unicode normalisation form NFC, as Wyrm's Hoard does. A name in another form is still well-formed, because a schema can't state the form. A reader **normalises each name on read**: it makes it NFC, then removes White_Space at both ends and makes each run of White_Space inside the name one U+0020, before it matches, compares, judges duplicates or stores the name. For a well-formed name the second step changes nothing.
 
 ### Location identity
 
@@ -320,7 +320,7 @@ A reader:
 - refuses a file whose `format_version` is higher than any it knows, and says that the file is newer than it can read
 - ignores fields it doesn't know. Because a new field of the collector's data raises the version, a field that a reader doesn't know at a version it does know is always information only
 
-A file of version 1, 2 or 3 says nothing about decks, and a lot of such a file is in a location or in none. A reader of version 4 reads it as the whole collection it describes: the collector's decks are left in place, because a deck is not a place that the file names, and so are their proxies, because such a file can name none, but the copies that are in their zones are not in the file and so applying it removes them. Collector says so before it applies the file.
+A file of version 1, 2 or 3 says nothing about decks, and a lot of such a file is in a location or in none. A reader of version 4 reads it as the whole collection it describes: the collector's decks are left in place, because a deck is not a place that the file names, and so are their proxies, because such a file can name none, but the copies that are in their zones are not in the file and so applying it removes them. Wyrm's Hoard says so before it applies the file.
 
 The meaning of a version never changes once it has been released.
 
@@ -449,7 +449,7 @@ The ids in the examples are invented, and the cards are illustrations.
 
 ## Coverage
 
-Every table in Collector's database that belongs to an account or to a user is listed here, with what the format does about it. The test suite compares these two tables with the database, so a table or a column that is added without a line here fails the build.
+Every table in Wyrm's Hoard's database that belongs to an account or to a user is listed here, with what the format does about it. The test suite compares these two tables with the database, so a table or a column that is added without a line here fails the build.
 
 | Table | In the export | Why |
 |---|---|---|
@@ -537,7 +537,7 @@ Every table in Collector's database that belongs to an account or to a user is l
 | [`examples/invalid/`](examples/invalid/) | Files that aren't well-formed, each with one thing wrong. |
 | [`examples/comparison/`](examples/comparison/) | A base file, a file that holds the same collection, and files that each differ from the base in one thing that counts. |
 
-The folders hold files of all four versions; the examples of versions 1 to 3 are unchanged. Version 3 adds lot-location variants: `valid/lot-location-nfd.json` writes a lot's location in NFD for a listed name, and "box" for a listed "Box" (well-formed, and re-exported with the stored spelling, so outside the round trip), `valid/lot-location-60.json` is the 60-code-point edge, `invalid/lot-location-*.json` are the forms a location can break, `invalid/duplicate-lot-location-case.json` is the duplicate rule on six values, and `comparison/v3-*.json` differ in a lot's location. A location named in NFD (`Cafe` and a combining acute accent) is in `valid/locations-nfd.json`: well-formed, because a reader normalises names on read. Collector exports it as `Café` in NFC, so a collection restored from this file exports a file whose name is the NFC spelling, not this one's.
+The folders hold files of all four versions; the examples of versions 1 to 3 are unchanged. Version 3 adds lot-location variants: `valid/lot-location-nfd.json` writes a lot's location in NFD for a listed name, and "box" for a listed "Box" (well-formed, and re-exported with the stored spelling, so outside the round trip), `valid/lot-location-60.json` is the 60-code-point edge, `invalid/lot-location-*.json` are the forms a location can break, `invalid/duplicate-lot-location-case.json` is the duplicate rule on six values, and `comparison/v3-*.json` differ in a lot's location. A location named in NFD (`Cafe` and a combining acute accent) is in `valid/locations-nfd.json`: well-formed, because a reader normalises names on read. Wyrm's Hoard exports it as `Café` in NFC, so a collection restored from this file exports a file whose name is the NFC spelling, not this one's.
 
 Version 4 adds `valid/decks-all-formats.json` (one deck of each format of the collectible type with a lot in each of its zones), `valid/decks-500.json` (the limit), `valid/deck-name-60.json` (the longest name), `valid/lot-in-zone.json` (a lot in zones, one deck named in another case) and `valid/collection-v4.json`; `invalid/deck-*.json` and `invalid/decks-*.json` are the forms a deck and the list of decks can break (`invalid/deck-name-60-nfc.json` a name that is 60 code points or fewer as written and more once normalised, `invalid/locations-and-decks-501.json` the limit on places and decks together), `invalid/lot-location-object-*.json` and `invalid/lot-location-zone-*.json` the forms a deck and zone can break, and `comparison/v4-*.json` differ in a deck's name, a deck's format, a lot's zone and a proxy added.
 

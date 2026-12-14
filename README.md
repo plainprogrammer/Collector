@@ -1,12 +1,12 @@
-# Collector
+# Wyrm's Hoard
 
-Collector is a self-hostable, multi-tenant web app for tracking collectibles, starting with
+Wyrm's Hoard is a self-hostable, multi-tenant web app for tracking collectibles, starting with
 Magic: The Gathering. Each person signs in to their own account and keeps their own collection.
 Cards come from a catalog fed from Scryfall's bulk data (see [Card catalog](#card-catalog)): you
 find a card by searching the catalog, or by reading it with the [card scanner](#card-scanner) on
 a phone, and add it to your collection. An admin manages users and sign-up (see
 [Accounts](#accounts)), starts and watches the catalog's refreshes, and sees, retries and
-discards background jobs. Collector is pre-1.0; the [roadmap](docs/roadmap.md) says what is
+discards background jobs. Wyrm's Hoard is pre-1.0; the [roadmap](docs/roadmap.md) says what is
 built next.
 
 Built with Rails 8.1, SQLite, and Hotwire (Turbo + Stimulus via importmap and Propshaft; no
@@ -145,10 +145,10 @@ on a persistent volume. `latest` is the newest release; `edge` follows `main`. R
 tags are described in `docs/releasing.md`.
 
 Every page's footer shows the running version and the commit it was built from, for example
-"Collector 0.3.0 (a9f6de7)". Quote it when you report a problem, and check it after an upgrade to see that
+"Wyrm's Hoard 0.3.0 (a9f6de7)". Quote it when you report a problem, and check it after an upgrade to see that
 the new release is the one running.
 
-> **Before you expose Collector:** the first person to reach a new or freshly upgraded instance becomes its admin. Either sign up straight away while the instance is only reachable on your private network, or create the admin from the command line first (see [Accounts](#accounts)).
+> **Before you expose Wyrm's Hoard:** the first person to reach a new or freshly upgraded instance becomes its admin. Either sign up straight away while the instance is only reachable on your private network, or create the admin from the command line first (see [Accounts](#accounts)).
 
 ### Docker Compose
 
@@ -164,7 +164,7 @@ the file and start it.
 | `WYRMS_HOARD_MTG_ART_MATCHING` | no       | off                   | `true` turns on art matching for the card scanner (see [Card catalog](#card-catalog))                                                 |
 | `WYRMS_HOARD_PUBLIC_CATALOG`  | no       | off                   | `true` lets people who aren't signed in search the catalog and open card pages (see [Open catalog](#open-catalog))                   |
 | `WYRMS_HOARD_CURRENCY`        | no       | `USD`                 | The currency a new account starts with for the price you paid: USD, CAD, AUD, NZD, EUR, GBP, CHF, SEK, NOK, DKK, PLN, CZK, JPY, CNY, KRW, SGD, HKD, BRL, MXN or ZAR |
-| `WYRMS_HOARD_HTTPS`           | no       | `false`               | Set to `true` when Collector is served over HTTPS (secure cookies, redirect to HTTPS)                                                 |
+| `WYRMS_HOARD_HTTPS`           | no       | `false`               | Set to `true` when Wyrm's Hoard is served over HTTPS (secure cookies, redirect to HTTPS)                                                 |
 | `WYRMS_HOARD_TRUSTED_PROXIES` | no       | Rails' private ranges | Extra reverse proxies (IPs or CIDRs, comma-separated) whose `X-Forwarded-For` is trusted                                              |
 
 Each collector chooses their own currency from More → Currency (or Currency in the account menu); `WYRMS_HOARD_CURRENCY` is only where a new account starts, and changing it later changes no existing account. Changing a currency converts nothing: prices keep their amounts and are shown with the new symbol. An unsupported code stops the app at boot, naming the setting.
@@ -186,7 +186,7 @@ docker compose up -d     # or: podman compose up -d
 The app is then available at `http://localhost:3000` (or your `WYRMS_HOARD_PORT`).
 
 - **Data:** all five production SQLite databases live in the named volume
-  `wyrms_hoard_storage`, mounted at `/rails/storage`. Back it up with Collector's own command, not by copying
+  `wyrms_hoard_storage`, mounted at `/rails/storage`. Back it up with Wyrm's Hoard's own command, not by copying
   the files of a running instance: see [Backup and restore](#backup-and-restore).
 - **Jobs:** Solid Queue runs inside the web process; no separate worker is needed.
 - **Health:** the container has a healthcheck on `/up`, and runs as a non-root user (uid 1000).
@@ -374,7 +374,7 @@ bin/rails "catalog:status[mtg]"   # Kamal: bin/kamal catalog-status
   any other language needs the `all_cards` file (about 400 MB each). They can always be
   downloaded again, so they don't need backing up.
 - **Attribution:** card data and images are © Wizards of the Coast and are provided by
-  Scryfall. Collector follows Scryfall's API guidelines.
+  Scryfall. Wyrm's Hoard follows Scryfall's API guidelines.
 
 ## Your data
 
@@ -395,7 +395,7 @@ A collector's export is not a backup of the instance, and a backup is not a coll
 
 ## Backup and restore
 
-Everything a collector owns, and the card catalog, is in one SQLite file on your instance's `storage/` volume, and market prices with their history are in a second one. Price history can't be downloaded again. A **backup** is one file, made while Collector keeps running, that holds both databases, each as it was at one moment: every account, user, lot and setting, the catalog, and the prices. A **restore** puts it onto a new, empty volume before Collector's first start. The backup is yours to keep wherever you like. Collector doesn't schedule, rotate or upload it.
+Everything a collector owns, and the card catalog, is in one SQLite file on your instance's `storage/` volume, and market prices with their history are in a second one. Price history can't be downloaded again. A **backup** is one file, made while Wyrm's Hoard keeps running, that holds both databases, each as it was at one moment: every account, user, lot and setting, the catalog, and the prices. A **restore** puts it onto a new, empty volume before Wyrm's Hoard's first start. The backup is yours to keep wherever you like. Wyrm's Hoard doesn't schedule, rotate or upload it.
 
 ### Export or backup?
 
@@ -412,11 +412,11 @@ Everything a collector owns, and the card catalog, is in one SQLite file on your
 
 The backup holds no secret, so keep these yourself, apart from the backup file: `SECRET_KEY_BASE` (and, under Kamal, `RAILS_MASTER_KEY`), your `WYRMS_HOARD_*` settings (each account's currency is in the database and restores with it; `WYRMS_HOARD_CURRENCY` only sets where new accounts start), and your `compose.yaml` or `config/deploy.yml`. Nothing in the database is encrypted with the secrets, so **a lost or changed secret costs only the signed-in sessions**: everyone signs in again with their password.
 
-The file is **sensitive**: it holds every user's password hash and every collection. Collector writes it readable by its owner only; store it privately.
+The file is **sensitive**: it holds every user's password hash and every collection. Wyrm's Hoard writes it readable by its owner only; store it privately.
 
 ### Back up
 
-Run the command in the running container, with a directory the container's user (uid 1000) can write. Quote the argument for your shell (it can't contain a comma). It prints the file, its size, the schema versions, the counts of accounts, users and lots and of current prices and price changes, and how long it took; it stops with a plain message when the directory is missing, isn't writable, has less than twice the two databases' size free, there is no prices database (start Collector once on the release first), or a database fails its checks.
+Run the command in the running container, with a directory the container's user (uid 1000) can write. Quote the argument for your shell (it can't contain a comma). It prints the file, its size, the schema versions, the counts of accounts, users and lots and of current prices and price changes, and how long it took; it stops with a plain message when the directory is missing, isn't writable, has less than twice the two databases' size free, there is no prices database (start Wyrm's Hoard once on the release first), or a database fails its checks.
 
 **Docker Compose** (the stock `compose.yaml`; `/tmp` is writable in the container):
 
@@ -464,13 +464,13 @@ Keep several, and delete old ones yourself.
 
 ### Restore
 
-A restore needs a **new, empty volume** and runs **before the instance's first start**, as a one-off command in a container of the image you will run. It refuses a volume that already holds a Collector database (or the `-wal`, `-shm` or `-journal` file of one, or the prices, queue, cache or cable database) and changes nothing: to restore over a running instance, restore onto a new volume and switch to it. It restores a backup taken by the same release or an older one, which the first start then migrates as any upgrade does; a backup from a newer release is refused. A backup made before prices existed restores too; the first start then creates an empty prices database. Use the image tag you run (`WYRMS_HOARD_IMAGE`), and a release that has `backup:restore`.
+A restore needs a **new, empty volume** and runs **before the instance's first start**, as a one-off command in a container of the image you will run. It refuses a volume that already holds a Wyrm's Hoard database (or the `-wal`, `-shm` or `-journal` file of one, or the prices, queue, cache or cable database) and changes nothing: to restore over a running instance, restore onto a new volume and switch to it. It restores a backup taken by the same release or an older one, which the first start then migrates as any upgrade does; a backup from a newer release is refused. A backup made before prices existed restores too; the first start then creates an empty prices database. Use the image tag you run (`WYRMS_HOARD_IMAGE`), and a release that has `backup:restore`.
 
-**If a restore was interrupted** (a power loss, a killed container), the volume may hold `production_prices.sqlite3` and no `production.sqlite3`. The next restore refuses it and says so, and **so does a start of Collector** (spec 086, issue [#375](https://github.com/plainprogrammer/Collector/issues/375)): the container exits with status 1 before it creates anything, and its log says what it found (the prices file and no primary database), why it stops (a start would create a blank primary and keep stale prices that no longer match its cards) and what to do. Remove the prices file and its `-wal`, `-shm` and `-journal` files (and any empty or broken `production.sqlite3`, or sidecar of it, that the message names), then restore again onto a volume that holds no other Collector database, or start blank, and run nothing else on the volume meanwhile.
+**If a restore was interrupted** (a power loss, a killed container), the volume may hold `production_prices.sqlite3` and no `production.sqlite3`. The next restore refuses it and says so, and **so does a start of Wyrm's Hoard** (spec 086, issue [#375](https://github.com/plainprogrammer/Collector/issues/375)): the container exits with status 1 before it creates anything, and its log says what it found (the prices file and no primary database), why it stops (a start would create a blank primary and keep stale prices that no longer match its cards) and what to do. Remove the prices file and its `-wal`, `-shm` and `-journal` files (and any empty or broken `production.sqlite3`, or sidecar of it, that the message names), then restore again onto a volume that holds no other Wyrm's Hoard database, or start blank, and run nothing else on the volume meanwhile.
 
 A restore ends every session (everyone signs in again) and drops pending bulk-removal Undos and selections; no collection is lost. It leaves the art index file behind: with art matching on, press **Build art index** on the admin catalog page afterwards, which needs no downloads. Until you do, that page reads "Index file missing" and `catalog:status` "Art matching: index file missing".
 
-**Docker Compose.** Create the volume without starting Collector, and find its real name (Compose prefixes the project's name; a different project name is a different, empty volume):
+**Docker Compose.** Create the volume without starting Wyrm's Hoard, and find its real name (Compose prefixes the project's name; a different project name is a different, empty volume):
 
 ```sh
 docker compose up --no-start
@@ -521,10 +521,10 @@ Give the exact release as the tag: releases deploy by version, so no `latest` ta
 
 **A damaged, cut-short or wrong file is refused** with a plain message and the volume is left as it was: a file still being copied, a file from another tool, a collector's export (use **Import collection** for that), a backup of a newer release, a snapshot that fails SQLite's integrity or foreign-key check.
 
-### What Collector doesn't do
+### What Wyrm's Hoard doesn't do
 
-It doesn't back up for you (no schedule, no retention, no upload), encrypt the file, restore one account out of a backup, merge a backup into an instance, or restore onto an older release. Other ways to protect the volume exist and Collector doesn't test them: stopping the app and copying the volume, Litestream, and ZFS, LVM or btrfs snapshots. The file's layout, and how to open it with `tar` and `sqlite3` without Collector, are in [docs/backup-restore.md](docs/backup-restore.md#manual-recovery-with-tar-and-sqlite3).
+It doesn't back up for you (no schedule, no retention, no upload), encrypt the file, restore one account out of a backup, merge a backup into an instance, or restore onto an older release. Other ways to protect the volume exist and Wyrm's Hoard doesn't test them: stopping the app and copying the volume, Litestream, and ZFS, LVM or btrfs snapshots. The file's layout, and how to open it with `tar` and `sqlite3` without Wyrm's Hoard, are in [docs/backup-restore.md](docs/backup-restore.md#manual-recovery-with-tar-and-sqlite3).
 
 ## License
 
-Collector is licensed under the GNU Affero General Public License v3.0. See [LICENSE](LICENSE). Every page's footer says so, with a link to the source of the running build.
+Wyrm's Hoard is licensed under the GNU Affero General Public License v3.0. See [LICENSE](LICENSE). Every page's footer says so, with a link to the source of the running build.

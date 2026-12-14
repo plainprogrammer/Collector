@@ -38,6 +38,6 @@ The sign-in and sign-up page: the brand-only header, a heading and one `Form`, c
 - The card sets its own paragraphs (the explanatory text and the closed-state reason) at 15px/22px, and only those: the rule is `.c-auth > p`, direct children of `c-auth`. Hints and errors inside the form stay at `Form`'s caption size (12px/16px); a descendant `.c-auth p` once resized them to 15px (#188, `spec/system/auth_field_text_spec.rb`). Put new auth-card text as a direct child, or give it its own class.
 - The header shows only the brand: nothing else is reachable before signing in, except the open catalog's pages when the instance's operator has opened them to visitors (see `VisitorHeader`). The brand stays unlinked even then, so a visitor who opens sign-in from the catalog goes back with the browser (accepted, spec 023). Its logo images carry `alt="Wyrm's Hoard"`, since there is no link text.
 - Below 640px the page has no tab bar, so the shell is marked `c-shell--untabbed` and keeps no clearance for one (see `VisitorHeader`).
-- The first-run page is titled "Set up Collector" and says in one sentence that this account becomes the instance's admin; its button says "Create admin account".
+- The first-run page is titled "Set up Wyrm's Hoard" and says in one sentence that this account becomes the instance's admin; its button says "Create admin account".
 - Use the right `autocomplete` values (`username`, `current-password`, `new-password`) so password managers work.
 - A failed sign-in says so in the status region without saying which of email or password was wrong.

@@ -5,7 +5,7 @@ metadata:
   type: feedback
 ---
 
-The pre-push hook (`.claude/hooks/pre_push_ci.rb`, spec 035) decides that a Bash call is a push by matching its command *text* against `Collector::PushScope::PUSH`: "git", an optional `-C <dir>`, then "push". The command doesn't have to push anything. A heredoc commit message, a `ruby -e` string or a grep pattern that contains those words is enough.
+The pre-push hook (`.claude/hooks/pre_push_ci.rb`, spec 035) decides that a Bash call is a push by matching its command *text* against `WyrmsHoard::PushScope::PUSH`: "git", an optional `-C <dir>`, then "push". The command doesn't have to push anything. A heredoc commit message, a `ruby -e` string or a grep pattern that contains those words is enough.
 
 - **What happens then:** the hook runs the full `bin/ci`, about 9 minutes, before the command. If `bin/ci` fails, the command is blocked.
 - **Seen on spec 035 (2026-10-31):**

@@ -21,7 +21,7 @@ Search results grouped by card: one heading per card, with its printings as a ti
 ```
 
 - The meta line sits directly beneath the filter bar and is part of the page each search renders, so it updates with every search without scripting.
-- The filter form is a plain `GET` form (a Turbo Drive visit), not a form targeting a results Turbo Frame. Collector deviates from the design system here: a frame with `data-turbo-action="advance"` pushes the URL and swaps the results before it starts the page visit, and Back in that gap is cancelled, leaving filtered results under the unfiltered URL. The page sets `turbo-cache-control: no-cache`, so Back and Forward refetch it.
+- The filter form is a plain `GET` form (a Turbo Drive visit), not a form targeting a results Turbo Frame. Wyrm's Hoard deviates from the design system here: a frame with `data-turbo-action="advance"` pushes the URL and swaps the results before it starts the page visit, and Back in that gap is cancelled, leaving filtered results under the unfiltered URL. The page sets `turbo-cache-control: no-cache`, so Back and Forward refetch it.
 - The count states the number of cards found exactly ("1 card", "3 cards"); freshness is muted `ink-muted` text and never an alert.
 - Each group is a labelled section: `aria-labelledby` points at its heading.
 - A group shows at most 10 printings; "Show all N printings" appears only when there are more, and leads to the card's printings page.

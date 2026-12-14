@@ -79,7 +79,7 @@ Who may use an instance and whose data a request sees: the account that owns eve
 
 | State | Sign-up page (`GET /registration/new`) | Sign-up submitted | Every other page |
 |---|---|---|---|
-| **No users** (first run) | 200: "Set up Collector", "This first account will be the admin of this instance." and the form | Creates the first user as an admin with a new account, closes sign-up, signs them in and goes to the collection | Redirect to sign-up, except `/up`, the OCR files and the art index (spec 004 AC-3.1, AC-3.2, AC-3.3) |
+| **No users** (first run) | 200: "Set up Wyrm's Hoard", "This first account will be the admin of this instance." and the form | Creates the first user as an admin with a new account, closes sign-up, signs them in and goes to the collection | Redirect to sign-up, except `/up`, the OCR files and the art index (spec 004 AC-3.1, AC-3.2, AC-3.3) |
 | **Closed** (the default once a user exists) | 200: "Sign-up is closed on this instance. Ask the person who runs it for an account." and a "Sign in" link, no form | 422 with the same message; no user is created, which also answers a submission that lost the first-user race (spec 004 AC-4.2, AC-3.4) | Needs sign-in |
 | **Open** (an admin opened it) | 200: the form | Creates a non-admin user with a new account, signs them in and goes to the collection (spec 004 AC-4.1) | Needs sign-in |
 
@@ -119,7 +119,7 @@ Admin only; a member gets 404 for every page and action (spec 004 AC-5.6, FR-5; 
 |---|---|
 | Create (name, email, password, admin checkbox) | A user with its own new account who can sign in; 422 with a message per field for an invalid one (spec 004 AC-5.2, AC-4.3) |
 | Edit name, email, admin flag, or a new password | Saved under AC-4.3's rules (the password has no confirmation; left blank it is unchanged). A new password replaces the old at once and ends that user's sessions (spec 004 AC-5.3) |
-| Remove the admin flag from the only admin | Refused: the form shows "Admin can't be removed: Collector needs at least one admin."; nothing changes (spec 004 AC-5.5; `User#keeps_an_admin`) |
+| Remove the admin flag from the only admin | Refused: the form shows "Admin can't be removed: Wyrm's Hoard needs at least one admin."; nothing changes (spec 004 AC-5.5; `User#keeps_an_admin`) |
 | Delete another user | A confirmation page (it works without script): "This permanently deletes <name>'s account and all <n> copies in their collection. It can't be undone."; confirming removes the user, their account, their sessions and everything the account owns, and changes no other account (spec 004 AC-5.4, FR-5) |
 | Delete oneself | Refused with "You can't delete your own account."; the page offers no link for it (spec 004 AC-5.5) |
 
@@ -190,6 +190,7 @@ Deleting a user removes, in this order, their membership (deleted without the me
 - [`.claude/rules/multi-tenancy.md`](../../.claude/rules/multi-tenancy.md) and [`.claude/rules/security.md`](../../.claude/rules/security.md): where the coding rules stay.
 - [Spec 049](../specs/049-session-idle-expiry/spec.md): the whole of it (sessions: idle expiry, the stamp, the cookie's lifetime, the nightly sweep, the dropped address and user agent).
 - Issues: open: [#218](https://github.com/plainprogrammer/Collector/issues/218) (no behaviour with no spec source is left; ruling 6, measurement mode's local-only routes, is recorded in [scanner](scanner.md)). [#228](https://github.com/plainprogrammer/Collector/issues/228) (#218's rulings 1 and 2: sessions expire after 30 days unused, and the address and user agent are no longer stored). [#229](https://github.com/plainprogrammer/Collector/issues/229) (#218's ruling 3: one instance-settings row). [#230](https://github.com/plainprogrammer/Collector/issues/230) (#218's rulings 4 and 5: the sign-up confirmation and the rate limit's store).
+- [Spec 092](../specs/092-rename-to-wyrms-hoard/spec.md) (issue [#438](https://github.com/plainprogrammer/Collector/issues/438)): decision 2 as far as the first-run page and the admin refusal name Wyrm's Hoard.
 
 ## Distillation log
 

@@ -1,4 +1,4 @@
-# Releasing Collector
+# Releasing Wyrm's Hoard
 
 A release is a git tag. CI builds the image for amd64 and arm64, smoke-tests it, and publishes it to
 `ghcr.io/plainprogrammer/wyrmshoard` once `bin/ci` has passed on the tagged commit (spec 012, ADRs 0008–0010).
@@ -35,7 +35,7 @@ version is `pr-N`, passed by the workflow itself because `docker/metadata-action
 
    ```sh
    git switch main && git pull
-   git tag -a v0.1.0 -m "Collector 0.1.0"
+   git tag -a v0.1.0 -m "Wyrm's Hoard 0.1.0"
    git push origin v0.1.0
    ```
 
@@ -53,7 +53,7 @@ version is `pr-N`, passed by the workflow itself because `docker/metadata-action
 5. Before announcing a release that changes the schema, the backup or the restore, restore the maintainer's own real backup onto the new image (spec 030 AC-5.7); from spec 081 on, take that backup on the new release too and restore it, so that a version 2 file with both databases is restored by hand at least once per such release. CI already proves that a seeded database of the previous release upgrades on the new image and, once a release has the backup commands, that a backup it took restores on the next (spec 031); this step is only what no seed imitates, the shape and size of real data. Take a backup of the NAS instance on the previous release, restore it onto a fresh Compose project of the new image (`docs/backup-restore.md` and the README's "Backup and restore"), start it, sign in, and compare the printed counts and an export of each with the source's. Record the steps, counts and timings in the feature's `verification.md`.
 6. Deploy with Kamal by version: `bin/kamal deploy --skip-push --version 0.1.0`. Never run a plain
    `bin/kamal deploy` against the public image. Then open the instance and check that its footer reads
-   `Collector X.Y.Z (<first 7 characters of the tag's commit>)` (spec 084).
+   `Wyrm's Hoard X.Y.Z (<first 7 characters of the tag's commit>)` (spec 084).
 7. After the tag, delete the entries of `script/upgrade/expected_changes.yml` whose migration the tag contains (the proof ignores them from now on and prints them as retired).
 
 **Re-runs.** Only the newest release's workflow may be re-run: a re-run moves `latest`, `X` and `X.Y` to the
