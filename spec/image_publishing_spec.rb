@@ -88,9 +88,9 @@ RSpec.describe "Image publishing files" do
       expect(script).not_to include('grep -q "mtg"')
     end
 
-    it "asserts the line collector:user prints for a new admin, from captured output (AC-6.3, issue #19)", :aggregate_failures do
+    it "asserts the line wyrms_hoard:user prints for a new admin, from captured output (AC-6.3, issue #19)", :aggregate_failures do
       script = Rails.root.join("bin/image-smoke").read
-      expect(script).to include('"$name" bin/rails "collector:user[smoke@example.com]" 2>&1)"',
+      expect(script).to include('"$name" bin/rails "wyrms_hoard:user[smoke@example.com]" 2>&1)"',
                                 'grep -qxF "Created admin smoke@example.com." <<<"$user_task"')
       expect(script).not_to match(/\| *grep -q/)
     end
@@ -113,7 +113,7 @@ RSpec.describe "Image publishing files" do
         %(grep -qF "$want" <<<"$licences" || fail "the licence page lacks: ${want}"),
         %(if grep -qF 'c-licences__name">yard<' <<<"$licences"; then fail "the licence page lists yard, a development gem the image leaves out"; fi),
         %(grep -qF 'href="/licences"' <<<"$sign_in"))
-      expect(script.index('status /licences')).to be < script.index("collector:user[smoke@example.com]") # no user exists yet
+      expect(script.index('status /licences')).to be < script.index("wyrms_hoard:user[smoke@example.com]") # no user exists yet
       expect(script).not_to match(/\| *grep -q/)
     end
   end

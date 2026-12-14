@@ -1,4 +1,4 @@
-namespace :collector do
+namespace :wyrms_hoard do
   desc "Set a user's password, or create an admin with that email (password from WYRMS_HOARD_PASSWORD, a prompt, or generated)"
   task :user, [ :email ] => :environment do |_task, args|
     password = ENV["WYRMS_HOARD_PASSWORD"].presence

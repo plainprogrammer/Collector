@@ -47,10 +47,10 @@ echo "== operational tasks"
 catalog_status="$("$cli" exec "$name" bin/rails "catalog:status[mtg]" 2>&1)" || fail "catalog:status[mtg] exited $?:"$'\n'"$catalog_status"
 grep -qxF "No mtg refresh runs yet." <<<"$catalog_status" \
   || fail "catalog:status[mtg] did not print the line 'No mtg refresh runs yet.' (AC-6.3); it printed:"$'\n'"$catalog_status"
-user_task="$("$cli" exec -e WYRMS_HOARD_PASSWORD=smoke-password-1234 "$name" bin/rails "collector:user[smoke@example.com]" 2>&1)" \
-  || fail "collector:user exited $?:"$'\n'"$user_task"
+user_task="$("$cli" exec -e WYRMS_HOARD_PASSWORD=smoke-password-1234 "$name" bin/rails "wyrms_hoard:user[smoke@example.com]" 2>&1)" \
+  || fail "wyrms_hoard:user exited $?:"$'\n'"$user_task"
 grep -qxF "Created admin smoke@example.com." <<<"$user_task" \
-  || fail "collector:user did not print the line 'Created admin smoke@example.com.' (AC-6.3); it printed:"$'\n'"$user_task"
+  || fail "wyrms_hoard:user did not print the line 'Created admin smoke@example.com.' (AC-6.3); it printed:"$'\n'"$user_task"
 
 echo "== Active Storage variants use libvips (spec 014)"
 vips="$("$cli" exec "$name" bin/rails runner 'puts ActiveStorage.variant_transformer' 2>&1)" || fail "vips: bin/rails runner exited $?:"$'\n'"$vips"
