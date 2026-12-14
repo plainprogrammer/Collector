@@ -213,13 +213,19 @@ img.c-table__thumb { height:auto; object-fit:contain; } /* the export stretches:
 }
 #in-decks .c-empty a { white-space:nowrap; }
 
-/* ---------- Header room for five links (spec 057 decision 19): the logo mark stands in for the wordmark from 640px to 719px ---------- */
-/* With five links the header overflows from 640px (the account menu ends 54.6px past the bar), and five links plus the wordmark
-   first fit at a 695px viewport; the mark leaves room until 720px. It applies only while the nav holds five or more links, so
-   today's four-link header keeps its wordmark. The two declarations are the phone rule's in components.css. */
-@media (min-width: 640px) and (max-width: 719px) {
-  .c-appbar:has(.c-appbar__nav > :nth-child(5)) .c-appbar__brand .c-appbar__wordmark { display:none; }
-  .c-appbar:has(.c-appbar__nav > :nth-child(5)) .c-appbar__brand .c-appbar__mark { display:block; }
+/* ---------- Text wordmark (spec 092 decisions 6 and 14): the mark beside the application's name, set in the display face ---------- */
+.c-appbar__wordmark { display:inline-flex; align-items:center; gap:var(--space-2); }
+.c-appbar__name { font:600 20px/28px var(--font-display); color:var(--ink); white-space:nowrap; }
+
+/* ---------- Header room for five links (spec 057 decision 19, changed by spec 092 decision 14): the logo mark stands in for the text wordmark from 640px to 761px ---------- */
+/* Measured with the text wordmark (spec 092 decision 14): five links first fit beside the mark and the name (180.6px wide) at a 737px
+   viewport, so the mark stands alone until 762px, 25px of room above the first width that fits. Even four links don't fit with the
+   text at 640px, so the swap no longer depends on the number of links (spec 057 AC-1.6 is superseded). It still needs a second
+   link in the nav, so it leaves the visitor's header (one link, Search) and the brand app bar (no nav) with the text from 640px,
+   where they have room (AC-6.3). The two declarations are the phone rule's in components.css. */
+@media (min-width: 640px) and (max-width: 761px) {
+  .c-appbar:has(.c-appbar__nav > :nth-child(2)) .c-appbar__brand .c-appbar__wordmark { display:none; }
+  .c-appbar:has(.c-appbar__nav > :nth-child(2)) .c-appbar__brand .c-appbar__mark { display:block; }
 }
 
 /* ---------- Sortable table header (spec 006): a link, or a bulk-form button, with the order's arrow ---------- */

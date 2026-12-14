@@ -6,9 +6,9 @@ The header a visitor sees on the open catalog's pages (search, a card page, all 
 
 ```html
 <header class="c-appbar" id="appbar">
-  <a class="c-appbar__brand" href="/catalog/entries" aria-label="Collector search">
-    <span class="c-appbar__wordmark"><img class="c-logo--light" src="collector-wordmark.svg" alt=""><img class="c-logo--dark" src="collector-wordmark-reversed.svg" alt=""></span>
-    <span class="c-appbar__mark"><img class="c-logo--light" src="collector-mark.svg" alt=""><img class="c-logo--dark" src="collector-mark-reversed.svg" alt=""></span>
+  <a class="c-appbar__brand" href="/catalog/entries" aria-label="Wyrm's Hoard search">
+    <span class="c-appbar__wordmark"><img class="c-logo--light" src="wyrms-hoard-mark.svg" alt=""><img class="c-logo--dark" src="wyrms-hoard-mark-reversed.svg" alt=""><span class="c-appbar__name">Wyrm's Hoard</span></span>
+    <span class="c-appbar__mark"><img class="c-logo--light" src="wyrms-hoard-mark.svg" alt=""><img class="c-logo--dark" src="wyrms-hoard-mark-reversed.svg" alt=""></span>
   </a>
   <nav class="c-appbar__nav" aria-label="Main"><a href="/catalog/entries" aria-current="page">Search</a></nav>
   <div class="c-appbar__actions"><a class="c-btn c-btn--secondary c-btn--sm" href="/session/new">Sign in</a></div>
@@ -16,7 +16,7 @@ The header a visitor sees on the open catalog's pages (search, a card page, all 
 ```
 
 - It shows only on the open catalog's pages, and only to a visitor. Every other page still asks a visitor to sign in, and the sign-in and sign-up pages keep the brand-only header of `AuthPage`.
-- The brand links to search, not to `/`, because `/` is the collection and would ask a visitor to sign in. Its label says where it goes: "Collector search".
+- The brand links to search, not to `/`, because `/` is the collection and would ask a visitor to sign in. Its label says where it goes: "Wyrm's Hoard search".
 - The nav holds one link, "Search", always marked current: it is the only destination a visitor has.
 - The actions hold one element, the "Sign in" link, styled as a small secondary button (`c-btn c-btn--secondary c-btn--sm`). There is no avatar, no account menu, no add button (`c-appbar__add`), no admin link and no "Sign out".
 - Signing in from it returns the visitor to the catalog page they were on.
