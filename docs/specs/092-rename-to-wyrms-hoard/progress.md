@@ -32,3 +32,5 @@ Task T3.7: complete — commits 822c9877..822c9877 — tests: 130 examples, 0 fa
 Task T3.8: complete — commits 8bd67a7f..e5dac515 — tests: documents only; the coordinator corrected one citation (AC-3.8 → AC-3.8, AC-4.1 to AC-4.4)
 Finding: 038 and 084 index cells hold only the settings' criteria; their display-name criteria wait for pull request D — noted
 Task T3.9: complete — commits e5dac515..e5dac515 — tests: bin/ci passed, 5296 examples, 0 failures; upgrade-smoke OK from v0.3.0; Kamal and Compose notes run as written (notes in tmp/092/t39-notes.md); AC-5.1 and AC-5.5 wait for the merge
+Wave 4: check — files disjoint: no; deps earlier-wave: yes
+Ruling: Phase 4 (pull request D, #438) runs its three implementers one at a time, in place on 092-rename-display-name (T4.1-T4.3, then T4.4-T4.6, then T4.7-T4.8); the coordinator runs T4.9 — T4.4 to T4.7 work from the worklist T4.2's check writes, and the check's real-tree example is pending until T4.7 — wall time only
