@@ -28,11 +28,12 @@ RSpec.describe Collector::CiGroups do
     end
 
     [ [ "rspec", "5/4" ], [ "rspec", "0/4" ], [ "rspec", "1/0" ], [ "rspec", "a/b" ],
-      [ "lint" ], [ "checks", "1/2" ], [ "rspec", "1/2", "x" ] ].each do |argv|
+      [ "lint" ], [ "checks", "1/2" ], [ "rspec", "1/2", "x" ],
+      [ "rspec", "serial", "1/4" ], [ "fast", "1/4" ], [ "serial" ] ].each do |argv|
       it "refuses #{argv.join(' ').inspect} and names the accepted forms (AC-1.6)", :aggregate_failures do
         expect { described_class.parse(argv) }.to raise_error(described_class::Unknown) do |error|
           expect(error.message).to include(*described_class::FORMS)
-          expect(described_class::FORMS.size).to eq(4)
+          expect(described_class::FORMS.size).to eq(6)
         end
       end
     end
