@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "the prices database in a prepared volume (spec 081 AC-1.2, AC-1.3, AC-6.9)", :backup, type: :model do
   def schema_files = %w[db/schema.rb db/prices_structure.sql].to_h { [ it, Digest::SHA256.file(Rails.root.join(it)).hexdigest ] }
-  def prices_versions = Collector::Backup.release_schema_versions(Rails.root, "db/prices_migrate")
+  def prices_versions = WyrmsHoard::Backup.release_schema_versions(Rails.root, "db/prices_migrate")
 
   def tables(path) = sqlite(path, readonly: true) { |db| db.execute("SELECT name FROM sqlite_master WHERE type = 'table'").flatten }
 
@@ -13,7 +13,7 @@ RSpec.describe "the prices database in a prepared volume (spec 081 AC-1.2, AC-1.
 
     expect(status).to be_success, err
     prices = volume.join("production_prices.sqlite3")
-    expect(Collector::Backup::Snapshot.new(prices).schema_versions).to match_array(prices_versions)
+    expect(WyrmsHoard::Backup::Snapshot.new(prices).schema_versions).to match_array(prices_versions)
     expect(tables(prices)).to include("price_sources", "price_series", "current_prices", "price_changes", "price_refresh_runs")
     expect(schema_files).to eq(before)
   end
@@ -29,7 +29,7 @@ RSpec.describe "the prices database in a prepared volume (spec 081 AC-1.2, AC-1.
     expect(status).to be_success, err
     prices = volume.join("production_prices.sqlite3")
     expect(prices).to exist
-    expect(Collector::Backup::Snapshot.new(prices).schema_versions).to match_array(prices_versions)
+    expect(WyrmsHoard::Backup::Snapshot.new(prices).schema_versions).to match_array(prices_versions)
     expect(tables(prices)).to include("price_sources", "price_series", "current_prices", "price_changes", "price_refresh_runs")
     expect(table_rows(primary).except("schema_migrations", "ar_internal_metadata")).to eq(rows.except("schema_migrations", "ar_internal_metadata"))
   end

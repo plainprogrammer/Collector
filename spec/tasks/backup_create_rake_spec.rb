@@ -51,6 +51,6 @@ RSpec.describe "backup:create", :backup, :committed, type: :task do
 
     expect(status).to eq(1)
     expect(err.lines.size).to eq(2)
-    expect(err).not_to match(/Refusal|Collector::|\.rb:\d+/)
+    expect(err).not_to match(/Refusal|WyrmsHoard::|\.rb:\d+/)
   end
 end

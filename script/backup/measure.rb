@@ -12,7 +12,7 @@
 # The numbers are a seeded database's, not a real instance's: its rows are synthetic and their size is an estimate (the
 # catalog is MEASURE_ENTRIES printings, default 100,000; the real Scryfall count isn't known to the plan). Record the
 # printed counts and sizes beside the result. AC-5.6 (the maintainer's own restore) is the real-data check.
-require Rails.root.join("lib/collector/backup").to_s
+require Rails.root.join("lib/wyrms_hoard/backup").to_s
 require "tmpdir"
 
 abort "Run it against a scratch database under tmp/measure (see the header)." unless Rails.env.test? && ENV["DATABASE_URL"].to_s.include?("/tmp/measure/") && ENV["PRICES_DATABASE_URL"].to_s.include?("/tmp/measure/")
@@ -47,7 +47,7 @@ Lot.insert_all(ids.first(LOTS).map { |id| { account_id: account.id, catalog_entr
 writer_ids = ids.drop(LOTS).first(2_000).presence || ids.first(2_000)
 
 clock = -> { Process.clock_gettime(Process::CLOCK_MONOTONIC) }
-primary = Collector::Backup::Databases.configured.primary
+primary = WyrmsHoard::Backup::Databases.configured.primary
 # The URL overrides this config's path, and Databases.configured reads the unmerged file, so name it from the merged config.
 prices = Pathname(ActiveRecord::Base.configurations.configs_for(env_name: "test", name: "prices").database)
 database_bytes = primary.size
@@ -71,24 +71,24 @@ Dir.mktmpdir("collector-measure") do |dir|
   end
 
   began = clock.call
-  result = Collector::Backup::Create.new(directory:, source: primary, prices_source: prices).call
+  result = WyrmsHoard::Backup::Create.new(directory:, source: primary, prices_source: prices).call
   backup_seconds = clock.call - began
   stop = true
   writer.join
   waited = Array.new(waits.size) { waits.pop }
 
   volume = Pathname(dir).join("volume").tap(&:mkpath)
-  databases = Collector::Backup::Databases.new("primary" => volume.join("production.sqlite3"), "prices" => volume.join("production_prices.sqlite3"))
+  databases = WyrmsHoard::Backup::Databases.new("primary" => volume.join("production.sqlite3"), "prices" => volume.join("production_prices.sqlite3"))
   began = clock.call
-  Collector::Backup::Restore.new(file: result.path, databases:).call
+  WyrmsHoard::Backup::Restore.new(file: result.path, databases:).call
   restore_seconds = clock.call - began
 
-  manifest = Collector::Backup::Archive.read(result.path).manifest
+  manifest = WyrmsHoard::Backup::Archive.read(result.path).manifest
   puts "| Measure | Value | Bar |", "|---|---|---|"
-  puts "| Seeded database | #{Collector::Backup.size_phrase(database_bytes)} (#{Catalog::Entry.count} entries, #{unretired} unretired, #{Lot.count} lots) | gate: 50,000 unretired |"
-  puts "| Backup file / snapshot | #{Collector::Backup.size_phrase(result.bytes)} / #{Collector::Backup.size_phrase(manifest.snapshot_bytes)} | |"
+  puts "| Seeded database | #{WyrmsHoard::Backup.size_phrase(database_bytes)} (#{Catalog::Entry.count} entries, #{unretired} unretired, #{Lot.count} lots) | gate: 50,000 unretired |"
+  puts "| Backup file / snapshot | #{WyrmsHoard::Backup.size_phrase(result.bytes)} / #{WyrmsHoard::Backup.size_phrase(manifest.snapshot_bytes)} | |"
   puts "| Backup, verification included | #{format("%.1f", backup_seconds)} s | under 300 s: #{backup_seconds < 300 ? "met" : "MISSED"} |"
   puts "| Writes during the backup (Lot.add!, no password hash) | #{waited.size}, longest wait #{format("%.3f", waited.max.to_f)} s | under 5 s: #{waited.max.to_f < 5 ? "met" : "MISSED"} |"
   puts "| Restore | #{format("%.1f", restore_seconds)} s | under 300 s: #{restore_seconds < 300 ? "met" : "MISSED"} |"
-  puts "| Write-ahead log after the run | #{Collector::Backup.size_phrase(File.size("#{primary}-wal"))} | recorded |" if File.exist?("#{primary}-wal")
+  puts "| Write-ahead log after the run | #{WyrmsHoard::Backup.size_phrase(File.size("#{primary}-wal"))} | recorded |" if File.exist?("#{primary}-wal")
 end

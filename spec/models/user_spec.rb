@@ -23,7 +23,7 @@ RSpec.describe User, type: :model do
   end
 
   it "starts its account at the instance default however it is created (spec 038 AC-3.1)", :aggregate_failures do
-    allow(Rails.configuration.x).to receive(:default_currency).and_return(Collector::Currency.fetch!("EUR"))
+    allow(Rails.configuration.x).to receive(:default_currency).and_return(WyrmsHoard::Currency.fetch!("EUR"))
     registration = Registration.new(name: "Ann", email_address: "ann@example.test", password: "a long enough secret", password_confirmation: "a long enough secret")
     registration.save
 

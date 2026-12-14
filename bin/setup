@@ -1,8 +1,8 @@
 #!/usr/bin/env ruby
 require "fileutils"
-require_relative "../lib/collector/dev_port"
-require_relative "../lib/collector/libvips_check"
-require_relative "../lib/collector/worktree_setup"
+require_relative "../lib/wyrms_hoard/dev_port"
+require_relative "../lib/wyrms_hoard/libvips_check"
+require_relative "../lib/wyrms_hoard/worktree_setup"
 
 APP_ROOT = File.expand_path("..", __dir__)
 
@@ -14,7 +14,7 @@ FileUtils.chdir APP_ROOT do
   # This script is a way to set up or update your development environment automatically.
   # It is idempotent and works in a fresh clone, the main checkout, or any linked git
   # worktree (spec 003). Git's post-checkout hook and Orca run it with --skip-server.
-  checkout = Collector::WorktreeSetup.new(root: APP_ROOT)
+  checkout = WyrmsHoard::WorktreeSetup.new(root: APP_ROOT)
 
   # Serialize concurrent runs in this checkout (e.g. git's hook, then Orca's script).
   checkout.with_lock do
@@ -31,7 +31,7 @@ FileUtils.chdir APP_ROOT do
     end
 
     puts "\n== Checking libvips (Active Storage variants, ADR 0013) =="
-    libvips_hint = Collector::LibvipsCheck.new.hint
+    libvips_hint = WyrmsHoard::LibvipsCheck.new.hint
     puts libvips_hint if libvips_hint
 
     puts "\n== Configuring #{checkout.checkout_label} =="
@@ -48,7 +48,7 @@ FileUtils.chdir APP_ROOT do
     system! "bin/rails log:clear tmp:clear"
   end
 
-  puts "\n== Dev server URL: http://localhost:#{Collector::DevPort.resolve(root: APP_ROOT)} =="
+  puts "\n== Dev server URL: http://localhost:#{WyrmsHoard::DevPort.resolve(root: APP_ROOT)} =="
 
   unless ARGV.include?("--skip-server")
     puts "\n== Starting development server =="

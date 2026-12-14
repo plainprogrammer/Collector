@@ -18,9 +18,9 @@ require "action_cable/engine"
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
-require_relative "../lib/collector/trusted_proxies"
+require_relative "../lib/wyrms_hoard/trusted_proxies"
 
-module Collector
+module WyrmsHoard
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
@@ -28,11 +28,11 @@ module Collector
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
-    # collector/backup is the operator's backup and restore (spec 030): required by path before the app boots, never autoloaded.
-    # collector/ci_groups, collector/ci_shard and collector/push_scope are bin/ci's and the pre-push hook's development
+    # wyrms_hoard/backup is the operator's backup and restore (spec 030): required by path before the app boots, never autoloaded.
+    # wyrms_hoard/ci_groups, wyrms_hoard/ci_shard and wyrms_hoard/push_scope are bin/ci's and the pre-push hook's development
     # tooling (spec 035): required by path, never autoloaded.
-    # collector/start_check is the container's start check (spec 086): required by path from lib/tasks/start.rake, never autoloaded.
-    config.autoload_lib(ignore: %w[assets tasks collector/backup.rb collector/backup collector/ci_groups.rb collector/ci_shard.rb collector/push_scope.rb collector/start_check.rb])
+    # wyrms_hoard/start_check is the container's start check (spec 086): required by path from lib/tasks/start.rake, never autoloaded.
+    config.autoload_lib(ignore: %w[assets tasks wyrms_hoard/backup.rb wyrms_hoard/backup wyrms_hoard/ci_groups.rb wyrms_hoard/ci_shard.rb wyrms_hoard/push_scope.rb wyrms_hoard/start_check.rb])
 
     # Configuration for the application, engines, and railties goes here.
     #
@@ -49,7 +49,7 @@ module Collector
     config.x.catalog_download_dir = Rails.root.join("storage/catalog")
 
     # Reverse proxies whose X-Forwarded-For is trusted (spec 004 AC-4.8).
-    config.action_dispatch.trusted_proxies = Collector::TrustedProxies.parse(ENV["COLLECTOR_TRUSTED_PROXIES"])
+    config.action_dispatch.trusted_proxies = WyrmsHoard::TrustedProxies.parse(ENV["COLLECTOR_TRUSTED_PROXIES"])
     config.x.sign_in_rate_limit_store = nil # nil: Rails.cache
 
     # Card scanner measurement mode (spec 007 Story 5): off unless an environment sets it.

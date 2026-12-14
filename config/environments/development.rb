@@ -1,5 +1,5 @@
 require "active_support/core_ext/integer/time"
-require_relative "../../lib/collector/request_log"
+require_relative "../../lib/wyrms_hoard/request_log"
 
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
@@ -92,7 +92,7 @@ Rails.application.configure do
 
   # Response sizes for the scanner's on-device load measurements (spec 007 AC-6.5): COLLECTOR_REQUEST_LOG=1
   # writes one JSON line per response to log/requests.jsonl.
-  config.middleware.insert_before 0, Collector::RequestLog, path: Rails.root.join("log/requests.jsonl") if ENV["COLLECTOR_REQUEST_LOG"] == "1"
+  config.middleware.insert_before 0, WyrmsHoard::RequestLog, path: Rails.root.join("log/requests.jsonl") if ENV["COLLECTOR_REQUEST_LOG"] == "1"
 
   # Reaching the dev server from a phone through your own HTTPS tunnel (spec 007 AC-7.1): Rails' own
   # RAILS_DEVELOPMENT_HOSTS names the tunnel's hosts, and COLLECTOR_HTTPS=true (as in production) says the tunnel

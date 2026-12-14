@@ -4,13 +4,13 @@ RSpec.describe "Design system files" do
   let(:root) { Rails.root }
 
   it "installs the export's stylesheets, fonts and logos", :aggregate_failures do
-    %w[tokens components additions].each { |name| expect(root.join("app/assets/stylesheets/collector/#{name}.css")).to exist }
-    expect(root.glob("app/assets/fonts/collector/*.woff2").size).to eq(4)
-    expect(root.glob("app/assets/images/collector/*.svg").size).to eq(4)
+    %w[tokens components additions].each { |name| expect(root.join("app/assets/stylesheets/wyrms_hoard/#{name}.css")).to exist }
+    expect(root.glob("app/assets/fonts/wyrms_hoard/*.woff2").size).to eq(4)
+    expect(root.glob("app/assets/images/wyrms_hoard/*.svg").size).to eq(4)
   end
 
   it "keeps colour literals and font families inside the design system directory" do
-    offenders = root.glob("app/assets/stylesheets/**/*.css").reject { |path| path.to_s.include?("/collector/") }
+    offenders = root.glob("app/assets/stylesheets/**/*.css").reject { |path| path.to_s.include?("/wyrms_hoard/") }
       .select { |path| path.read.match?(/#\h{3,8}\b|rgba?\(|hsla?\(|font-family/i) }
     expect(offenders).to be_empty
   end
@@ -20,7 +20,7 @@ RSpec.describe "Design system files" do
   end
 
   describe "the image fit override (spec 019)" do
-    let(:additions) { root.join("app/assets/stylesheets/collector/additions.css").read }
+    let(:additions) { root.join("app/assets/stylesheets/wyrms_hoard/additions.css").read }
     let(:block) { additions[%r{/\* -+ Image fit \(spec 019\).*?(?=\n\n/\* -|\z)}m] }
 
     it "keeps the rules in one block of their own, with no colour literal or font (AC-4.3)", :aggregate_failures do
@@ -33,7 +33,7 @@ RSpec.describe "Design system files" do
   end
 
   describe "the unowned tile override (spec 021)" do
-    let(:additions) { root.join("app/assets/stylesheets/collector/additions.css").read }
+    let(:additions) { root.join("app/assets/stylesheets/wyrms_hoard/additions.css").read }
     let(:block) { additions[%r{/\* -+ Unowned tile \(spec 021\).*?(?=\n\n/\* -|\z)}m] }
 
     it "keeps the rules in one block of their own, with no colour literal or font (AC-3.2)", :aggregate_failures do
@@ -55,7 +55,7 @@ RSpec.describe "Design system files" do
   end
 
   describe "the licences page's block (spec 087)" do
-    let(:additions) { root.join("app/assets/stylesheets/collector/additions.css").read }
+    let(:additions) { root.join("app/assets/stylesheets/wyrms_hoard/additions.css").read }
     let(:block) { additions[%r{/\* -+ Licences \(spec 087\).*?(?=\n\n/\* -|\z)}m] }
 
     it "keeps the rules in one block of their own, with tokens only and a document (AC-1.10)", :aggregate_failures do
@@ -69,7 +69,7 @@ RSpec.describe "Design system files" do
   end
 
   describe "the untabbed shell (spec 023, spec 084 decision 11)" do
-    let(:additions) { root.join("app/assets/stylesheets/collector/additions.css").read }
+    let(:additions) { root.join("app/assets/stylesheets/wyrms_hoard/additions.css").read }
     let(:block) { additions[%r{/\* -+ Untabbed shell \(spec 023\).*?(?=\n\n/\* -|\z)}m] }
 
     it "keeps the rules in one block of their own, after the footer's, with no colour literal or font (AC-5.7)",
@@ -84,7 +84,7 @@ RSpec.describe "Design system files" do
   end
 
   describe "the phone-first scanner's blocks (spec 080)" do
-    let(:additions) { root.join("app/assets/stylesheets/collector/additions.css").read }
+    let(:additions) { root.join("app/assets/stylesheets/wyrms_hoard/additions.css").read }
     let(:blocks) { additions.scan(%r{/\* -+ [^\n]*\(spec 080[^\n]*\n.*?(?=\n\n/\* -|\z)}m) }
 
     it "uses !important only in the reduced-motion block, which is the last block (FR-7)", :aggregate_failures do

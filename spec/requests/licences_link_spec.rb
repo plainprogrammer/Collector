@@ -10,7 +10,7 @@ RSpec.describe "The licence line's link to the third-party licences", type: :req
   def link_pairs = line.css("a").map { |link| [ link.text, link["href"] ] }
 
   it "uses the address the route has (AC-2.3)" do
-    expect(Collector::BuildFacts::LICENCES_PATH).to eq(licences_path)
+    expect(WyrmsHoard::BuildFacts::LICENCES_PATH).to eq(licences_path)
   end
 
   it "keeps exactly three links on the fixed words, whatever the version says (AC-2.2)", :aggregate_failures do
@@ -28,6 +28,6 @@ RSpec.describe "The licence line's link to the third-party licences", type: :req
   it "is in the shared notice lines partial, wherever it renders (AC-2.4)" do
     fragment = Nokogiri::HTML5.fragment(ApplicationController.render(partial: "layouts/notice_lines"))
 
-    expect(fragment.css(%(a[href="#{Collector::BuildFacts::LICENCES_PATH}"]))).not_to be_empty
+    expect(fragment.css(%(a[href="#{WyrmsHoard::BuildFacts::LICENCES_PATH}"]))).not_to be_empty
   end
 end

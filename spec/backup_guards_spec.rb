@@ -43,7 +43,7 @@ RSpec.describe "what a backup holds (spec 030 decisions 2 and 3)", :backup, type
       .configs_for(env_name: "production").map(&:name)
 
     expect(names).to match_array(held_databases + left_out.keys), advice
-    expect(Collector::Backup::HELD.keys).to eq(held_databases), advice
+    expect(WyrmsHoard::Backup::HELD.keys).to eq(held_databases), advice
   end
 
   def uncascaded_session_keys
@@ -84,7 +84,7 @@ RSpec.describe "what a backup holds (spec 030 decisions 2 and 3)", :backup, type
   end
 
   it "keeps core code free of any collectible: the backup's files name neither MTG nor Scryfall (FR-5)", :aggregate_failures do
-    files = Dir[Rails.root.join("lib/collector/backup.rb").to_s, Rails.root.join("lib/collector/backup/*.rb").to_s, Rails.root.join("lib/tasks/backup.rake").to_s]
+    files = Dir[Rails.root.join("lib/wyrms_hoard/backup.rb").to_s, Rails.root.join("lib/wyrms_hoard/backup/*.rb").to_s, Rails.root.join("lib/tasks/backup.rake").to_s]
 
     expect(files.size).to eq(10)
     expect(files.select { File.read(it).match?(/MTG|Scryfall/) }).to be_empty

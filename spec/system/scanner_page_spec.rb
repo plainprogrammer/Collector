@@ -202,8 +202,8 @@ RSpec.describe "The one-screen scanner", type: :system do
   # the path keeps the browser's cache of the files from earlier examples out of it. Ruling: this, not a stubbed `createWorker`
   # plus `retryEngine`, because a loaded worker is cached for the page's life, so a retry after a good load never fails.
   def withhold_the_engine
-    stub_const("Collector::OcrEngine::VERSION", "v0.0.1")
-    allow(Collector::OcrEngine).to receive(:path_for).and_return(nil)
+    stub_const("WyrmsHoard::OcrEngine::VERSION", "v0.0.1")
+    allow(WyrmsHoard::OcrEngine).to receive(:path_for).and_return(nil)
   end
 
   [ [ 390, 844 ], [ 360, 640 ], [ 360, 560 ] ].each do |width, height|

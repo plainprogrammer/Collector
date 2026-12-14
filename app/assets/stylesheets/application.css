@@ -1,4 +1,4 @@
 /*
- * App-wide styles. Design-system styles live in collector/ and are linked explicitly, in order,
- * by the layout. Don't add colours, spacing or fonts here; use collector/ tokens and c-* classes.
+ * App-wide styles. Design-system styles live in wyrms_hoard/ and are linked explicitly, in order,
+ * by the layout. Don't add colours, spacing or fonts here; use wyrms_hoard/ tokens and c-* classes.
  */

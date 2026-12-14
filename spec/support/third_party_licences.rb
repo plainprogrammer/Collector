@@ -23,14 +23,14 @@ module ThirdPartyLicencesHelpers
   # Makes the third-party licences page and reader serve these sections for the rest of this example, so a spec of the
   # page needs neither the bundle nor the manifest. The suite puts the real reading back after every example.
   #
-  # @param sections [Array<Collector::ThirdPartyLicences::Section>] the sections to serve, in page order
-  # @return [Collector::ThirdPartyLicences] the list now in force
+  # @param sections [Array<WyrmsHoard::ThirdPartyLicences::Section>] the sections to serve, in page order
+  # @return [WyrmsHoard::ThirdPartyLicences] the list now in force
   def third_party_licences(sections)
-    Collector::ThirdPartyLicences.new(sections).tap { Collector::ThirdPartyLicences.current = it }
+    WyrmsHoard::ThirdPartyLicences.new(sections).tap { WyrmsHoard::ThirdPartyLicences.current = it }
   end
 end
 
 RSpec.configure do |config|
   config.include ThirdPartyLicencesHelpers
-  config.after { Collector::ThirdPartyLicences.reset }
+  config.after { WyrmsHoard::ThirdPartyLicences.reset }
 end

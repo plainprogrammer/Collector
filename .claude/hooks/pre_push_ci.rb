@@ -6,9 +6,9 @@
 
 begin
   require "json"
-  require File.expand_path("../../lib/collector/push_scope", __dir__)
+  require File.expand_path("../../lib/wyrms_hoard/push_scope", __dir__)
 
-  scope = Collector::PushScope
+  scope = WyrmsHoard::PushScope
   # The tool call's JSON is UTF-8 whatever the locale; under LANG=C Ruby would read it as US-ASCII.
   input = JSON.parse($stdin.read.force_encoding(Encoding::UTF_8))
   command = input.dig("tool_input", "command").to_s

@@ -37,7 +37,7 @@ RSpec/Output:
 # The network-isolation spec verifies the test harness (WebMock/VCR), not a
 # class, so a string describe is intentional there, and the project-config spec
 # checks repository files, not a class. The hook spec exercises a git hook
-# script, and the collector rake spec a rake task, not a class. The image
+# script, and the wyrms_hoard rake spec a rake task, not a class. The image
 # publishing spec checks the publishing files, the advisory response spec the
 # Dependabot configuration and the audit workflow, and the admin catalog core and
 # footer core specs and the import preview's core spec the files of a page, the
@@ -76,7 +76,7 @@ RSpec/DescribeClass:
     - "spec/scanner_sitting_core_spec.rb"
     - "spec/smoke_scripts_spec.rb"
     - "spec/script/upgrade/files_spec.rb"
-    - "spec/tasks/collector_rake_spec.rb"
+    - "spec/tasks/wyrms_hoard_rake_spec.rb"
 
 # Integration-style examples need setup → act → assert; the default 5 lines is too tight.
 # The apply, plan and round-trip specs of spec 028 are scenarios (a collection, a file, a stored upload, an apply, then

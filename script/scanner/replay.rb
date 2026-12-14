@@ -5,10 +5,10 @@
 #        SCANNER_URL=https://127.0.0.1:3578 bundle exec ruby script/scanner/replay.rb <label> (HTTPS dev server)
 require "bundler/setup"
 require "selenium-webdriver"
-require_relative "../../lib/collector/dev_port"
+require_relative "../../lib/wyrms_hoard/dev_port"
 
 label = ARGV.fetch(0) { abort "usage: bundle exec ruby script/scanner/replay.rb <label>" }
-port = Collector::DevPort.resolve(root: File.expand_path("../..", __dir__))
+port = WyrmsHoard::DevPort.resolve(root: File.expand_path("../..", __dir__))
 # SCANNER_URL overrides the base URL, e.g. https://127.0.0.1:3578 for a server on the self-signed certificate.
 options = Selenium::WebDriver::Firefox::Options.new(args: [ "-headless" ], accept_insecure_certs: true)
 driver = Selenium::WebDriver.for(:firefox, options:)

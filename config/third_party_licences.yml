@@ -42,7 +42,7 @@ ocr:
     texts:
       - { title: LICENSE.md, file: tesseract-js-LICENSE.txt }
       - { title: Bundled libraries, file: tesseract-js-bundled.txt }
-    source: "npm tesseract.js 7.0.0 tarball, SHA-256 9a93bf51c3387f945d10a24bf8b3a4bf2e45c7c7161b8242aafbaf9d3c4b606a (the pin in lib/collector/ocr_engine.rb): package.json, LICENSE.md, dist/*.LICENSE.txt"
+    source: "npm tesseract.js 7.0.0 tarball, SHA-256 9a93bf51c3387f945d10a24bf8b3a4bf2e45c7c7161b8242aafbaf9d3c4b606a (the pin in lib/wyrms_hoard/ocr_engine.rb): package.json, LICENSE.md, dist/*.LICENSE.txt"
   - name: tesseract.js-core
     version: "7.0.0"
     spdx: Apache-2.0
@@ -50,7 +50,7 @@ ocr:
     sha256: ba584355515eaff877552022853c0e71f2cb70466e759d1d6940484929718ee0
     texts:
       - { title: LICENSE, file: tesseract-js-core-LICENSE.txt }
-    source: "npm tesseract.js-core 7.0.0 tarball, SHA-256 ba584355515eaff877552022853c0e71f2cb70466e759d1d6940484929718ee0 (the pin in lib/collector/ocr_engine.rb): package.json, LICENSE"
+    source: "npm tesseract.js-core 7.0.0 tarball, SHA-256 ba584355515eaff877552022853c0e71f2cb70466e759d1d6940484929718ee0 (the pin in lib/wyrms_hoard/ocr_engine.rb): package.json, LICENSE"
   - name: "@tesseract.js-data/eng"
     version: "1.0.0"
     spdx: MIT
@@ -59,7 +59,7 @@ ocr:
     note: as the package declares
     text: none
     reason: the package declares MIT in its package.json and ships no licence text and no copyright line
-    source: "npm @tesseract.js-data/eng 1.0.0 tarball, SHA-256 c9bddf2e2f0a214ac7918f3f4a3caf45e09ce8674fe26662ae7787ac8927f7bb (the pin in lib/collector/ocr_engine.rb): package.json (license MIT), README.md; no LICENSE file"
+    source: "npm @tesseract.js-data/eng 1.0.0 tarball, SHA-256 c9bddf2e2f0a214ac7918f3f4a3caf45e09ce8674fe26662ae7787ac8927f7bb (the pin in lib/wyrms_hoard/ocr_engine.rb): package.json (license MIT), README.md; no LICENSE file"
 
 fonts:
   - name: Fraunces
@@ -68,7 +68,7 @@ fonts:
     home: https://fontsource.org/fonts/fraunces
     copyright: "Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces)"
     files:
-      collector/fraunces-latin-600-normal.woff2: 3a1de7711d147bad4422825045f87597fd77cca72e7c96d3b0a81735d00dda82
+      wyrms_hoard/fraunces-latin-600-normal.woff2: 3a1de7711d147bad4422825045f87597fd77cca72e7c96d3b0a81735d00dda82
     texts:
       - { title: LICENSE, file: fraunces-OFL.txt }
     source: "npm @fontsource/fraunces 5.3.0 tarball, SHA-256 c4d77f0157ec3128e53ee83aafa0f1ef0ab0ae5a23708f611e49584821c1f6ce: package.json (license OFL-1.1) and LICENSE; the files here are byte-identical to the package's files/ copies, compared by SHA-256 on 2026-11-13"
@@ -79,8 +79,8 @@ fonts:
     home: https://fontsource.org/fonts/ibm-plex-sans
     copyright: "Copyright 2019 IBM Corp. All rights reserved."
     files:
-      collector/ibm-plex-sans-latin-400-normal.woff2: 3b646991d30055a93a4ecc499713d4347953a74a947ecab435ab72070cbdab0e
-      collector/ibm-plex-sans-latin-600-normal.woff2: 8960851d691c054ed38e259bdcf1a6190d157b4203ed5bb32c632a863fb8ec2f
+      wyrms_hoard/ibm-plex-sans-latin-400-normal.woff2: 3b646991d30055a93a4ecc499713d4347953a74a947ecab435ab72070cbdab0e
+      wyrms_hoard/ibm-plex-sans-latin-600-normal.woff2: 8960851d691c054ed38e259bdcf1a6190d157b4203ed5bb32c632a863fb8ec2f
     texts:
       - { title: LICENSE, file: ibm-plex-sans-OFL.txt }
     source: "npm @fontsource/ibm-plex-sans 5.3.0 tarball, SHA-256 232592af20ae413026cc705fc9c104135fb760432fd710f06a02c39e062d3213: package.json (license OFL-1.1) and LICENSE; the files here are byte-identical to the package's files/ copies, compared by SHA-256 on 2026-11-13"
@@ -91,7 +91,7 @@ fonts:
     home: https://fontsource.org/fonts/ibm-plex-mono
     copyright: "Copyright 2017 IBM Corp. All rights reserved."
     files:
-      collector/ibm-plex-mono-latin-400-normal.woff2: 08949f728dc52d528e69b1667d15c89a5686a4ee9a296ff90983985f99c380f7
+      wyrms_hoard/ibm-plex-mono-latin-400-normal.woff2: 08949f728dc52d528e69b1667d15c89a5686a4ee9a296ff90983985f99c380f7
     texts:
       - { title: LICENSE, file: ibm-plex-mono-OFL.txt }
     source: "npm @fontsource/ibm-plex-mono 5.3.0 tarball, SHA-256 60d3c0cfa549cb06fcb8867ee83f994d78e212abfac3bef3275436acb5c4d029: package.json (license OFL-1.1) and LICENSE; the files here are byte-identical to the package's files/ copies, compared by SHA-256 on 2026-11-13"

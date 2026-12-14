@@ -1,4 +1,4 @@
-require Rails.root.join("lib/collector/backup").to_s
+require Rails.root.join("lib/wyrms_hoard/backup").to_s
 require "open3"
 require "rbconfig"
 require "tmpdir"
@@ -79,15 +79,15 @@ module BackupHelpers
   # Each production database's file in +directory+, as a volume holds them.
   def production_paths(directory) = PRODUCTION_NAMES.transform_values { directory.join(it) }
   # The databases of a volume at +directory+, all five, as a restore onto it sees them.
-  def databases_for(directory) = Collector::Backup::Databases.new(production_paths(directory))
+  def databases_for(directory) = WyrmsHoard::Backup::Databases.new(production_paths(directory))
   # The test environment's primary database file.
-  def instance_database = Collector::Backup::Databases.configured.primary
+  def instance_database = WyrmsHoard::Backup::Databases.configured.primary
   # The test environment's prices database file, beside instance_database (spec 081 decision 12).
-  def instance_prices_database = Collector::Backup::Databases.configured.prices
+  def instance_prices_database = WyrmsHoard::Backup::Databases.configured.prices
   # The primary's schema versions as this release's migrations name them, what a restore compares a backup's with.
   #
   # @return [Array<String>]
-  def release_versions = Collector::Backup.release_schema_versions
+  def release_versions = WyrmsHoard::Backup.release_schema_versions
 
   # The examples' clock: the second a backup is taken (decision 5's file name).
   def clock_at(time = Time.utc(2026, 10, 21, 14, 21, 0)) = Struct.new(:now).new(time)
@@ -122,44 +122,44 @@ module BackupHelpers
 
   # +prices_source+ is read at the call: a spec that stubs Databases.configured passes it, taken before the stub.
   def create_backup(into: scratch("backups"), source: instance_database, prices_source: instance_prices_database, clock: clock_at, **options)
-    Collector::Backup::Create.new(directory: into, source:, prices_source:, clock:, **options).call.path
+    WyrmsHoard::Backup::Create.new(directory: into, source:, prices_source:, clock:, **options).call.path
   end
 
-  # Restores +file+ onto +volume+ through Collector::Backup::Restore as the rake task does, with this release's versions.
+  # Restores +file+ onto +volume+ through WyrmsHoard::Backup::Restore as the rake task does, with this release's versions.
   #
   # @param file [Pathname, String] a backup file
   # @param volume [Pathname] the directory to restore onto, a fresh scratch directory by default
   # @param options [Hash] further Restore options, such as +free_space:+ or +checkpoint:+
-  # @return [Collector::Backup::Restore::Result]
-  # @raise [Collector::Backup::Refusal] when the restore refuses
+  # @return [WyrmsHoard::Backup::Restore::Result]
+  # @raise [WyrmsHoard::Backup::Refusal] when the restore refuses
   def restore_backup(file, volume: scratch("volume"), **options)
-    Collector::Backup::Restore.new(file:, databases: databases_for(volume), release_versions:, **options).call
+    WyrmsHoard::Backup::Restore.new(file:, databases: databases_for(volume), release_versions:, **options).call
   end
 
   # The manifest of a snapshot file built by hand (a damaged or altered one), not made by backup:create. Version 2, with a
   # prices member, when +prices_snapshot+ (a path) is given; a +prices:+ among +changes+ overrides that member.
   def manifest_for(snapshot_path, prices_snapshot: nil, **changes)
-    snapshot = Collector::Backup::Snapshot.new(snapshot_path)
+    snapshot = WyrmsHoard::Backup::Snapshot.new(snapshot_path)
     fields = { backup_format_version: 1, taken_at: "2026-10-21T14:21:00Z", schema_version: release_versions.max_by(&:to_i),
       snapshot_bytes: snapshot_path.size, snapshot_sha256: Digest::SHA256.file(snapshot_path).hexdigest,
       counts: { "accounts" => 0, "users" => 0, "lots" => 0 } }
     fields[:counts] = snapshot.counts unless changes.key?(:counts)
     fields.merge!(backup_format_version: 2, prices: changes.fetch(:prices) { prices_member_for(prices_snapshot) }) if prices_snapshot
-    Collector::Backup::Manifest.new(**fields.merge(changes))
+    WyrmsHoard::Backup::Manifest.new(**fields.merge(changes))
   end
 
   # The prices member of a manifest for a prices snapshot file built by hand.
   def prices_member_for(path)
-    prices = Collector::Backup::Snapshot.new(path)
+    prices = WyrmsHoard::Backup::Snapshot.new(path)
     { "schema_version" => prices.schema_versions.max_by(&:to_i), "snapshot_bytes" => path.size,
-      "snapshot_sha256" => Digest::SHA256.file(path).hexdigest, "counts" => prices.counts(Collector::Backup::Manifest::PRICES_COUNT_NAMES) }
+      "snapshot_sha256" => Digest::SHA256.file(path).hexdigest, "counts" => prices.counts(WyrmsHoard::Backup::Manifest::PRICES_COUNT_NAMES) }
   end
 
   # An archive built by hand around a snapshot file, with a correct manifest unless changes say otherwise. Version 2 when
   # +prices_snapshot+ (a path) is given.
   def archive_of(snapshot_path, into: scratch("archives"), name: "collector-backup-20261021T142100Z.tar.gz", prices_snapshot: nil, **changes)
     into.join(name).tap do
-      Collector::Backup::Archive.write(it, manifest: manifest_for(snapshot_path, prices_snapshot:, **changes), snapshot: snapshot_path, prices: prices_snapshot)
+      WyrmsHoard::Backup::Archive.write(it, manifest: manifest_for(snapshot_path, prices_snapshot:, **changes), snapshot: snapshot_path, prices: prices_snapshot)
     end
   end
 
@@ -178,7 +178,7 @@ module BackupHelpers
 
   # A copy of the test database (schema, and the rows committed so far), made with VACUUM INTO as a backup does.
   def copy_of_instance(name = "copy.sqlite3")
-    scratch_path(name).tap { |path| Collector::Backup::Snapshot.take(source: instance_database, into: path) }
+    scratch_path(name).tap { |path| WyrmsHoard::Backup::Snapshot.take(source: instance_database, into: path) }
   end
 
   def sqlite(path, readonly: false)
@@ -201,7 +201,7 @@ module BackupHelpers
     prelude = <<~RUBY
       require "bundler/setup"
       require "json"
-      require "collector/backup"
+      require "wyrms_hoard/backup"
       STEP = ARGV.shift.to_sym
       STOP_HERE = ->(reached) { Process.kill("KILL", Process.pid) if reached == STEP }
     RUBY
@@ -245,7 +245,7 @@ module BackupHelpers
   def refusal_of
     yield
     nil
-  rescue Collector::Backup::Refusal => refusal
+  rescue WyrmsHoard::Backup::Refusal => refusal
     refusal
   end
 
@@ -273,7 +273,7 @@ module BackupHelpers
   # The +entry+ (primary.sqlite3 or prices.sqlite3) inside an archive, written out to a scratch file.
   def unpack_snapshot(archive, name = "unpacked.sqlite3", entry: "primary.sqlite3")
     scratch_path(name).tap do |path|
-      File.open(path, "wb") { |file| Collector::Backup::Archive.read(archive) { |chunk, entry_name| file.write(chunk) if entry_name == entry } }
+      File.open(path, "wb") { |file| WyrmsHoard::Backup::Archive.read(archive) { |chunk, entry_name| file.write(chunk) if entry_name == entry } }
     end
   end
 

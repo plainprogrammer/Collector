@@ -20,7 +20,7 @@ RSpec.describe "Currency", type: :request do
       expect(response).to have_http_status(:ok)
       expect(html.at_css("h1").text).to eq("Currency")
       expect(html.css("select").size).to eq(1)
-      expect(select.css("option").map { |option| option["value"] }).to eq(Collector::Currency::SYMBOLS.keys)
+      expect(select.css("option").map { |option| option["value"] }).to eq(WyrmsHoard::Currency::SYMBOLS.keys)
       expect(select.css("option").map(&:text).values_at(0, 4, 6, 7)).to eq([ "USD — $", "EUR — €", "CHF — CHF", "SEK — kr" ])
       expect(selected).to eq("USD")
       expect(html.at_css("label[for='account_currency']").text).to eq("Currency")

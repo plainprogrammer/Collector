@@ -3,13 +3,13 @@
     {
       "warning_type": "File Access",
       "warning_code": 16,
-      "fingerprint": "f757b64c9b5225a6314691ec79ddd1eeaad268aea8de2ef6915a29946cec137f",
+      "fingerprint": "edd811842a5a34181b69993d3d0ec8d857e3534498d8aa53ff584fa830224371",
       "check_name": "SendFile",
       "message": "Parameter value used in file name",
       "file": "app/controllers/ocr_assets_controller.rb",
       "line": 19,
       "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
-      "code": "send_file(::Collector::OcrEngine.path_for(params[:path]), :type => ::Collector::OcrEngine.content_type(::Collector::OcrEngine.path_for(params[:path])), :disposition => :inline)",
+      "code": "send_file(WyrmsHoard::OcrEngine.path_for(params[:path]), :type => WyrmsHoard::OcrEngine.content_type(WyrmsHoard::OcrEngine.path_for(params[:path])), :disposition => :inline)",
       "render_path": null,
       "location": {
         "type": "method",
@@ -21,7 +21,7 @@
       "cwe_id": [
         22
       ],
-      "note": "The path never comes from the request: Collector::OcrEngine.path_for returns a path only for a key of the pinned FILES allowlist (six engine files under vendor/ocr/v7.0.0/) and nil for anything else, which the action answers with 404 before send_file (spec 007 AC-2.2)."
+      "note": "The path never comes from the request: WyrmsHoard::OcrEngine.path_for returns a path only for a key of the pinned FILES allowlist (six engine files under vendor/ocr/v7.0.0/) and nil for anything else, which the action answers with 404 before send_file (spec 007 AC-2.2)."
     },
     {
       "warning_type": "File Access",

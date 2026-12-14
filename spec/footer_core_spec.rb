@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe "The core's footer code" do
   let(:files) do
     %w[app/views/layouts/application.html.erb app/views/layouts/_footer.html.erb app/views/layouts/_notice_lines.html.erb
-       app/views/layouts/_notice_foot.html.erb app/models/catalog/content_notice.rb lib/collector/build_facts.rb
+       app/views/layouts/_notice_foot.html.erb app/models/catalog/content_notice.rb lib/wyrms_hoard/build_facts.rb
        config/initializers/build_facts.rb]
       .map { |path| Rails.root.join(path) }
   end
@@ -22,6 +22,6 @@ RSpec.describe "The core's footer code" do
 
   it "leaves no attribution in the card page's own template, and no rule for it (AC-2.6, FR-3)", :aggregate_failures do
     expect(Rails.root.join("app/views/catalog/entries/show.html.erb").read).not_to match(/provided by|c-attribution/i)
-    expect(Rails.root.join("app/assets/stylesheets/collector/additions.css").read).not_to include("c-attribution")
+    expect(Rails.root.join("app/assets/stylesheets/wyrms_hoard/additions.css").read).not_to include("c-attribution")
   end
 end

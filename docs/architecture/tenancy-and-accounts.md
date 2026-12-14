@@ -99,7 +99,7 @@ Who may use an instance and whose data a request sees: the account that owns eve
 | The 11th attempt for one email from one client address within 3 minutes | 429, "Too many attempts. Try again in a few minutes."; no password is checked. Another email, or another address, isn't refused (spec 004 AC-4.8) |
 | A signed-in user | Redirect to the collection (spec 004 AC-4.4a) |
 
-The limit is `rate_limit to: 10, within: 3.minutes`, keyed `"<client address>|<email, stripped and lower-cased>"`, and counted in `config.x.sign_in_rate_limit_store`, which is nil (so `Rails.cache`, Solid Cache in production) except in specs, where it is a memory store (spec 004 AC-4.8). **Decision: the counters live in `Rails.cache` (Solid Cache), not in a table of their own, and a reset on a cache clear or a cache-database restore is accepted** ([#218](https://github.com/plainprogrammer/Collector/issues/218) ruling 4; [#230](https://github.com/plainprogrammer/Collector/issues/230)). The client address is `request.remote_ip`, the forwarded address only from a trusted proxy: Rails' private and loopback ranges plus the IPs or CIDRs in `COLLECTOR_TRUSTED_PROXIES` (`Collector::TrustedProxies`; spec 004 FR-2, AC-4.8).
+The limit is `rate_limit to: 10, within: 3.minutes`, keyed `"<client address>|<email, stripped and lower-cased>"`, and counted in `config.x.sign_in_rate_limit_store`, which is nil (so `Rails.cache`, Solid Cache in production) except in specs, where it is a memory store (spec 004 AC-4.8). **Decision: the counters live in `Rails.cache` (Solid Cache), not in a table of their own, and a reset on a cache clear or a cache-database restore is accepted** ([#218](https://github.com/plainprogrammer/Collector/issues/218) ruling 4; [#230](https://github.com/plainprogrammer/Collector/issues/230)). The client address is `request.remote_ip`, the forwarded address only from a trusted proxy: Rails' private and loopback ranges plus the IPs or CIDRs in `COLLECTOR_TRUSTED_PROXIES` (`WyrmsHoard::TrustedProxies`; spec 004 FR-2, AC-4.8).
 
 ### A session
 
@@ -142,10 +142,10 @@ Deleting a user removes, in this order, their membership (deleted without the me
 | `Session::IDLE_LIMIT` | 30 days | `app/models/session.rb` | A session whose stamp is this old is expired; also the cookie's lifetime | spec 049 decisions 1, 7 |
 | `Session::STAMP_INTERVAL` | 1 day | `app/models/session.rb` | How old the stamp must be before a request writes a new one, so ordinary requests don't write | spec 049 decision 2 |
 | `Session::SWEEP_BATCH` | 1,000 | `app/models/session.rb` | Expired sessions deleted per statement, to keep each write transaction short | spec 049 decision 10 |
-| Generated password | `SecureRandom.base58(24)` | `lib/tasks/collector.rake` | The command's password when none is given or typed; at least 16 characters are required | spec 004 AC-5.7 |
-| `COLLECTOR_PASSWORD` | the command's password | `lib/tasks/collector.rake` | The documented variable the command reads first | spec 004 AC-5.7 |
+| Generated password | `SecureRandom.base58(24)` | `lib/tasks/wyrms_hoard.rake` | The command's password when none is given or typed; at least 16 characters are required | spec 004 AC-5.7 |
+| `COLLECTOR_PASSWORD` | the command's password | `lib/tasks/wyrms_hoard.rake` | The documented variable the command reads first | spec 004 AC-5.7 |
 | `COLLECTOR_HTTPS` | `true` makes production assume and force SSL | `config/environments/production.rb` | Marks the session cookie secure behind a TLS-terminating proxy; passed through by `compose.yaml` and `config/deploy.yml` | spec 004 FR-2, NFR Security |
-| `COLLECTOR_TRUSTED_PROXIES` | IPs or CIDRs, comma-separated, added to Rails' private ranges | `lib/collector/trusted_proxies.rb`, `config/application.rb` | Whose `X-Forwarded-For` counts as the client address for the rate limit | spec 004 AC-4.8, FR-2 |
+| `COLLECTOR_TRUSTED_PROXIES` | IPs or CIDRs, comma-separated, added to Rails' private ranges | `lib/wyrms_hoard/trusted_proxies.rb`, `config/application.rb` | Whose `X-Forwarded-For` counts as the client address for the rate limit | spec 004 AC-4.8, FR-2 |
 
 ## Decisions not in an ADR
 
