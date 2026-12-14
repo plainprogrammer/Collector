@@ -7,10 +7,10 @@ RSpec.describe "The third-party licences page", type: :request do
   let(:page) { Nokogiri::HTML5(response.body) }
 
   def component(name, **more)
-    Collector::ThirdPartyLicences::Component.new(name:, version: "1.0", identifiers: [ "MIT" ], home: nil, copyright: nil, texts: [], note: nil, **more)
+    WyrmsHoard::ThirdPartyLicences::Component.new(name:, version: "1.0", identifiers: [ "MIT" ], home: nil, copyright: nil, texts: [], note: nil, **more)
   end
 
-  def section(*components, key: :gems) = Collector::ThirdPartyLicences::Section.new(key:, title: Collector::ThirdPartyLicences::TITLES.fetch(key), components:)
+  def section(*components, key: :gems) = WyrmsHoard::ThirdPartyLicences::Section.new(key:, title: WyrmsHoard::ThirdPartyLicences::TITLES.fetch(key), components:)
 
   def row(name) = page.css("li.c-licences__row").find { it.at_css(".c-licences__name").text == name }
 
@@ -58,7 +58,7 @@ RSpec.describe "The third-party licences page", type: :request do
   end
 
   describe "the page's opening" do
-    let(:sections) { Collector::ThirdPartyLicences::TITLES.keys.each_with_index.map { |key, index| section(*Array.new(index + 1) { component("#{key}-#{it}") }, key:) } }
+    let(:sections) { WyrmsHoard::ThirdPartyLicences::TITLES.keys.each_with_index.map { |key, index| section(*Array.new(index + 1) { component("#{key}-#{it}") }, key:) } }
 
     before { third_party_licences(sections) }
 
@@ -67,7 +67,7 @@ RSpec.describe "The third-party licences page", type: :request do
 
       link = page.at_css("main p a")
       expect(link.text).to eq("AGPL-3.0")
-      expect([ link["href"], link["rel"] ]).to eq([ Collector::BuildFacts::LICENCE_URL, "noopener" ])
+      expect([ link["href"], link["rel"] ]).to eq([ WyrmsHoard::BuildFacts::LICENCE_URL, "noopener" ])
       expect(page.css("main p").first.text).to include("ships in the image under its own licence")
     end
 
@@ -137,7 +137,7 @@ RSpec.describe "The third-party licences page", type: :request do
     it "has no home link for a gem whose homepage is not an absolute http address (AC-4.4)", :aggregate_failures do
       dir = Pathname(Dir.mktmpdir("licences-page"))
       specs = [ "javascript:alert(1)", "", "/relative" ].each_with_index.map { |home, index| stand_in_gem(dir, name: "odd#{index}", homepage: home) }
-      third_party_licences([ section(*Collector::ThirdPartyLicences.gem_components(specs)) ])
+      third_party_licences([ section(*WyrmsHoard::ThirdPartyLicences.gem_components(specs)) ])
 
       get licences_path
 
@@ -150,7 +150,7 @@ RSpec.describe "The third-party licences page", type: :request do
     it "answers 200 and shows each gem's files under their names, one row's trouble leaving the others (AC-4.3)", :aggregate_failures do
       dir = Pathname(Dir.mktmpdir("licences-page"))
       specs = [ stand_in_gem(dir, name: "fine", files: { "MIT-LICENSE" => "mit", "BSDL" => "bsd" }), stand_in_gem(dir, name: "big", files: { "LICENSE" => "x" * (1.megabyte + 1) }) ]
-      third_party_licences([ section(*Collector::ThirdPartyLicences.gem_components(specs)) ])
+      third_party_licences([ section(*WyrmsHoard::ThirdPartyLicences.gem_components(specs)) ])
 
       get licences_path
 

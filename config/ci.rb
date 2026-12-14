@@ -1,10 +1,10 @@
 # Run using bin/ci. Groups (spec 035 decision 4): bin/ci, bin/ci checks, bin/ci rspec, bin/ci rspec N/M.
-require_relative "../lib/collector/ci_groups"
-require_relative "../lib/collector/ci_shard"
+require_relative "../lib/wyrms_hoard/ci_groups"
+require_relative "../lib/wyrms_hoard/ci_shard"
 
 begin
-  selection = Collector::CiGroups.parse(ARGV)
-rescue Collector::CiGroups::Unknown => error
+  selection = WyrmsHoard::CiGroups.parse(ARGV)
+rescue WyrmsHoard::CiGroups::Unknown => error
   abort error.message
 end
 
@@ -13,11 +13,11 @@ rspec = "bin/rspec --profile 10"
 
 if selection.index
   seed = Integer(ENV.fetch("SEED") { rand(1..65_535) })
-  shard = Collector::CiShard.new(index: selection.index, total: selection.total)
+  shard = WyrmsHoard::CiShard.new(index: selection.index, total: selection.total)
   files = shard.files
   puts "Shard #{selection.index}/#{selection.total}: #{files.size} files, grouped by #{shard.grouping}, seed #{seed}"
-  puts "Balance may be worse: no run-time log at #{Collector::CiShard::RUNTIME_LOG}" if shard.grouping == :filesize
-  puts "Replay: #{Collector::CiShard.replay_command(files:, seed:)}"
+  puts "Balance may be worse: no run-time log at #{WyrmsHoard::CiShard::RUNTIME_LOG}" if shard.grouping == :filesize
+  puts "Replay: #{WyrmsHoard::CiShard.replay_command(files:, seed:)}"
   rspec = "bin/rspec --seed #{seed} --profile 10 #{files.shelljoin}"
 end
 

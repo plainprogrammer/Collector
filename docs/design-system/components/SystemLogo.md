@@ -6,8 +6,8 @@ The logo swap that follows the operating system's dark theme when the page doesn
 
 ```html
 <span class="c-appbar__wordmark">
-  <img src="/assets/collector/collector-wordmark-….svg" alt="" class="c-logo--light">
-  <img src="/assets/collector/collector-wordmark-reversed-….svg" alt="" class="c-logo--dark">
+  <img src="/assets/wyrms_hoard/collector-wordmark-….svg" alt="" class="c-logo--light">
+  <img src="/assets/wyrms_hoard/collector-wordmark-reversed-….svg" alt="" class="c-logo--dark">
 </span>
 ```
 

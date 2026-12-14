@@ -5,7 +5,7 @@ require "open3"
 require "stringio"
 require "zlib"
 
-PATTERNS = %w[app/javascript/controllers app/javascript/scanner app/assets/stylesheets/collector].freeze
+PATTERNS = %w[app/javascript/controllers app/javascript/scanner app/assets/stylesheets/wyrms_hoard].freeze
 
 def gzip_size(text)
   return 0 if text.nil?

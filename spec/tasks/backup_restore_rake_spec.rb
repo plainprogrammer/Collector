@@ -10,7 +10,7 @@ RSpec.describe "backup:restore", :backup, :committed, type: :task do
 
   before do
     Rails.application.load_tasks unless Rake::Task.task_defined?("backup:restore")
-    allow(Collector::Backup::Databases).to receive(:configured).and_return(databases_for(volume))
+    allow(WyrmsHoard::Backup::Databases).to receive(:configured).and_return(databases_for(volume))
   end
 
   def run_task(*arguments)
@@ -52,7 +52,7 @@ RSpec.describe "backup:restore", :backup, :committed, type: :task do
     text = scratch_path("note.txt").tap { it.write("hello") }
     out, err, status = run_task(text.to_s)
     expect([ out, status, err.lines.size ]).to eq([ "", 1, 2 ])
-    expect(err).not_to match(/Refusal|Collector::|\.rb:\d+/)
+    expect(err).not_to match(/Refusal|WyrmsHoard::|\.rb:\d+/)
   end
 
   it "says what to do when no file is given, and refuses an argument with a comma", :aggregate_failures do

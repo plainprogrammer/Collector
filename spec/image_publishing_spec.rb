@@ -19,8 +19,8 @@ RSpec.describe "Image publishing files" do
     end
 
     it "keeps the GHCR cleanup command out of the image and the smoke test checks it (AC-5.2, FR-5)", :aggregate_failures do
-      expect(rules).to include("/bin/ghcr-cleanup", "/lib/collector/ghcr_cleanup.rb")
-      expect(Rails.root.join("bin/image-smoke").read).to include("bin/ghcr-cleanup lib/collector/ghcr_cleanup.rb")
+      expect(rules).to include("/bin/ghcr-cleanup", "/lib/wyrms_hoard/ghcr_cleanup.rb")
+      expect(Rails.root.join("bin/image-smoke").read).to include("bin/ghcr-cleanup lib/wyrms_hoard/ghcr_cleanup.rb")
     end
 
     it "keeps the backup smoke script out of the image, and the image smoke test checks it (spec 030 FR-9)", :aggregate_failures do
@@ -29,11 +29,11 @@ RSpec.describe "Image publishing files" do
     end
 
     it "keeps the CI tooling out of the image, and the image smoke test checks it (spec 035 Global constraints)", :aggregate_failures do
-      tooling = %w[bin/ci config/ci.rb lib/collector/ci_groups.rb lib/collector/ci_shard.rb lib/collector/push_scope.rb]
+      tooling = %w[bin/ci config/ci.rb lib/wyrms_hoard/ci_groups.rb lib/wyrms_hoard/ci_shard.rb lib/wyrms_hoard/push_scope.rb]
       absent = Rails.root.join("bin/image-smoke").read[/for path in (.+); do/, 1].split
 
       expect(rules).to include(*tooling.map { "/#{it}" })
-      expect(absent).to include("lib/collector/ghcr_cleanup.rb", *tooling)
+      expect(absent).to include("lib/wyrms_hoard/ghcr_cleanup.rb", *tooling)
     end
 
     it "keeps YARD's output, cache, options, binstub and extension out of the image, and the image smoke test checks them (spec 054 Story 3)", :aggregate_failures do

@@ -29,9 +29,9 @@ threads_count = ENV.fetch("RAILS_MAX_THREADS", 3)
 threads threads_count, threads_count
 
 # Port: PORT if set; otherwise 3000 in the main checkout and a stable per-worktree
-# port in linked git worktrees during development (spec 003). See lib/collector/dev_port.rb.
-require_relative "../lib/collector/dev_port"
-port Collector::DevPort.resolve(root: File.expand_path("..", __dir__))
+# port in linked git worktrees during development (spec 003). See lib/wyrms_hoard/dev_port.rb.
+require_relative "../lib/wyrms_hoard/dev_port"
+port WyrmsHoard::DevPort.resolve(root: File.expand_path("..", __dir__))
 
 # Refuse a request body over 40 MB (413) before reading it, so an upload never fills the disk: an export file is at
 # most 32 MB (spec 025 decision 6). Thruster (Dockerfile) and kamal-proxy (config/deploy.yml) set the same limit.

@@ -27,7 +27,7 @@ RSpec.describe Account, type: :model do
   end
 
   describe "currency (spec 038)" do
-    def default_to(code) = allow(Rails.configuration.x).to receive(:default_currency).and_return(Collector::Currency.fetch!(code))
+    def default_to(code) = allow(Rails.configuration.x).to receive(:default_currency).and_return(WyrmsHoard::Currency.fetch!(code))
 
     it "starts a new account at the instance default (AC-3.1, AC-3.2)", :aggregate_failures do
       expect(described_class.new.currency).to eq("USD")
@@ -43,7 +43,7 @@ RSpec.describe Account, type: :model do
     end
 
     it "answers its currency as a unit" do
-      expect(described_class.new(currency: "EUR").currency_unit).to eq(Collector::Currency::Unit.new(code: "EUR", symbol: "€"))
+      expect(described_class.new(currency: "EUR").currency_unit).to eq(WyrmsHoard::Currency::Unit.new(code: "EUR", symbol: "€"))
     end
 
     it "blames its own column, not the setting, for a code it can't show" do

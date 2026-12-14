@@ -5,7 +5,7 @@
 #        SCANNER_URL=http://127.0.0.1:3590 overrides the base URL (default: this checkout's dev port).
 require "bundler/setup"
 require "selenium-webdriver"
-require_relative "../../lib/collector/dev_port"
+require_relative "../../lib/wyrms_hoard/dev_port"
 
 PHOTO_TIMEOUT = 120
 
@@ -42,7 +42,7 @@ NEXT_FILE_JS = <<~JS.freeze
   return panel.querySelector("select[name=file]").value
 JS
 
-base = ENV.fetch("SCANNER_URL") { "http://127.0.0.1:#{Collector::DevPort.resolve(root: File.expand_path("../..", __dir__))}" }
+base = ENV.fetch("SCANNER_URL") { "http://127.0.0.1:#{WyrmsHoard::DevPort.resolve(root: File.expand_path("../..", __dir__))}" }
 email = ENV.fetch("SCANNER_EMAIL") { abort "Set SCANNER_EMAIL and SCANNER_PASSWORD to a local user." }
 password = ENV.fetch("SCANNER_PASSWORD") { abort "Set SCANNER_EMAIL and SCANNER_PASSWORD to a local user." }
 

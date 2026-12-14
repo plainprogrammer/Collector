@@ -5,7 +5,7 @@ require "rails_helper"
 # block of tokens.css that defines colours, unrounded. A token change that breaks the floor fails here. tokens.css is
 # code (generated from tokens.json); the design system's prose is not read by RSpec (.claude/rules/testing.md).
 RSpec.describe "Design system tokens: the contrast floor (spec 057 AC-2.3)" do
-  let(:css) { Rails.root.join("app/assets/stylesheets/collector/tokens.css").read }
+  let(:css) { Rails.root.join("app/assets/stylesheets/wyrms_hoard/tokens.css").read }
 
   # The three blocks that define colours: the light one, the dark one and the dark one the OS preference selects.
   def block(name)

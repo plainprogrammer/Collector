@@ -37,7 +37,7 @@ RSpec.describe "licences rake task", type: :task do # rubocop:disable RSpec/Desc
   end
 
   def allow_everything_yaml
-    ids = Collector::ThirdPartyLicences.build.sections.flat_map(&:components).flat_map(&:identifiers).uniq
+    ids = WyrmsHoard::ThirdPartyLicences.build.sections.flat_map(&:components).flat_map(&:identifiers).uniq
     { "allowed" => ids.map { { "id" => it, "reason" => "a fixture" } }, "exceptions" => [] }.to_yaml
   end
 

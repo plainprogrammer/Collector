@@ -2,7 +2,7 @@
 
 The small print at the end of every page: the catalog types' notices, then Collector's own licence line. The notices say what the owners of the catalogs' content ask to be said, and where the data comes from; for Magic cards that is Wizards of the Coast's unofficial-content notice and the Scryfall attribution. The licence line says which version of Collector runs, that it is free software under the AGPL-3.0, where its source is, and where the third-party licences are (specs 084 and 087).
 
-**Markup**: the layout renders it on every page but a one-screen focused page (the scanner, below), after the page's `<main>` and before the tab bar, through the `layouts/footer` partial, which wraps the `layouts/notice_lines` partial that renders the lines, and adds `c-shell--footed` to the shell (`<body class="c-shell c-shell--footed">`) whenever it renders. A page provides nothing. The types' lines come from each catalog type's source (`.content_notice`, see `app/models/catalog/sources.rb`), never from a view; the licence line comes from `Collector::BuildFacts#licence_parts` (spec 084 decisions 1 and 12).
+**Markup**: the layout renders it on every page but a one-screen focused page (the scanner, below), after the page's `<main>` and before the tab bar, through the `layouts/footer` partial, which wraps the `layouts/notice_lines` partial that renders the lines, and adds `c-shell--footed` to the shell (`<body class="c-shell c-shell--footed">`) whenever it renders. A page provides nothing. The types' lines come from each catalog type's source (`.content_notice`, see `app/models/catalog/sources.rb`), never from a view; the licence line comes from `WyrmsHoard::BuildFacts#licence_parts` (spec 084 decisions 1 and 12).
 
 ```html
 <footer class="c-footer">

@@ -8,3 +8,6 @@ Task T1.1: complete — commits 13d12a31..13d12a31 — tests: list script 98 obj
 Ruling: add a fourth commit, a summary on the Collector namespace (lib/collector/backup.rb) — implementer 2 moved three header comments from above module Collector to their classes, as the comment rules ask, which left the namespace with none, and B renames it — one extra commit in pull request A
 Task T1.2: complete — commits f27911b3..244aced1 — tests: list script 0 objects; non-comment diff against origin/main empty
 Task T1.3: complete — commits 13d12a31..244aced1 — tests: bin/ci passed, 5279 examples, 0 failures, 1 pending
+Ruling: Phase 2 (pull request B, #436) runs in Native mode, in place — T2.1 to T2.6 are a chain (each consumes the previous task's tree), so parallel implementers would only add worktree setup — none
+Ruling: the coordinator runs RuboCop and Brakeman before each commit — this session started in the ops repo, so Collector's Claude Code hooks (pre-commit RuboCop and Brakeman, pre-push bin/ci) may not fire — none
+Ruling: T2.3's rewrite leaves out spec/rename_internal_names_spec.rb — its lib/collector expectation asserts the old directory is gone, and the substitution would turn it into a check that the new one doesn't exist — none (plan defect, the list's pathspec didn't exclude it)

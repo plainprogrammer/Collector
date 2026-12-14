@@ -2,7 +2,7 @@ namespace :scanner do
   desc 'Build ground truth for a tuning manifest the committed fixture doesn\'t cover: bin/rails "scanner:ground_truth[path/to/manifest.csv]"'
   task :ground_truth, [ :manifest ] => :environment do |_task, args|
     manifest = Pathname(args.fetch(:manifest)).expand_path
-    truth = Collector::ScannerFindings.ground_truth(manifest.read)
+    truth = WyrmsHoard::ScannerFindings.ground_truth(manifest.read)
     manifest.dirname.join("ground_truth.json").write(JSON.pretty_generate(truth))
     puts "#{truth["photos"].size} rows resolved, #{truth["errors"].size} errors -> #{manifest.dirname.join("ground_truth.json")}"
     truth["errors"].each { puts "  #{it}" }
@@ -14,7 +14,7 @@ namespace :scanner do
   task findings: :environment do
     run = Scanner::MeasurementRun.current(framing: ENV.fetch("FRAMING", "full").presence)
     abort "Measurement mode is off; run this in development." unless run
-    report = Collector::ScannerFindings::Report.new(run:, **{ ground_truth: ENV["GROUND_TRUTH"], label: ENV["RUN_LABEL"].presence,
+    report = WyrmsHoard::ScannerFindings::Report.new(run:, **{ ground_truth: ENV["GROUND_TRUTH"], label: ENV["RUN_LABEL"].presence,
       prefix: ENV["FIXTURES_PREFIX"].presence }.compact, format_version: ENV.fetch("FORMAT_VERSION", "2").to_i)
     puts report.to_markdown
     report.write_fixtures! if ENV["FIXTURES"] == "1"
@@ -22,13 +22,13 @@ namespace :scanner do
 
   desc "Spec 009 AC-5.4: commit the ranking baseline (once, under spec 007's ranking, before spec 009 changes it)"
   task ranking_baseline: :environment do
-    Collector::ScannerFindings::Ranking.new.write_baseline!
-    puts "Wrote #{Collector::ScannerFindings::Ranking::FIXTURES.join(Collector::ScannerFindings::Ranking::BASELINE)}"
+    WyrmsHoard::ScannerFindings::Ranking.new.write_baseline!
+    puts "Wrote #{WyrmsHoard::ScannerFindings::Ranking::FIXTURES.join(WyrmsHoard::ScannerFindings::Ranking::BASELINE)}"
   end
 
   desc "Spec 009 AC-5.4, AC-6.1: every earlier run's stored text under the shipped ranking, against the baseline"
   task ranking: :environment do
-    ranking = Collector::ScannerFindings::Ranking.new
+    ranking = WyrmsHoard::ScannerFindings::Ranking.new
     now = ranking.rankings
     puts ranking.comparison(now)
     abort "A right first place or a name-only top 3 place was lost." if ranking.losses(now).any? || ranking.name_losses(now).any?
@@ -36,7 +36,7 @@ namespace :scanner do
 
   desc "Spec 009 AC-5.1: right-first readings, lost first places and the misread cases per strong-name threshold"
   task strong_sweep: :environment do
-    rows = Collector::ScannerFindings::Ranking.new.sweep((80..100).map { it / 100.0 })
+    rows = WyrmsHoard::ScannerFindings::Ranking.new.sweep((80..100).map { it / 100.0 })
     puts "| Threshold | Right first | First places lost | Misreads right first |", "|---|---|---|---|"
     rows.each { puts "| #{it[:threshold]} | #{it[:right_first]} | #{it[:losses]} | #{it[:misreads_fixed] ? "yes" : "no"} |" }
     eligible = rows.select { it[:losses].zero? && it[:misreads_fixed] }
@@ -77,12 +77,12 @@ namespace :scanner do
     run = Scanner::MeasurementRun.current(framing: ENV.fetch("FRAMING", "full").presence)
     abort "Measurement mode is off; run this in development." unless run
     truth = JSON.parse(Pathname(ENV.fetch("GROUND_TRUTH")).expand_path.read).fetch("photos").to_h { [ it["file"], it ] }
-    records = Collector::ScannerFindings.rescore(truth, run.measured_captures)
-    puts Collector::ScannerFindings.headline(records)
+    records = WyrmsHoard::ScannerFindings.rescore(truth, run.measured_captures)
+    puts WyrmsHoard::ScannerFindings.headline(records)
     if (other = ENV["COMPARE_DIR"].presence)
       manifest = Rails.configuration.x.scanner_measurement.fetch(:manifest)
-      before = Collector::ScannerFindings.rescore(truth, Scanner::MeasurementRun.new(manifest:, dir: other).measured_captures)
-      gained, lost = Collector::ScannerFindings.name_read_changes(before, records)
+      before = WyrmsHoard::ScannerFindings.rescore(truth, Scanner::MeasurementRun.new(manifest:, dir: other).measured_captures)
+      gained, lost = WyrmsHoard::ScannerFindings.name_read_changes(before, records)
       puts "Names now read in full: #{gained.join(", ").presence || "none"}. No longer read: #{lost.join(", ").presence || "none"}."
     end
   end
@@ -92,9 +92,9 @@ namespace :scanner do
     run = Scanner::MeasurementRun.current(framing: ENV.fetch("FRAMING", "full").presence)
     abort "Measurement mode is off; run this in development." unless run
     truth = JSON.parse(Pathname(ENV.fetch("GROUND_TRUTH")).expand_path.read).fetch("photos").to_h { [ it["file"], it ] }
-    records = Collector::ScannerFindings.rescore(truth, run.replays.fetch(args.fetch(:label)))
-    puts Collector::ScannerFindings.headline(records)
-    puts "IMG_6785 name read: #{records.find { it["file"] == "IMG_6785.jpeg" }&.then { Collector::ScannerFindings.name_read?(it) }.inspect}"
+    records = WyrmsHoard::ScannerFindings.rescore(truth, run.replays.fetch(args.fetch(:label)))
+    puts WyrmsHoard::ScannerFindings.headline(records)
+    puts "IMG_6785 name read: #{records.find { it["file"] == "IMG_6785.jpeg" }&.then { WyrmsHoard::ScannerFindings.name_read?(it) }.inspect}"
   end
 
   desc "Spec 009 AC-6.5: the set-line separator read on the new corpus's live captures, by real finish, and what the shipped markers mark"
@@ -102,7 +102,7 @@ namespace :scanner do
     fixtures = Rails.root.join("spec/fixtures/card_scanner")
     truth = JSON.parse(fixtures.join("phase1_live_ground_truth.json").read).fetch("photos").to_h { [ it["file"], it ] }
     results = JSON.parse(fixtures.join("phase1_live_ocr_results.json").read).fetch("results")
-    Collector::ScannerFindings.foil_markers(results, truth).sort.each { |(finish, marker), count| puts "#{finish}\t#{marker.inspect}\t#{count}" }
+    WyrmsHoard::ScannerFindings.foil_markers(results, truth).sort.each { |(finish, marker), count| puts "#{finish}\t#{marker.inspect}\t#{count}" }
     known = Catalog::Set.where(collectible_type: "mtg").pluck(:code)
     marked = results.filter_map { (record = truth[it["file"]]) && [ record["foil"], MTG::CollectorLine.parse(it["collector_text"], known_set_codes: known).foil ] }
     puts "Marked as foil: foils #{marked.count { |foil, hint| foil && hint }}/#{marked.count(&:first)}, " \
@@ -111,12 +111,12 @@ namespace :scanner do
 
   desc 'Spec 009 AC-9.1: abort if the live sitting reuses a card from an earlier corpus: bin/rails "scanner:overlap[path/to/manifest.csv]"'
   task :overlap, [ :manifest ] => :environment do |_task, args|
-    fresh = Collector::ScannerFindings.ground_truth(Pathname(args.fetch(:manifest)).expand_path.read)
+    fresh = WyrmsHoard::ScannerFindings.ground_truth(Pathname(args.fetch(:manifest)).expand_path.read)
     abort "Ground truth errors: #{fresh["errors"].inspect}" if fresh["errors"].any?
     fixtures = Rails.root.join("spec/fixtures/card_scanner")
     earlier = { "Phase 0" => "ground_truth.json", "the tuning cards" => "phase1_tuning_ground_truth.json", "the new corpus" => "phase1_live_ground_truth.json" }
       .transform_values { JSON.parse(fixtures.join(it).read).fetch("photos") }
-    clashes = Collector::ScannerFindings.overlaps(fresh["photos"], earlier)
+    clashes = WyrmsHoard::ScannerFindings.overlaps(fresh["photos"], earlier)
     abort(([ "These cards were used before:" ] + clashes).join("\n")) if clashes.any?
     puts "#{fresh["photos"].size} cards, none used by an earlier corpus."
   end
@@ -126,7 +126,7 @@ namespace :scanner do
     run = Scanner::MeasurementRun.current(framing: ENV.fetch("FRAMING", "full").presence)
     abort "Measurement mode is off; run this in development." unless run
     account = User.find_by!(email_address: ENV.fetch("SCANNER_EMAIL")).account
-    puts Collector::ScannerFindings::SittingReport.new(run:, account:, ground_truth: ENV.fetch("GROUND_TRUTH")).to_markdown
+    puts WyrmsHoard::ScannerFindings::SittingReport.new(run:, account:, ground_truth: ENV.fetch("GROUND_TRUTH")).to_markdown
   end
 
   desc "Spec 011 AC-9.2–AC-9.6: score the art sitting (before Done), write its fixture: SCANNER_EMAIL=… GROUND_TRUTH=… " \
@@ -136,8 +136,8 @@ namespace :scanner do
     abort "Measurement mode is off; run this in development." unless run
     account = User.find_by!(email_address: ENV.fetch("SCANNER_EMAIL")).account
     # CAPTURES scores a row on another capture (file=number, comma-separated); unset, every row uses its first.
-    captures = Collector::ScannerFindings::ArtSittingReport.parse_captures(ENV["CAPTURES"])
-    report = Collector::ScannerFindings::ArtSittingReport.new(run:, account:, ground_truth: ENV.fetch("GROUND_TRUTH"), captures:)
+    captures = WyrmsHoard::ScannerFindings::ArtSittingReport.parse_captures(ENV["CAPTURES"])
+    report = WyrmsHoard::ScannerFindings::ArtSittingReport.new(run:, account:, ground_truth: ENV.fetch("GROUND_TRUTH"), captures:)
     Rails.root.join("spec/fixtures/card_scanner/phase3_shipped_sitting.json").write(JSON.pretty_generate(report.fixture) + "\n")
     puts report.to_markdown
   end
@@ -147,6 +147,6 @@ namespace :scanner do
     runs = Scanner::MeasurementRun::FRAMINGS.to_h { [ it, Scanner::MeasurementRun.current(framing: it) ] }
     abort "Measurement mode is off; run this in development." if runs.values.any?(&:nil?)
     truth = JSON.parse(Pathname(ENV.fetch("GROUND_TRUTH")).expand_path.read).fetch("photos").to_h { [ it["file"], it ] }
-    puts Collector::ScannerFindings::PairedReport.new(runs:, truth:).to_markdown
+    puts WyrmsHoard::ScannerFindings::PairedReport.new(runs:, truth:).to_markdown
   end
 end

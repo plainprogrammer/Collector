@@ -71,7 +71,7 @@
           <% @import.listed_problem_rows.each do |row| %>
             <li>
               <span class="c-import__number">Row <%= number_with_delimiter(row.number) %></span>
-              <span><%= row.name %> <span class="c-list__meta"><%= import_lot_line(**row.described, currency: Collector::Currency.fetch!(@import.currency)) %></span></span>
+              <span><%= row.name %> <span class="c-list__meta"><%= import_lot_line(**row.described, currency: WyrmsHoard::Currency.fetch!(@import.currency)) %></span></span>
               <div class="c-import__reasons">
                 <% row.problems.each do |problem| %>
                   <p><%= problem.reason %></p>
