@@ -143,7 +143,7 @@ module WyrmsHoard
       PULL_TOKEN = "https://ghcr.io/token?scope=repository:plainprogrammer/wyrmshoard:pull".freeze
       PER_PAGE = 100
       ACCEPT = (LIST_TYPES + IMAGE_TYPES).join(", ").freeze
-      USER_AGENT = "collector-ghcr-cleanup (+https://github.com/plainprogrammer/Collector)".freeze
+      USER_AGENT = "wyrms-hoard-ghcr-cleanup (+https://github.com/plainprogrammer/wyrmshoard)".freeze
 
       def initialize(token:)
         @token = token

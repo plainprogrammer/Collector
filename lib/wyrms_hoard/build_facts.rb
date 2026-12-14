@@ -13,7 +13,7 @@ module WyrmsHoard
   # @see file:catalog-core.md
   class BuildFacts
     # Where the source is when the build names no address: the upstream repository (decision 5).
-    UPSTREAM_SOURCE = "https://github.com/plainprogrammer/Collector"
+    UPSTREAM_SOURCE = "https://github.com/plainprogrammer/wyrmshoard"
     # The licence's text, independent of any forge (decision 2).
     LICENCE_URL = "https://www.gnu.org/licenses/agpl-3.0.html"
     # A release's number, `edge`, `pr-N`, `development`: what a tag or a builder may name, with nothing a page would
