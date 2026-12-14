@@ -81,6 +81,7 @@
 /bin/ci
 /config/ci.rb
 /lib/collector/ci_groups.rb
+/lib/collector/ci_lock.rb
 /lib/collector/ci_shard.rb
 /lib/collector/ci_worker_databases.rb
 /lib/collector/ci_workers.rb

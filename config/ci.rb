@@ -1,6 +1,12 @@
-# Run using bin/ci. Groups (spec 035 decision 4): bin/ci, bin/ci checks, bin/ci rspec, bin/ci rspec N/M.
+# Run using bin/ci. Groups (spec 035 decision 4, spec 093 decision 2): bin/ci, bin/ci checks, bin/ci rspec,
+# bin/ci rspec N/M, bin/ci rspec serial, bin/ci fast.
+require "fileutils"
+require "json"
+require "shellwords"
 require_relative "../lib/collector/ci_groups"
+require_relative "../lib/collector/ci_lock"
 require_relative "../lib/collector/ci_shard"
+require_relative "../lib/collector/ci_workers"
 
 begin
   selection = Collector::CiGroups.parse(ARGV)
@@ -8,23 +14,62 @@ rescue Collector::CiGroups::Unknown => error
   abort error.message
 end
 
-# Every RSpec run prints the 10 slowest examples (decision 8). Only a shard fixes the seed, so its replay is exact.
-rspec = "bin/rspec --profile 10"
+group = selection.group
+run_checks = %i[all checks].include?(group)
+run_rspec = group != :checks
+parallel = %i[all rspec fast].include?(group)
 
-if selection.index
+# Everything below runs before the first step, so a refusal never leaves a half-run behind (spec 093 AC-1.5, AC-1.12).
+workers = 1
+if parallel
+  begin
+    count = Collector::CiWorkers.count(env: ENV, processors: Collector::CiWorkers.available_processors)
+  rescue Collector::CiWorkers::Invalid => error
+    abort error.message
+  end
+  workers = count.workers
+end
+
+if run_rspec
+  # Held for the life of this process, which owns the lock through the open file (spec 093 decision 4).
+  CI_LOCK = begin
+    Collector::CiLock.acquire!(path: "tmp/ci.lock", group: selection.index ? "rspec #{selection.index}/#{selection.total}" : group)
+  rescue Collector::CiLock::Held => error
+    abort error.message
+  end
+
+  # Every RSpec run prints the 10 slowest examples (spec 035 decision 8) and fixes its seed, so a failure replays exactly.
   seed = Integer(ENV.fetch("SEED") { rand(1..65_535) })
-  shard = Collector::CiShard.new(index: selection.index, total: selection.total)
-  files = shard.files
-  puts "Shard #{selection.index}/#{selection.total}: #{files.size} files, grouped by #{shard.grouping}, seed #{seed}"
-  puts "Balance may be worse: no run-time log at #{Collector::CiShard::RUNTIME_LOG}" if shard.grouping == :filesize
-  puts "Replay: #{Collector::CiShard.replay_command(files:, seed:)}"
-  rspec = "bin/rspec --seed #{seed} --profile 10 #{files.shelljoin}"
+end
+
+if parallel
+  shard = Collector::CiShard.new(index: selection.index, total: selection.total) if selection.index
+  files = if shard
+    shard.files
+  else
+    all = Dir.glob("spec/**/*_spec.rb").sort
+    group == :fast ? Collector::CiWorkers.fast_files(all) : all
+  end
+  worker_groups = Collector::CiWorkers.groups(files, workers: workers)
+  FileUtils.mkdir_p("tmp")
+  File.write("tmp/ci_groups.json", JSON.generate(worker_groups))
+
+  if shard
+    puts "Shard #{selection.index}/#{selection.total}: #{files.size} files, grouped by #{shard.grouping}, seed #{seed}"
+    puts "Balance may be worse: no run-time log at #{Collector::CiShard::RUNTIME_LOG}" if shard.grouping == :filesize
+    puts "Replay: #{Collector::CiShard.replay_command(files:, seed:)}"
+  end
+  puts "Workers: #{workers} (#{count.source})"
+  puts "Seed: #{seed}"
+  worker_groups.each_with_index { |list, i| puts "Worker #{i + 1}: #{list.size} files" }
+elsif run_rspec
+  puts "Seed: #{seed}"
 end
 
 CI.run do
-  step "Setup", "bin/setup --skip-server"
+  step "Setup", "bin/setup --skip-server --ci"
 
-  unless selection.group == :rspec
+  if run_checks
     step "Upgrade: released migrations unchanged", "ruby script/upgrade/guard.rb"
     step "Style: Ruby", "bin/rubocop"
     step "Docs: YARD builds without warnings", "bin/yard doc --no-cache"
@@ -35,7 +80,14 @@ CI.run do
     step "Licences: dependencies are under allowed licences", "bin/rails licences:check"
   end
 
-  step "Tests: RSpec", rspec unless selection.group == :checks
+  if run_rspec
+    step "Tests: prepare worker databases", "script/ci/prepare_worker_databases #{workers}"
+    if group == :serial
+      step "Tests: RSpec", "bin/rspec --seed #{seed} --profile 10"
+    else
+      step "Tests: RSpec", "script/ci/parallel_rspec #{seed} tmp/ci_groups.json"
+    end
+  end
 
   # Optional: set a green GitHub commit status to unblock PR merge.
   # Requires the `gh` CLI and `gh extension install basecamp/gh-signoff`.

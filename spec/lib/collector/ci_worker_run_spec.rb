@@ -26,6 +26,19 @@ RSpec.describe Collector::CiWorkerRun, type: :lib do
     expect { described_class.new(groups: [ [ "a_spec.rb" ], [] ], seed: 1, out:) }.to raise_error(ArgumentError, /worker 2 has no files/)
   end
 
+  it "reads a worker log with non-ASCII output under a C locale (found by the bin/ci fast smoke run)", :aggregate_failures do
+    spec_file("a_spec.rb", '  it("prints a check") { puts "✅ é"; expect(1).to eq(1) }')
+    previous = Encoding.default_external
+    Encoding.default_external = Encoding::US_ASCII
+    result = run_workers([ [ "a_spec.rb" ] ]).call
+    Encoding.default_external = previous
+
+    expect(result).to be(true)
+    expect(out.string).to include("Worker 1: passed", "✅")
+  ensure
+    Encoding.default_external = previous
+  end
+
   it "returns true when every worker passes (AC-1.9)", :aggregate_failures do
     run = described_class.new(groups: [ [ "a_spec.rb" ], [ "b_spec.rb" ] ], seed: 1, out: StringIO.new, command: %w[true])
 

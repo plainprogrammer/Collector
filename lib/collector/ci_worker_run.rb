@@ -88,7 +88,7 @@ module Collector
     end
 
     def counts(number)
-      text = File.read(log_path(number))
+      text = File.read(log_path(number), encoding: "UTF-8").scrub
       match = text.match(/^(\d+) examples?, (\d+) failures?/)
       match ? [ match[1], match[2] ] : [ 0, 0 ]
     end
@@ -129,7 +129,7 @@ module Collector
       @groups.each_index do |i|
         number = i + 1
         @out.puts "--- Worker #{number} (#{@groups[i].size} files) ---"
-        @out.puts File.exist?(log_path(number)) ? File.read(log_path(number)) : ""
+        @out.puts File.exist?(log_path(number)) ? File.read(log_path(number), encoding: "UTF-8").scrub : ""
       end
       failed = @groups.each_index.map { |i| i + 1 }.reject { |n| @results[n] && @results[n][1].success? }
       return if failed.empty?
