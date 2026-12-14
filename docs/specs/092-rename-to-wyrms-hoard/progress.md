@@ -12,3 +12,9 @@ Ruling: Phase 2 (pull request B, #436) runs in Native mode, in place — T2.1 to
 Ruling: the coordinator runs RuboCop and Brakeman before each commit — this session started in the ops repo, so Collector's Claude Code hooks (pre-commit RuboCop and Brakeman, pre-push bin/ci) may not fire — none
 Ruling: T2.3's rewrite leaves out spec/rename_internal_names_spec.rb — its lib/collector expectation asserts the old directory is gone, and the substitution would turn it into a check that the new one doesn't exist — none (plan defect, the list's pathspec didn't exclude it)
 Ruling: T2.5 moves db/prices_structure.sql aside before db:drop/create/migrate:prices — on an empty database Rails 8.1's db:migrate loads the structure file instead of running the migrations, so the plan's command dumped the old application tag back unchanged — none (plan defect; the regenerated file differs only in the five tags)
+Task T2.1: complete — commits 7160adfd..7160adfd — tests: red as planned, 4 examples, 3 failures
+Task T2.2: complete — commits fca674f7..fca674f7 — tests: zeitwerk:check All is good; 99 examples, 0 failures
+Task T2.3: complete — commits fca674f7..fca674f7 — tests: plan search empty; RuboCop 903 files, no offenses
+Task T2.4: complete — commits fca674f7..fca674f7 — tests: 4 ignored warnings re-fingerprinted; Brakeman exit 0
+Task T2.5: complete — commits c762ba99..c762ba99 — tests: 8 examples, 0 failures
+Task T2.6: complete — commits e158386b..e158386b — tests: bin/ci passed, 5283 examples, 0 failures, 1 pending; manual AC-2.3 (all assets 200), AC-2.7 (stale token refused once, sign-in kept, fresh token accepted), AC-2.8 (Button preview styled)
