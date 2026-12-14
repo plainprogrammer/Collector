@@ -115,7 +115,7 @@ module OldName
 
         hits = OldName.judge_path(path) + text_findings(path)
         hits.reject do |hit|
-          excused = @exclusions.find { it.pattern && it.path == path && hit.line && line_at(path, hit.line).match?(it.pattern) }
+          excused = @exclusions.find { it.pattern && it.path == path && hit.line && covers?(it, line_at(path, hit.line), hit.form) }
           used[excused] = true if excused
         end
       end
@@ -138,7 +138,17 @@ module OldName
       OldName.judge_text(path, bytes.force_encoding(Encoding::UTF_8).scrub)
     end
 
-    def line_at(path, number) = @root.join(path).read.lines[number - 1].to_s
+    # Read as UTF-8 and scrubbed, as text_findings reads, so a non-ASCII line doesn't raise under an ASCII locale (LC_ALL=C).
+    def line_at(path, number) = @root.join(path).binread.force_encoding(Encoding::UTF_8).scrub.lines[number - 1].to_s
+
+    # An exclusion excuses a form on a line only when the form is gone once the exclusion's own text is taken out of the line,
+    # so a second form beside an excluded one still fails (decision 11).
+    def covers?(exclusion, line, form_name)
+      return false unless line.match?(exclusion.pattern)
+
+      form = FORMS.find { it.name == form_name }
+      form.nil? || !form.pattern.match?(line.gsub(exclusion.pattern, ""))
+    end
   end
 end
 

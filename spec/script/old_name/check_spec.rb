@@ -89,6 +89,27 @@ RSpec.describe OldName::Check, type: :model do # rubocop:disable RSpec/SpecFileP
     expect(found.map(&:form)).to include("a stale exclusion: spec/gone.rb", "a stale exclusion: spec/kept.rb")
   end
 
+  it "excuses only the forms an exclusion's pattern covers, not every form on its line (decision 11)", :aggregate_failures do
+    root.join("spec").mkpath
+    root.join("spec/kept.rb").write(%(OLD = "collector-backup-1"\nBOTH = "collector-backup-1 COLLECTOR_X"\n))
+    exclusions = [ OldName::Exclusion.new(path: "spec/kept.rb", pattern: /collector-backup/, reason: "r") ]
+    found = described_class.new(root, files: %w[spec/kept.rb], exclusions:).call
+    expect(found.map(&:line)).to eq([ 2 ])
+    expect(found.map(&:form)).to eq([ "an environment variable" ])
+  end
+
+  it "reads an excluded line with non-ASCII text whatever the locale's encoding (decision 11)" do
+    root.join("spec").mkpath
+    root.join("spec/kept.rb").write("# Wyrm’s Hoard — collector-backup\n", encoding: "UTF-8")
+    exclusions = [ OldName::Exclusion.new(path: "spec/kept.rb", pattern: /collector-backup/, reason: "r") ]
+    previous = Encoding.default_external
+    Encoding.default_external = Encoding::US_ASCII # what LC_ALL=C gives Ruby
+    found = described_class.new(root, files: %w[spec/kept.rb], exclusions:).call
+    expect(found).to be_empty
+  ensure
+    Encoding.default_external = previous if previous
+  end
+
   it "reads the agent's instructions and no other document (AC-7.6)", :aggregate_failures do
     %w[CLAUDE.md .claude/CLAUDE.md .claude/rules/testing.md .claude/skills/wyrms-hoard-design-system/SKILL.md app/models/x.rb compose.yaml].each do |path|
       expect(OldName.read?(path)).to be(true), path
