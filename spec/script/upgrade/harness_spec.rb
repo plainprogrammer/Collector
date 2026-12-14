@@ -8,7 +8,7 @@ RSpec.describe Upgrade::Harness, :git_sandbox, :upgrade do
   let(:log) { [] }
   let(:old_migrations) { %w[20261001000001] }
   let(:all_migrations) { %w[20261001000001 20261002000001] }
-  let(:options) { described_class::Options.new(timeout: 60, boot_attempts: 2, repository: "ghcr.io/plainprogrammer/collector") }
+  let(:options) { described_class::Options.new(timeout: 60, boot_attempts: 2, repository: nil) }
   let(:pages) do
     { "/registration/new" => FakeWeb::Response.new(200, '<input name="user[email_address]">'),
       "/collection" => ->(user) { FakeWeb::Response.new(200, user == "ada@x.test" ? "Dragon One Dragon Two" : '<p class="c-empty">No cards in your collection yet.</p>') },
@@ -87,6 +87,19 @@ RSpec.describe Upgrade::Harness, :git_sandbox, :upgrade do
 
   def harness(previous: "auto", engine: self.engine, env: { "GITHUB_ACTIONS" => "true" }, options: self.options, release: Upgrade::Release.new(root, env:))
     described_class.new(previous:, current: "collector:smoke", release:, engine:, options:, web: web.method(:new_client), out:, root:, sleeper: ->(_) { })
+  end
+
+  describe ".repository_for" do
+    it "names the old package for 0.3.0 and earlier and the new one after (spec 092 decision 13, ADR 0033 decision 4)", :aggregate_failures do
+      expect(described_class.repository_for("0.3.0")).to eq("ghcr.io/plainprogrammer/collector")
+      expect(described_class.repository_for("0.2.1")).to eq("ghcr.io/plainprogrammer/collector")
+      expect(described_class.repository_for("0.4.0")).to eq("ghcr.io/plainprogrammer/wyrmshoard")
+      expect(described_class.repository_for("1.0.0")).to eq("ghcr.io/plainprogrammer/wyrmshoard")
+    end
+
+    it "lets UPGRADE_IMAGE_REPOSITORY win for any version (AC-5.3)" do
+      expect(described_class.repository_for("0.3.0", override: "registry.example/mine")).to eq("registry.example/mine")
+    end
   end
 
   it "proves a clean upgrade, in AC-2.9's order, and prints the comparison (AC-4.1, AC-7.3)", :aggregate_failures do
@@ -482,6 +495,13 @@ RSpec.describe Upgrade::Harness, :git_sandbox, :upgrade do
     let(:sessions) { "CREATE TABLE sessions (id INTEGER PRIMARY KEY); INSERT INTO sessions VALUES (1), (2);" }
     let(:ended) { "CREATE TABLE sessions (id INTEGER PRIMARY KEY);" }
     let(:leg_databases) { [ seeded("old2", old_migrations, extra: sessions), pair(seeded("upgraded2", all_migrations, extra: sessions)), pair(seeded("restored", all_migrations, extra: ended)), databases[2] ] }
+
+    %w[collector-backup wyrms-hoard-backup].each do |prefix|
+      it "accepts the previous build's backup line with the #{prefix} prefix (spec 092 decision 13, AC-5.4)" do
+        engine = FakeEngine.new(databases: leg_databases, tasks: listing, task: FakeEngine::Result.new("Backup written: /backups/#{prefix}-1.tar.gz\n", "", 0))
+        expect(harness(engine:).call).to eq(0)
+      end
+    end
 
     it "backs up with the previous release, restores with the code under test under another secret, and compares (AC-6.1, AC-6.2)", :aggregate_failures do
       engine = FakeEngine.new(databases: leg_databases, tasks: listing)

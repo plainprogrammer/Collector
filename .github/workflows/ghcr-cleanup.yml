@@ -1,6 +1,6 @@
 name: GHCR cleanup
 
-# Deletes untagged ghcr.io/plainprogrammer/collector versions that no tag needs, once their orphan unit is more
+# Deletes untagged ghcr.io/plainprogrammer/wyrmshoard versions that no tag needs, once their orphan unit is more
 # than 7 days old (spec 013, ADR 0011, docs/releasing.md). The weekly run deletes; a run started by hand is a dry
 # run unless dry_run is unticked. bin/ghcr-cleanup checks every tag after deleting.
 on:
