@@ -8,7 +8,7 @@ RSpec.describe WyrmsHoard::Backup::Archive, :backup do
       snapshot_sha256: Digest::SHA256.hexdigest(payload), counts: { "accounts" => 1, "users" => 1, "lots" => 2 } }
   end
   let(:manifest) { WyrmsHoard::Backup::Manifest.new(**fields) }
-  let(:archive) { scratch("archives").join("collector-backup-20261021T142100Z.tar.gz").tap { described_class.write(it, manifest:, snapshot:) } }
+  let(:archive) { scratch("archives").join("wyrms-hoard-backup-20261021T142100Z.tar.gz").tap { described_class.write(it, manifest:, snapshot:) } }
 
   describe ".write" do
     it "makes a private gzip'd tar of manifest.json then primary.sqlite3 and nothing else that the system tar reads (AC-1.4)", :aggregate_failures do
@@ -89,7 +89,7 @@ RSpec.describe WyrmsHoard::Backup::Archive, :backup do
     end
 
     it "hands the manifest to on_manifest before it reads the snapshot or checks the checksum (FR-2: the room before the checksum)", :aggregate_failures do
-      altered = scratch("altered").join("collector-backup-20261021T142100Z.tar.gz").tap do
+      altered = scratch("altered").join("wyrms-hoard-backup-20261021T142100Z.tar.gz").tap do
         described_class.write(it, manifest:, snapshot: scratch_path("changed.sqlite3").tap { |file| file.binwrite(payload.dup.tap { |bytes| bytes.setbyte(1000, bytes.getbyte(1000) ^ 1) }) })
       end
       seen = nil
@@ -116,7 +116,7 @@ RSpec.describe WyrmsHoard::Backup::Archive, :backup do
 
     it "calls a changed snapshot a checksum failure, not an incomplete file (AC-3.2)", :aggregate_failures do
       changed = scratch_path("changed.sqlite3").tap { it.binwrite(payload.dup.tap { |bytes| bytes.setbyte(1000, bytes.getbyte(1000) ^ 1) }) }
-      altered = scratch("altered").join("collector-backup-20261021T142100Z.tar.gz").tap { described_class.write(it, manifest:, snapshot: changed) }
+      altered = scratch("altered").join("wyrms-hoard-backup-20261021T142100Z.tar.gz").tap { described_class.write(it, manifest:, snapshot: changed) }
       refusal = refusal_of { described_class.read(altered) }
 
       expect(refusal.problem).to eq("#{altered.basename} doesn't match its checksum; it was changed or damaged after it was made.")
@@ -137,7 +137,7 @@ RSpec.describe WyrmsHoard::Backup::Archive, :backup do
       files.each do |label, path|
         refusal = refusal_of { described_class.read(path) }
         expect(refusal&.problem).to eq("#{path.basename} isn't a Collector backup."), label
-        expect(refusal.advice).to eq("Give a collector-backup-….tar.gz file made by backup:create."), label
+        expect(refusal.advice).to eq("Give a wyrms-hoard-backup-….tar.gz file made by backup:create."), label
       end
     end
 
@@ -175,7 +175,7 @@ RSpec.describe WyrmsHoard::Backup::Archive, :backup do
       WyrmsHoard::Backup::Manifest.new(**fields, backup_format_version: 2, prices: member)
     end
 
-    def archive2 = scratch("archives2").join("collector-backup-20261021T142100Z.tar.gz").tap { described_class.write(it, manifest: manifest2, snapshot:, prices: prices_snapshot) }
+    def archive2 = scratch("archives2").join("wyrms-hoard-backup-20261021T142100Z.tar.gz").tap { described_class.write(it, manifest: manifest2, snapshot:, prices: prices_snapshot) }
 
     it "lists manifest.json, primary.sqlite3 and prices.sqlite3 for the system tar" do
       listing, status = Open3.capture2("tar", "-tzf", archive2.to_s)

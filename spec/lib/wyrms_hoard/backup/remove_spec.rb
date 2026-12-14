@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe WyrmsHoard::Backup, ".remove", :backup do
-  let(:file) { scratch("volume").join("collector-restore.partial") }
+  let(:file) { scratch("volume").join("wyrms-hoard-restore.partial") }
   let(:sidecars) { %w[-journal -wal -shm].map { |suffix| Pathname("#{file}#{suffix}") } }
 
   before { [ file, *sidecars ].each { it.write("x") } }

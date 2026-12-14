@@ -17,7 +17,7 @@ RSpec.describe "backup:create", :backup, :committed, type: :task do
 
     expect(status).to eq(0)
     expect(err).to be_empty
-    expect(out).to include("Backup written: #{directory}/collector-backup-", "Size: ", "Schema version: #{release_versions.max_by(&:to_i)}",
+    expect(out).to include("Backup written: #{directory}/wyrms-hoard-backup-", "Size: ", "Schema version: #{release_versions.max_by(&:to_i)}",
       "Holds: 1 account, 1 user and 3 lots", "Took: ")
   end
 

@@ -60,7 +60,7 @@ module BackupHelpers
   # The example's scratch directory, made on first use; {#remove_scratch!} deletes it.
   #
   # @return [Pathname]
-  def scratch_root = (@scratch_root ||= Pathname(Dir.mktmpdir("collector-backup-spec")))
+  def scratch_root = (@scratch_root ||= Pathname(Dir.mktmpdir("wyrms-hoard-backup-spec")))
 
   # A directory under the example's scratch root, created. Several names make several directories.
   def scratch(name) = scratch_root.join(name).tap(&:mkpath)
@@ -157,14 +157,14 @@ module BackupHelpers
 
   # An archive built by hand around a snapshot file, with a correct manifest unless changes say otherwise. Version 2 when
   # +prices_snapshot+ (a path) is given.
-  def archive_of(snapshot_path, into: scratch("archives"), name: "collector-backup-20261021T142100Z.tar.gz", prices_snapshot: nil, **changes)
+  def archive_of(snapshot_path, into: scratch("archives"), name: "wyrms-hoard-backup-20261021T142100Z.tar.gz", prices_snapshot: nil, **changes)
     into.join(name).tap do
       WyrmsHoard::Backup::Archive.write(it, manifest: manifest_for(snapshot_path, prices_snapshot:, **changes), snapshot: snapshot_path, prices: prices_snapshot)
     end
   end
 
   # A .tar.gz built by hand from [name, bytes] pairs, for the files AC-3.3 and AC-3.4 refuse.
-  def raw_archive(*entries, into: scratch("archives"), name: "collector-backup-20261021T142100Z.tar.gz")
+  def raw_archive(*entries, into: scratch("archives"), name: "wyrms-hoard-backup-20261021T142100Z.tar.gz")
     into.join(name).tap do |path|
       File.open(path, "wb") do |file|
         gzip = Zlib::GzipWriter.new(file)

@@ -34,7 +34,7 @@ RSpec.describe WyrmsHoard::Backup::Databases, :backup do
     end
 
     it "ignores the restore's own temporary file and its journal, and other files of the volume", :aggregate_failures do
-      %w[collector-restore.partial collector-restore.partial-journal collector-restore-prices.partial collector-restore-prices.partial-journal catalog.txt].each { |name| directory.join(name).write("x") }
+      %w[wyrms-hoard-restore.partial wyrms-hoard-restore.partial-journal wyrms-hoard-restore-prices.partial wyrms-hoard-restore-prices.partial-journal catalog.txt].each { |name| directory.join(name).write("x") }
 
       expect(databases.occupied).to be_empty
     end
