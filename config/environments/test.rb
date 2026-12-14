@@ -3,6 +3,11 @@
 # your test database is "scratch space" for the test suite and is wiped
 # and recreated between test runs. Don't rely on the data there!
 
+require_relative "../../lib/collector/test_worker"
+
+# One suffix per RSpec worker (spec 093 decision 4); raises, and so stops boot, on a bad TEST_ENV_NUMBER.
+worker_suffix = Collector::TestWorker.suffix
+
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
@@ -52,8 +57,11 @@ Rails.application.configure do
   config.action_controller.raise_on_missing_callback_actions = true
 
   # Keep downloaded catalog source files out of storage/ in tests.
-  config.x.catalog_download_dir = Rails.root.join("tmp/catalog")
+  config.x.catalog_download_dir = Rails.root.join("tmp/catalog#{worker_suffix}")
 
   # The test cache is :null_store, which never counts; the sign-in rate limit needs a real store.
   config.x.sign_in_rate_limit_store = ActiveSupport::Cache::MemoryStore.new
+
+  # Each worker writes its own log (spec 093 decision 4).
+  config.paths["log"] = Rails.root.join("log/test#{worker_suffix}.log")
 end

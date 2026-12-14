@@ -24,7 +24,7 @@ RSpec.describe MTG::Art, type: :model do
   end
 
   it "keeps its files under the catalog download directory" do
-    expect(described_class.root).to eq(Rails.root.join("tmp/catalog/mtg/art"))
+    expect(described_class.root).to eq(Rails.root.join("tmp/catalog#{Collector::TestWorker.suffix}/mtg/art"))
   end
 
   describe ".after_refresh (spec 011 AC-3.1)" do
