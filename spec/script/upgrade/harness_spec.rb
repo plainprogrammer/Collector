@@ -86,7 +86,7 @@ RSpec.describe Upgrade::Harness, :git_sandbox, :upgrade do
   end
 
   def harness(previous: "auto", engine: self.engine, env: { "GITHUB_ACTIONS" => "true" }, options: self.options, release: Upgrade::Release.new(root, env:))
-    described_class.new(previous:, current: "collector:smoke", release:, engine:, options:, web: web.method(:new_client), out:, root:, sleeper: ->(_) { })
+    described_class.new(previous:, current: "wyrms-hoard:smoke", release:, engine:, options:, web: web.method(:new_client), out:, root:, sleeper: ->(_) { })
   end
 
   describe ".repository_for" do
@@ -272,7 +272,7 @@ RSpec.describe Upgrade::Harness, :git_sandbox, :upgrade do
   it "tries a transient pull failure three times, waiting between, then fails naming the registry's last answer (AC-1.5)", :aggregate_failures do
     waits = []
     engine = FakeEngine.new(pull: FakeEngine::Result.new("", "dial tcp: i/o timeout\n", 1))
-    harness = described_class.new(previous: "auto", current: "collector:smoke", release: Upgrade::Release.new(root, env: { "GITHUB_ACTIONS" => "true" }),
+    harness = described_class.new(previous: "auto", current: "wyrms-hoard:smoke", release: Upgrade::Release.new(root, env: { "GITHUB_ACTIONS" => "true" }),
       engine:, options:, web: web.method(:new_client), out:, root:, sleeper: ->(seconds) { waits << seconds })
     expect(harness.call).to eq(1)
     expect([ engine.names.count(:pull), waits.size ]).to eq([ 3, 2 ])
@@ -315,7 +315,7 @@ RSpec.describe Upgrade::Harness, :git_sandbox, :upgrade do
   it "fails without stopping the instance when Solid Queue never logs that it started, naming what is missing (#177)", :aggregate_failures do
     waits = []
     engine = FakeEngine.new(databases:, logs: "booted\nSolidQueue-1.7.0 Started Worker (30.0ms)\n")
-    harness = described_class.new(previous: "auto", current: "collector:smoke", release: Upgrade::Release.new(root, env: { "GITHUB_ACTIONS" => "true" }),
+    harness = described_class.new(previous: "auto", current: "wyrms-hoard:smoke", release: Upgrade::Release.new(root, env: { "GITHUB_ACTIONS" => "true" }),
       engine:, options:, web: web.method(:new_client), out:, root:, sleeper: ->(seconds) { waits << seconds })
     expect(harness.call).to eq(1)
     expect(out.string).to include("FAIL: stop and snapshot the old database", "Dispatcher, Scheduler didn't log that they started within 28 s", "Its last log lines:", "booted")
@@ -360,7 +360,7 @@ RSpec.describe Upgrade::Harness, :git_sandbox, :upgrade do
     expect(harness(engine: FakeEngine.new(databases: [ databases[0], thin, databases[2] ])).call).to eq(1)
     expect(out.string).to include("FAIL lots", "id = 2000", "fix it, or list the change")
     expect(out.string).to match(/previous: v0\.2\.1 .*sha256:abc123/)
-    expect(out.string).to include("commit: #{Upgrade::Release.new(root).head}", "reproduce: bin/upgrade-smoke ghcr.io/plainprogrammer/collector:0.2.1 collector:smoke")
+    expect(out.string).to include("commit: #{Upgrade::Release.new(root).head}", "reproduce: bin/upgrade-smoke ghcr.io/plainprogrammer/collector:0.2.1 wyrms-hoard:smoke")
   end
 
   it "fails when a collector can't sign in with their old password (AC-5.1)", :aggregate_failures do
@@ -508,7 +508,7 @@ RSpec.describe Upgrade::Harness, :git_sandbox, :upgrade do
       expect(harness(engine:).call).to eq(0)
       expect(engine.calls.find { it.first == :task }[1]).to eq([ "upgrade-smoke-#{Process.pid}-previous", "backup:create[/backups]" ])
       restore = engine.calls.find { it.first == :restore }[2]
-      expect(restore).to include(image: "collector:smoke", file: "collector-backup-1.tar.gz")
+      expect(restore).to include(image: "wyrms-hoard:smoke", file: "collector-backup-1.tar.gz")
       secrets = engine.calls.select { it.first == :start }.map { it[2][:secret] }
       expect(secrets[1]).to eq(secrets[0])
       expect(secrets[3]).not_to eq(secrets[0])

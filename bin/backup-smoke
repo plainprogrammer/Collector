@@ -152,7 +152,7 @@ verify_restored() {
 echo "== boot the first instance and seed it"
 mkdir -p "$work/backups" "$work/out" "$work/restore"
 own "$work/backups"
-volume_a="collector-backup-smoke-a-$tag"
+volume_a="wyrms-hoard-backup-smoke-a-$tag"
 volumes+=("$volume_a")
 start "backup-smoke-a-$tag" "$volume_a" "secret-of-the-first-instance-0001" "$image" -v "$work/backups:/backups"
 a="backup-smoke-a-$tag"
@@ -185,7 +185,7 @@ echo "== restore from a host directory owned by uid 1000, mounted read-only, wit
 own "$work/restore"
 "$cli" run --rm -u 0 -v "$work/out:/in:ro" -v "$work/restore:/dest" "$image" \
   sh -c "cp /in/$file /dest/$file && chown 1000:1000 /dest/$file && chmod 0600 /dest/$file" >/dev/null || fail "placing the file in the host directory failed"
-volume_b="collector-backup-smoke-b-$tag"
+volume_b="wyrms-hoard-backup-smoke-b-$tag"
 volumes+=("$volume_b")
 "$cli" volume create "$volume_b" >/dev/null
 restored="$("$cli" run --rm -u 1000 ${run_flags[@]+"${run_flags[@]}"} -v "$volume_b:/rails/storage" -v "$work/restore:/backups:ro" -e SECRET_KEY_BASE_DUMMY=1 \
@@ -199,7 +199,7 @@ start "$b" "$volume_b" "a-different-secret-of-the-second-instance-0002" "$restor
 verify_restored "$b" "$PORT" b
 
 echo "== restore the copied-in way: create, cp, a root chown one-off, and SECRET_KEY_BASE_DUMMY (decision 4)"
-volume_c="collector-backup-smoke-c-$tag"
+volume_c="wyrms-hoard-backup-smoke-c-$tag"
 volumes+=("$volume_c")
 holder="backup-smoke-holder-$tag"
 containers+=("$holder")
@@ -215,7 +215,7 @@ start "$c" "$volume_c" "a-third-secret-of-the-third-instance-000003" "$restore_i
 verify_restored "$c" "$PORT" c
 
 echo "== a start refuses a volume that holds a prices database and no primary (spec 086 AC-4.1, AC-4.2)"
-volume_d="collector-backup-smoke-d-$tag"
+volume_d="wyrms-hoard-backup-smoke-d-$tag"
 volumes+=("$volume_d")
 "$cli" volume create "$volume_d" >/dev/null
 restored="$("$cli" run --rm -u 1000 ${run_flags[@]+"${run_flags[@]}"} -v "$volume_d:/rails/storage" -v "$work/restore:/backups:ro" -e SECRET_KEY_BASE_DUMMY=1 \

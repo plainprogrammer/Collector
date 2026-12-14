@@ -123,14 +123,14 @@ RSpec.describe "Image publishing files" do
     let(:service) { YAML.load_file(compose).dig("services", "web") }
 
     it "pulls the published image by default, overridable with WYRMS_HOARD_IMAGE (AC-1.5, FR-4)", :aggregate_failures do
-      expect(service["image"]).to eq("${WYRMS_HOARD_IMAGE:-ghcr.io/plainprogrammer/collector:latest}")
+      expect(service["image"]).to eq("${WYRMS_HOARD_IMAGE:-ghcr.io/plainprogrammer/wyrmshoard:latest}")
       expect(service).not_to have_key("build")
       expect(compose.read).to match(/^# Optional: WYRMS_HOARD_IMAGE /)
     end
 
     it "keeps the rest of the service unchanged (FR-4)", :aggregate_failures do
       expect(service["ports"]).to eq([ "${WYRMS_HOARD_PORT:-3000}:8080" ])
-      expect(service["volumes"]).to eq([ "collector_storage:/rails/storage" ])
+      expect(service["volumes"]).to eq([ "wyrms_hoard_storage:/rails/storage" ])
       expect(service.dig("healthcheck", "test")).to eq([ "CMD", "curl", "-fsS", "http://localhost:8080/up" ])
       expect(service["environment"].keys).to contain_exactly(
         "SECRET_KEY_BASE", "SOLID_QUEUE_IN_PUMA", "HTTP_PORT", "WYRMS_HOARD_MTG_LANGUAGES", "WYRMS_HOARD_MTG_ART_MATCHING",
@@ -150,7 +150,7 @@ RSpec.describe "Image publishing files" do
     let(:deploy) { YAML.load_file(Rails.root.join("config/deploy.yml")) }
 
     it "deploys the published image from GHCR with active credentials (AC-5.1, AC-5.4, FR-5)", :aggregate_failures do
-      expect(deploy["image"]).to eq("plainprogrammer/collector")
+      expect(deploy["image"]).to eq("plainprogrammer/wyrmshoard")
       expect(deploy["registry"]).to eq("server" => "ghcr.io", "username" => "plainprogrammer",
                                        "password" => [ "KAMAL_REGISTRY_PASSWORD" ])
       expect(deploy.dig("builder", "arch")).to eq("amd64")
@@ -167,8 +167,8 @@ RSpec.describe "Image publishing files" do
 
     it "has a backup alias and offers the backup directory as a commented-out volume (spec 030 decision 4)", :aggregate_failures do
       expect(deploy.dig("aliases", "backup")).to eq(%(app exec --reuse "bin/rails 'backup:create[/backups]'"))
-      expect(deploy["volumes"]).to eq([ "collector_storage:/rails/storage" ])
-      expect(Rails.root.join("config/deploy.yml").read).to include('# - "/srv/collector-backups:/backups"')
+      expect(deploy["volumes"]).to eq([ "wyrms_hoard_storage:/rails/storage" ])
+      expect(Rails.root.join("config/deploy.yml").read).to include('# - "/srv/wyrms-hoard-backups:/backups"')
     end
   end
 
@@ -258,7 +258,7 @@ RSpec.describe "Image publishing files" do
 
     it "runs bin/backup-smoke after bin/image-smoke and before the push, on each architecture (spec 030 AC-5.3)", :aggregate_failures do
       names = steps.map { |candidate| candidate["id"] || candidate["name"] }
-      backup = steps.find { |candidate| candidate["run"] == "bin/backup-smoke collector:smoke" }
+      backup = steps.find { |candidate| candidate["run"] == "bin/backup-smoke wyrms-hoard:smoke" }
 
       expect(backup).to be_present
       expect(names.index(backup["name"])).to be_between(names.index("Smoke test"), names.index("push")).exclusive

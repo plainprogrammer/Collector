@@ -1,7 +1,7 @@
 # Self-host Collector with Docker Compose (or podman compose) from the published image.
 # Required: SECRET_KEY_BASE (generate with: openssl rand -hex 64)
-# Optional: WYRMS_HOARD_IMAGE (image to run, default ghcr.io/plainprogrammer/collector:latest;
-#           e.g. collector:local, built as README.md's "Building from source" says, with the build facts)
+# Optional: WYRMS_HOARD_IMAGE (image to run, default ghcr.io/plainprogrammer/wyrmshoard:latest;
+#           e.g. wyrms-hoard:local, built as README.md's "Building from source" says, with the build facts)
 # Optional: WYRMS_HOARD_PORT (host port, default 3000)
 # Optional: WYRMS_HOARD_MTG_LANGUAGES (extra card languages, e.g. "ja,de")
 # Optional: WYRMS_HOARD_MTG_ART_MATCHING ("true" turns on art matching for the scanner; first build ~708 MB, ~2.6 h)
@@ -11,7 +11,7 @@
 # Optional: WYRMS_HOARD_TRUSTED_PROXIES (extra reverse proxy IPs/CIDRs, comma-separated)
 services:
   web:
-    image: ${WYRMS_HOARD_IMAGE:-ghcr.io/plainprogrammer/collector:latest}
+    image: ${WYRMS_HOARD_IMAGE:-ghcr.io/plainprogrammer/wyrmshoard:latest}
     restart: unless-stopped
     ports:
       - "${WYRMS_HOARD_PORT:-3000}:8080"
@@ -26,7 +26,7 @@ services:
       WYRMS_HOARD_HTTPS: "${WYRMS_HOARD_HTTPS:-false}"
       WYRMS_HOARD_TRUSTED_PROXIES: "${WYRMS_HOARD_TRUSTED_PROXIES:-}"
     volumes:
-      - collector_storage:/rails/storage
+      - wyrms_hoard_storage:/rails/storage
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8080/up"]
       interval: 10s
@@ -35,4 +35,4 @@ services:
       start_period: 30s
 
 volumes:
-  collector_storage:
+  wyrms_hoard_storage:

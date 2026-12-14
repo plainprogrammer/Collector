@@ -14,7 +14,7 @@ image="${1:?usage: bin/image-smoke <image> [run flags]}"
 shift
 run_flags=("$@")
 cli="${CONTAINER_CLI:-$(command -v docker >/dev/null 2>&1 && echo docker || echo podman)}"
-name="collector-smoke-$$"
+name="wyrms-hoard-smoke-$$"
 attempts="${SMOKE_BOOT_ATTEMPTS:-60}" # 2 s each; raise it for emulated runs
 
 cleanup() { "$cli" rm -f "$name" >/dev/null 2>&1 || true; }

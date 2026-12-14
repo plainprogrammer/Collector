@@ -7,12 +7,12 @@ module WyrmsHoard
   # address that a phone trusts once, kept outside the repository, served by Puma's ssl:// bind. Stdlib only:
   # loaded by bin/dev-certificate without the app.
   module DevCertificate
-    DIR = ENV.fetch("WYRMS_HOARD_DEV_CERT_DIR", File.expand_path("~/.local/share/collector-dev-https"))
+    DIR = ENV.fetch("WYRMS_HOARD_DEV_CERT_DIR", File.expand_path("~/.local/share/wyrms-hoard-dev-https"))
     VALID_DAYS = 397 # Apple rejects TLS certificates valid for more than 398 days.
     RENEW_DAYS = 30
     DAY = 86_400
     CONTENT_TYPE = "application/x-x509-ca-cert".freeze
-    FILENAME = "collector-dev.crt".freeze
+    FILENAME = "wyrms-hoard-dev.crt".freeze
 
     module_function
 
@@ -94,7 +94,7 @@ module WyrmsHoard
       cert = OpenSSL::X509::Certificate.new
       cert.version = 2
       cert.serial = OpenSSL::BN.rand(128)
-      cert.subject = cert.issuer = OpenSSL::X509::Name.parse("/CN=Collector dev #{addresses.first}")
+      cert.subject = cert.issuer = OpenSSL::X509::Name.parse("/CN=wyrms-hoard dev #{addresses.first}")
       cert.public_key = key.public_key
       cert.not_before = now - 60
       cert.not_after = now + (VALID_DAYS * DAY)

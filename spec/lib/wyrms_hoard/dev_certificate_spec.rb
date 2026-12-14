@@ -19,7 +19,7 @@ RSpec.describe WyrmsHoard::DevCertificate do
 
   describe "DIR" do
     it "defaults outside the repository" do
-      expect(described_class::DIR).to eq(ENV.fetch("WYRMS_HOARD_DEV_CERT_DIR", File.expand_path("~/.local/share/collector-dev-https")))
+      expect(described_class::DIR).to eq(ENV.fetch("WYRMS_HOARD_DEV_CERT_DIR", File.expand_path("~/.local/share/wyrms-hoard-dev-https")))
     end
   end
 
@@ -37,7 +37,7 @@ RSpec.describe WyrmsHoard::DevCertificate do
       expect(paths[:created]).to be(true)
       expect(cert.version).to eq(2)
       expect(cert.signature_algorithm).to eq("sha256WithRSAEncryption")
-      expect(cert.subject.to_s).to eq("/CN=Collector dev #{lan}")
+      expect(cert.subject.to_s).to eq("/CN=wyrms-hoard dev #{lan}")
       expect(extension(cert, "basicConstraints")).to eq("CA:TRUE")
       expect(extension(cert, "keyUsage")).to include("Digital Signature", "Key Encipherment", "Certificate Sign")
       expect(extension(cert, "extendedKeyUsage")).to eq("TLS Web Server Authentication")
@@ -96,11 +96,11 @@ RSpec.describe WyrmsHoard::DevCertificate do
       thread = Thread.new { described_class.serve(paths[:cert], port: 0, host: "127.0.0.1") { |port| bound << port } }
       port = bound.pop
 
-      %w[/ /dev.key /collector-dev.crt].each do |path|
+      %w[/ /dev.key /wyrms-hoard-dev.crt].each do |path|
         response = Net::HTTP.get_response(URI("http://127.0.0.1:#{port}#{path}"))
         expect(response.code).to eq("200")
         expect(response["Content-Type"]).to eq("application/x-x509-ca-cert")
-        expect(response["Content-Disposition"]).to eq('attachment; filename="collector-dev.crt"')
+        expect(response["Content-Disposition"]).to eq('attachment; filename="wyrms-hoard-dev.crt"')
         expect(response.body).to eq(File.read(paths[:cert]))
         expect(response.body).not_to include("PRIVATE KEY")
       end

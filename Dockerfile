@@ -3,7 +3,7 @@
 
 # This Dockerfile is designed for production, not development. Use with Kamal, or build it by hand as README.md's
 # "Building from source" says, passing the build facts at the end of this file (spec 084), and then run it:
-# docker run -d -p 80:80 -e RAILS_MASTER_KEY=<value from config/master.key> --name collector collector:local
+# docker run -d -p 80:80 -e RAILS_MASTER_KEY=<value from config/master.key> --name wyrms-hoard wyrms-hoard:local
 
 # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
 
