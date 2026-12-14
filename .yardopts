@@ -2,7 +2,7 @@
 --markup markdown
 --output-dir doc
 --readme docs/architecture/README.md
---title Collector
+--title "Wyrm's Hoard"
 --fail-on-warning
 app/**/*.rb
 lib/**/*.rb

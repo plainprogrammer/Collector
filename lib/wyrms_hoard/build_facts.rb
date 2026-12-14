@@ -1,5 +1,5 @@
 module WyrmsHoard
-  # The facts of the running build that every page's footer shows in Collector's licence line (spec 084): its version,
+  # The facts of the running build that every page's footer shows in Wyrm's Hoard's licence line (spec 084): its version,
   # the commit it was built from and the address of that commit's source. The image's build sets them as environment
   # variables (`WYRMS_HOARD_VERSION`, `WYRMS_HOARD_REVISION`, `WYRMS_HOARD_SOURCE_URL`); a development checkout falls back to
   # git for the revision. Each fact is trimmed and checked, and one that fails its rule counts as not given, so no value
@@ -103,12 +103,12 @@ module WyrmsHoard
     private_class_method :cleaned, :https, :asked, :git_head
 
     private
-      # "Collector 0.3.0 (a9f6de7)", "Collector 0.3.0", "Collector (unknown version, a9f6de7)" or
-      # "Collector (unknown version)" (spec 084 decision 2's table).
+      # "Wyrm's Hoard 0.3.0 (a9f6de7)", "Wyrm's Hoard 0.3.0", "Wyrm's Hoard (unknown version, a9f6de7)" or
+      # "Wyrm's Hoard (unknown version)" (spec 084 decision 2's table).
       def name
-        return "Collector #{version}#{" (#{short_revision})" if short_revision}" if version
+        return "Wyrm's Hoard #{version}#{" (#{short_revision})" if short_revision}" if version
 
-        "Collector (#{[ "unknown version", short_revision ].compact.join(", ")})"
+        "Wyrm's Hoard (#{[ "unknown version", short_revision ].compact.join(", ")})"
       end
   end
 end

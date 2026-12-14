@@ -65,7 +65,7 @@ module WyrmsHoard
       exit 1
     rescue SystemCallError, SQLite3::Exception => error
       warn "The command stopped: #{stopped_text(error)}.",
-        "It left nothing half-made; check that the directories and files involved are readable and writable by the user Collector runs as (uid #{Process.uid}) and have room, then run it again."
+        "It left nothing half-made; check that the directories and files involved are readable and writable by the user Wyrm's Hoard runs as (uid #{Process.uid}) and have room, then run it again."
       exit 1
     end
 

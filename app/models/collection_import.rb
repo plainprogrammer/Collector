@@ -22,9 +22,9 @@ class CollectionImport
     "catalog_sets.code", "catalog_entries.number", "catalog_entries.language" ].freeze
 
   NO_FILE = "Choose an export file to preview.".freeze
-  TOO_LARGE = "This file is larger than 32 MB, so it can't be an export Collector reads.".freeze
-  NOT_JSON = "This file isn't a Collector export: it isn't readable JSON.".freeze
-  NOT_AN_EXPORT = "This file isn't a Collector export.".freeze
+  TOO_LARGE = "This file is larger than 32 MB, so it can't be an export Wyrm's Hoard reads.".freeze
+  NOT_JSON = "This file isn't a Wyrm's Hoard export: it isn't readable JSON.".freeze
+  NOT_AN_EXPORT = "This file isn't a Wyrm's Hoard export.".freeze
   NO_VERSION = "This file doesn't say which version of the export format it follows.".freeze
   DUPLICATE_OF = "Same card, finish, condition and price as row %d".freeze
   DUPLICATE = "Same card, finish, condition and price as an earlier row".freeze
@@ -273,7 +273,7 @@ class CollectionImport
       code = @data["currency"]
       return if WyrmsHoard::Currency::SYMBOLS.key?(code)
 
-      refuse("unsupported_currency", "/currency", "Collector can't show prices in #{code}.")
+      refuse("unsupported_currency", "/currency", "Wyrm's Hoard can't show prices in #{code}.")
     end
 
     # A version 4 deck of a collectible type or format this instance doesn't register is refused as a whole, like a currency it
@@ -306,7 +306,7 @@ class CollectionImport
     end
 
     def newer(version)
-      "This file was written by a newer version of Collector (format version #{version}). " \
+      "This file was written by a newer version of Wyrm's Hoard (format version #{version}). " \
         "This instance reads version #{ExportFormat::Rules::VERSION}."
     end
 

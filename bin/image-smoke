@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke-tests a built Collector image (spec 012, AC-6.1 to AC-6.4): boots it, checks the pages and files it must
+# Smoke-tests a built Wyrm's Hoard image (spec 012, AC-6.1 to AC-6.4): boots it, checks the pages and files it must
 # serve, runs the operational rake tasks, then checks that /rails/vendor holds nothing unexpected and that
 # development-only paths and secrets are absent, that it reports its version and revision (spec 084), and that the
 # licence page (spec 087) renders before any user exists, lists the image's own bundle and engine with a gem's licence
@@ -74,8 +74,8 @@ revision="$(trim "$("$cli" exec "$name" printenv WYRMS_HOARD_REVISION 2>/dev/nul
 grep -qxE '[0-9A-Fa-f]{40}' <<<"$revision" || fail "the image reports no 40-character revision (got '${revision}'): ${build_args}"
 short="$(tr 'A-F' 'a-f' <<<"${revision:0:7}")"
 sign_in="$(curl -s "http://127.0.0.1:${port}/session/new")" || fail "the sign-in page did not load"
-grep -qF "Collector ${version} (${short}) is free software" <<<"$sign_in" \
-  || fail "the sign-in page's licence line doesn't read 'Collector ${version} (${short})'"
+grep -qF "Wyrm&#39;s Hoard ${version} (${short}) is free software" <<<"$sign_in" \
+  || fail "the sign-in page's licence line doesn't read 'Wyrm's Hoard ${version} (${short})'"
 grep -qF 'href="/licences"' <<<"$sign_in" || fail "the sign-in page's licence line doesn't link /licences (spec 087)"
 
 # The page that lists the third-party licences (spec 087): the image's own bundle, engine, JavaScript and licence texts,

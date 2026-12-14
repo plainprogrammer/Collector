@@ -12,7 +12,7 @@ namespace :backup do
     end
   end
 
-  desc %(Restore a backup onto a fresh volume, before Collector's first start: bin/rails "backup:restore[/backups/wyrms-hoard-backup-20261021T142100Z.tar.gz]")
+  desc %(Restore a backup onto a fresh volume, before Wyrm's Hoard's first start: bin/rails "backup:restore[/backups/wyrms-hoard-backup-20261021T142100Z.tar.gz]")
   task :restore, [ :file ] do |_task, args|
     WyrmsHoard::Backup.run do
       file = WyrmsHoard::Backup.argument(args, :file, 'bin/rails "backup:restore[/path/to/wyrms-hoard-backup.tar.gz]"')

@@ -1,4 +1,4 @@
-<% content_for :title, "Replay #{@label} · Collector" %>
+<% content_for :title, "Replay #{@label} · Wyrm's Hoard" %>
 <%= render "scanners/head" %>
 <main class="c-main" data-controller="replay" data-replay-engine-path-value="<%= ocr_engine_path %>" data-replay-label-value="<%= @label %>" data-replay-refine-value="<%= @refine %>"
       data-replay-files-value="<%= @files.to_json %>" data-replay-strip-url-value="<%= scanner_measurement_strip_path("FILE") %>"

@@ -1,4 +1,4 @@
-<% content_for :title, "Catalog · Collector" %>
+<% content_for :title, "Catalog · Wyrm's Hoard" %>
 <%= render "layouts/appbar", section: nil %>
 <%# The page keeps itself current only while something is queued or running (spec 015 FR-4). %>
 <%= tag.main class: "c-main", data: { controller: ("poll" if @catalogs.any?(&:in_flight?)) } do %>

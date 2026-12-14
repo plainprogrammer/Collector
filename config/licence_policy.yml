@@ -1,4 +1,4 @@
-# The licences Collector's dependencies may be under, and the dependencies that are let through by name (spec 091, ADR 0031).
+# The licences Wyrm's Hoard's dependencies may be under, and the dependencies that are let through by name (spec 091, ADR 0031).
 # `bin/ci checks` fails a gem, a pinned JavaScript package, an OCR package, a font or an icon set under a licence that is not
 # in `allowed` and has no entry in `exceptions`. Adding to either list is a decision for the maintainer: say why in `reason`,
 # and put the change in a pull request of its own or beside the dependency it is for.

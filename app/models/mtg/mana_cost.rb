@@ -1,4 +1,4 @@
-# Parses a Scryfall mana cost into Collector's own pips (spec 004 AC-8.3). Hybrid, Phyrexian and
+# Parses a Scryfall mana cost into Wyrm's Hoard's own pips (spec 004 AC-8.3). Hybrid, Phyrexian and
 # snow symbols aren't designed yet, so they render as text tags (pip? false).
 class MTG::ManaCost
   COLOURS = { "W" => "white", "U" => "blue", "B" => "black", "R" => "red", "G" => "green" }.freeze

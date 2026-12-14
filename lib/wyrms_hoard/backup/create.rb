@@ -58,7 +58,7 @@ module WyrmsHoard
         def check_destination
           raise Refusal.new("#{@directory} doesn't exist or isn't a directory.", "Create it, or give another directory.") unless @directory.directory?
           unless @directory.writable? && @directory.executable?
-            raise Refusal.new("#{@directory} isn't writable by the user Collector runs as (uid #{Process.uid}).",
+            raise Refusal.new("#{@directory} isn't writable by the user Wyrm's Hoard runs as (uid #{Process.uid}).",
               "Make it writable by that user (for example with chown 1000:1000), or give another directory.")
           end
           raise no_source unless @source.file?
@@ -138,7 +138,7 @@ module WyrmsHoard
           raise Refusal.new("The disk filled up while the backup was written.", "Free some space and run it again.")
         rescue SQLite3::CantOpenException
           raise Refusal.new("The database couldn't be opened or the backup couldn't be written.",
-            "Check that #{@source}, #{@prices_source} and #{@directory} are readable by the user Collector runs as.")
+            "Check that #{@source}, #{@prices_source} and #{@directory} are readable by the user Wyrm's Hoard runs as.")
         end
 
         # Which database the stage being handled belongs to, for the two refusals that name it.
@@ -149,11 +149,11 @@ module WyrmsHoard
         end
 
         def no_prices
-          Refusal.new("There is no prices database at #{@prices_source}.", "Start Collector once on this release, which creates it, then run this again.")
+          Refusal.new("There is no prices database at #{@prices_source}.", "Start Wyrm's Hoard once on this release, which creates it, then run this again.")
         end
 
         def no_source
-          Refusal.new("There is no primary database at #{@source}.", "Run this inside the running Collector container, with its storage volume mounted.")
+          Refusal.new("There is no primary database at #{@source}.", "Run this inside the running Wyrm's Hoard container, with its storage volume mounted.")
         end
     end
   end

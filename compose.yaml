@@ -1,4 +1,4 @@
-# Self-host Collector with Docker Compose (or podman compose) from the published image.
+# Self-host Wyrm's Hoard with Docker Compose (or podman compose) from the published image.
 # Required: SECRET_KEY_BASE (generate with: openssl rand -hex 64)
 # Optional: WYRMS_HOARD_IMAGE (image to run, default ghcr.io/plainprogrammer/wyrmshoard:latest;
 #           e.g. wyrms-hoard:local, built as README.md's "Building from source" says, with the build facts)

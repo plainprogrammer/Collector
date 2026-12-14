@@ -12,7 +12,7 @@ module WyrmsHoard
   # the restore counts them (+Backup::Databases#occupied+).
   # @see file:release-and-deploy.md
   class StartCheck
-    # The refusal of the volume Collector would start on, or nil when the start may go on.
+    # The refusal of the volume Wyrm's Hoard would start on, or nil when the start may go on.
     #
     # @param databases [Backup::Databases] where the files are; the configured ones by default
     # @return [Array<String>, nil] the lines to print on standard error
@@ -52,9 +52,9 @@ module WyrmsHoard
         names = leftovers.map { it.basename.to_s }
         instead = leftovers.empty? ? "" : " (it holds #{leftovers.map { "#{it.basename} (#{kind(it)})" }.join(" and ")} instead, which #{leftovers.size == 1 ? "is" : "are"} not a database)"
         removal = [ "#{@databases.prices} and its -wal, -shm and -journal files", *names ].then { it.size > 2 ? "#{it[..-2].join(", ")} and #{it.last}" : it.join(" and ") }
-        [ "Collector did not start: the storage directory #{@databases.directory} holds #{prices.join(", ")} and no primary database#{instead}.",
+        [ "Wyrm's Hoard did not start: the storage directory #{@databases.directory} holds #{prices.join(", ")} and no primary database#{instead}.",
           "A backup:restore that stopped between placing the prices database and the primary leaves this state. Starting here would create a blank primary and keep these prices, which the new catalog's printings don't own.",
-          "Remove #{removal}, then restore again onto a volume that holds no other Collector database, or start Collector blank. Run nothing else on the volume meanwhile. Nothing was changed." ]
+          "Remove #{removal}, then restore again onto a volume that holds no other Wyrm's Hoard database, or start Wyrm's Hoard blank. Run nothing else on the volume meanwhile. Nothing was changed." ]
       end
   end
 end
