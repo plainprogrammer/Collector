@@ -82,7 +82,7 @@ RSpec.describe "the prices schema keeps WITHOUT ROWID (spec 081 AC-2.1 to AC-2.3
 
   it "would notice either table without the option, naming it and the fix (AC-2.3, a negative control)" do
     rows = [ [ "current_prices", "table", 'CREATE TABLE "current_prices" ("catalog_entry_id" integer, PRIMARY KEY ("catalog_entry_id"))' ],
-             [ "price_changes", "table", 'CREATE TABLE "price_changes" ("a" integer, PRIMARY KEY ("a")) WITHOUT ROWID /*application=\'Collector\'*/' ] ]
+             [ "price_changes", "table", 'CREATE TABLE "price_changes" ("a" integer, PRIMARY KEY ("a")) WITHOUT ROWID /*application=\'WyrmsHoard\'*/' ] ]
 
     expect(rowid_problems(definitions(rows))).to eq([ "current_prices: isn't WITHOUT ROWID; #{advice}" ])
   end
