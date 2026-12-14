@@ -14,7 +14,7 @@ RSpec.describe Collector::Backup::Databases, :backup do
       databases = described_class.configured(env: "test")
 
       expect(databases.names).to eq(%w[primary prices])
-      expect(databases.primary.basename.to_s).to eq("test.sqlite3")
+      expect(databases.primary.basename.to_s).to eq("test#{Collector::TestWorker.suffix}.sqlite3") # spec 093 decision 4: each worker has its own
     end
   end
 
