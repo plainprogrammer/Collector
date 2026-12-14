@@ -7,7 +7,7 @@ RSpec.describe WyrmsHoard::Currency do
   end
 
   it "rejects an unknown code, naming it" do
-    expect { described_class.fetch!("XYZ") }.to raise_error(ArgumentError, /COLLECTOR_CURRENCY.*"XYZ"/)
+    expect { described_class.fetch!("XYZ") }.to raise_error(ArgumentError, /WYRMS_HOARD_CURRENCY.*"XYZ"/)
   end
 
   it "names where an unknown code came from when it isn't the setting (spec 038)" do

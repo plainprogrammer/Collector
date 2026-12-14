@@ -13,7 +13,7 @@ module WyrmsHoard
     }.freeze
 
     # +setting+ names where the code came from, for the error: the environment variable at boot, or an account's column.
-    def self.fetch!(code, setting: "COLLECTOR_CURRENCY")
+    def self.fetch!(code, setting: "WYRMS_HOARD_CURRENCY")
       normalized = code.to_s.strip.upcase
       symbol = SYMBOLS.fetch(normalized) do
         raise ArgumentError, "#{setting} #{code.inspect} is not supported; use one of #{SYMBOLS.keys.join(', ')}"

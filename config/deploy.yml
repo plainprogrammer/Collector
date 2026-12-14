@@ -1,10 +1,10 @@
 # Name of your application. Used to uniquely configure containers.
-service: collector
+service: wyrms-hoard
 
 # Name of the container image. Releases are published to GHCR by CI (docs/releasing.md); deploy one with
 # `bin/kamal deploy --skip-push --version X.Y.Z`. To build and push your own image instead, change `image`
 # and `registry` to a registry you own; never run a plain `bin/kamal deploy` against the public image.
-image: plainprogrammer/collector
+image: plainprogrammer/wyrmshoard
 
 # Deploy to these servers.
 servers:
@@ -52,23 +52,23 @@ env:
     SOLID_QUEUE_IN_PUMA: true
 
     # Extra card languages to ingest from Scryfall, comma-separated (e.g. "ja,de").
-    # COLLECTOR_MTG_LANGUAGES: ja   # extra Scryfall languages; English is always included
+    # WYRMS_HOARD_MTG_LANGUAGES: ja   # extra Scryfall languages; English is always included
 
     # Art matching for the card scanner: downloads one small image per artwork (~708 MB, ~2.6 h) after a refresh.
-    # COLLECTOR_MTG_ART_MATCHING: true
+    # WYRMS_HOARD_MTG_ART_MATCHING: true
 
     # Open catalog search and card pages to visitors who aren't signed in (a hosted instance; see the README).
-    # COLLECTOR_PUBLIC_CATALOG: true
+    # WYRMS_HOARD_PUBLIC_CATALOG: true
 
     # The currency a new account starts with for the price you paid (ISO 4217 code; see the README for the supported list).
     # Each collector changes theirs from More; changing this later changes no existing account.
-    # COLLECTOR_CURRENCY: USD
+    # WYRMS_HOARD_CURRENCY: USD
 
     # Set to "true" when the app is served over HTTPS (secure cookies, redirect to HTTPS).
-    # COLLECTOR_HTTPS: true
+    # WYRMS_HOARD_HTTPS: true
 
     # Extra reverse proxies (IPs or CIDRs, comma-separated) whose X-Forwarded-For is trusted.
-    # COLLECTOR_TRUSTED_PROXIES: 10.0.0.5
+    # WYRMS_HOARD_TRUSTED_PROXIES: 10.0.0.5
 
     # Set number of processes dedicated to Solid Queue (default: 1)
     # JOB_CONCURRENCY: 3
@@ -77,7 +77,7 @@ env:
     # WEB_CONCURRENCY: 2
 
     # Match this to any external database server to configure Active Record correctly
-    # Use collector-db for a db accessory server on same machine via local kamal docker network.
+    # Use wyrms-hoard-db for a db accessory server on same machine via local kamal docker network.
     # DB_HOST: 192.168.0.2
 
     # Log everything from Rails
@@ -97,11 +97,11 @@ aliases:
 # Use a persistent storage volume for sqlite database files and local Active Storage files.
 # Recommended to change this to a mounted volume path that is backed up off server.
 volumes:
-  - "collector_storage:/rails/storage"
+  - "wyrms_hoard_storage:/rails/storage"
   # Backups (spec 030, README "Backup and restore"): create the directory on the server first, owned by uid 1000
-  # (sudo install -d -o 1000 -g 1000 /srv/collector-backups), then uncomment this line and deploy. It stays commented
+  # (sudo install -d -o 1000 -g 1000 /srv/wyrms-hoard-backups), then uncomment this line and deploy. It stays commented
   # because Docker creates a missing bind-mount source owned by root, which the container's user could not write to:
-  # - "/srv/collector-backups:/backups"
+  # - "/srv/wyrms-hoard-backups:/backups"
 
 # Bridge fingerprinted assets, like JS and CSS, between versions to avoid
 # hitting 404 on in-flight requests. Combines all files from new and old

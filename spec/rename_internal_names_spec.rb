@@ -28,9 +28,4 @@ RSpec.describe "The internal names", type: :config do # rubocop:disable RSpec/De
       expect(Rails.root.join("app/assets/fonts/wyrms_hoard", font)).to exist
     end
   end
-
-  it "keeps the operator's command as it was until pull request C (AC-2.4)" do
-    Rails.application.load_tasks unless Rake::Task.task_defined?("collector:user")
-    expect(Rake::Task.task_defined?("collector:user")).to be(true)
-  end
 end

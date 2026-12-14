@@ -4,7 +4,7 @@ require "openssl"
 require "time"
 
 module WyrmsHoard
-  # Deletes untagged versions of ghcr.io/plainprogrammer/collector that no tagged manifest list references, once
+  # Deletes untagged versions of ghcr.io/plainprogrammer/wyrmshoard that no tagged manifest list references, once
   # their orphan unit is past a 7-day grace period (spec 013, ADR 0011). Fails closed: anything it can't read or
   # understand stops the run before a delete. Stdlib only: loaded by bin/ghcr-cleanup without the app.
   module GhcrCleanup
@@ -138,9 +138,9 @@ module WyrmsHoard
 
     # The packages API and the registry. Error messages name the request, never the token.
     class Client
-      API = "https://api.github.com/users/plainprogrammer/packages/container/collector/versions".freeze
-      REGISTRY = "https://ghcr.io/v2/plainprogrammer/collector/manifests/".freeze
-      PULL_TOKEN = "https://ghcr.io/token?scope=repository:plainprogrammer/collector:pull".freeze
+      API = "https://api.github.com/users/plainprogrammer/packages/container/wyrmshoard/versions".freeze
+      REGISTRY = "https://ghcr.io/v2/plainprogrammer/wyrmshoard/manifests/".freeze
+      PULL_TOKEN = "https://ghcr.io/token?scope=repository:plainprogrammer/wyrmshoard:pull".freeze
       PER_PAGE = 100
       ACCEPT = (LIST_TYPES + IMAGE_TYPES).join(", ").freeze
       USER_AGENT = "collector-ghcr-cleanup (+https://github.com/plainprogrammer/Collector)".freeze

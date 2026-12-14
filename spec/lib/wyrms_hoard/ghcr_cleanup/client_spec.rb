@@ -24,6 +24,12 @@ RSpec.describe WyrmsHoard::GhcrCleanup::Client do
       .to_return(status:, body:, headers: { "Content-Type" => type })
   end
 
+  it "works on the new package only (spec 092 FR-5, AC-5.5)", :aggregate_failures do
+    expect(described_class::API).to eq("https://api.github.com/users/plainprogrammer/packages/container/wyrmshoard/versions")
+    expect(described_class::REGISTRY).to eq("https://ghcr.io/v2/plainprogrammer/wyrmshoard/manifests/")
+    expect(described_class::PULL_TOKEN).to eq("https://ghcr.io/token?scope=repository:plainprogrammer/wyrmshoard:pull")
+  end
+
   describe "#versions" do
     it "reads every page by number until a short page (AC-3.2, FR-3)", :aggregate_failures do
       stub_page(1, (1..100).map { |id| entry(id) })

@@ -18,3 +18,17 @@ Task T2.3: complete — commits fca674f7..fca674f7 — tests: plan search empty;
 Task T2.4: complete — commits fca674f7..fca674f7 — tests: 4 ignored warnings re-fingerprinted; Brakeman exit 0
 Task T2.5: complete — commits c762ba99..c762ba99 — tests: 8 examples, 0 failures
 Task T2.6: complete — commits e158386b..e158386b — tests: bin/ci passed, 5283 examples, 0 failures, 1 pending; manual AC-2.3 (all assets 200), AC-2.7 (stale token refused once, sign-in kept, fresh token accepted), AC-2.8 (Button preview styled)
+Wave 3: check — files disjoint: no; deps earlier-wave: yes
+Ruling: Phase 3 (pull request C, #437) runs its three implementers one at a time, in place on 092-rename-operator-contract (T3.1-T3.3, then T3.4-T3.6, then T3.7-T3.8); the coordinator runs T3.9 — T3.2, T3.3 and T3.7 share bin/image-smoke, compose.yaml, config/deploy.yml and ci.yml, and T3.6 and T3.7 share spec/script/upgrade/harness_spec.rb — wall time only
+Task T3.1: complete — commits 9e97659b..9e97659b — tests: red, old_settings_spec 5 failures
+Task T3.2: complete — commits fa032893..fa032893 — tests: 271 examples, 0 failures; COLLECTOR_ grep outside documents empty
+Task T3.3: complete — commits ecd60e44..ecd60e44 — tests: 48 examples, 0 failures
+Finding: T3.1's listed spec files omitted session_start, post_checkout, with_mise and dev_certificate specs, which its own grep renames; the implementer used the grep as written — noted
+Task T3.4: complete — commits 581133e5..581133e5 — tests: red, 12 failures
+Task T3.5: complete — commits 308f33ee..308f33ee — tests: 128 examples, 0 failures
+Task T3.6: complete — commits 2f549ba8..2f549ba8 — tests: 307 examples, 0 failures (upgrade, ghcr_cleanup, backup)
+Finding: T3.4's bulk rename matched spec/image_publishing_spec.rb's /srv/collector-backups assertion, which T3.7 owns; left for T3.7 — noted
+Task T3.7: complete — commits 822c9877..822c9877 — tests: 130 examples, 0 failures; step-4 grep empty
+Task T3.8: complete — commits 8bd67a7f..e5dac515 — tests: documents only; the coordinator corrected one citation (AC-3.8 → AC-3.8, AC-4.1 to AC-4.4)
+Finding: 038 and 084 index cells hold only the settings' criteria; their display-name criteria wait for pull request D — noted
+Task T3.9: complete — commits e5dac515..e5dac515 — tests: bin/ci passed, 5296 examples, 0 failures; upgrade-smoke OK from v0.3.0; Kamal and Compose notes run as written (notes in tmp/092/t39-notes.md); AC-5.1 and AC-5.5 wait for the merge

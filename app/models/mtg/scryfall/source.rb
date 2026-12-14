@@ -3,7 +3,7 @@
 class MTG::Scryfall::Source
   ALLOWED_HOSTS = %w[scryfall.com cards.scryfall.io svgs.scryfall.io].freeze
   LANGUAGES = %w[en es fr de it pt ja ko ru zhs zht he la grc ar sa ph qya].freeze
-  LANGUAGES_ENV = "COLLECTOR_MTG_LANGUAGES"
+  LANGUAGES_ENV = "WYRMS_HOARD_MTG_LANGUAGES"
   KEEP_DOWNLOADS = 2
   # A partial file this old belongs to a killed download: a live one is far younger (a job that never reports ends at its
   # 6-hour lock). Each download writes its own partial file, so a killed one leaves an orphan for `prune` to remove

@@ -62,10 +62,10 @@ RSpec.describe "Image publishing files" do
 
     it "takes the build facts last in the final stage, after every COPY (spec 084 AC-3.1)", :aggregate_failures do
       final = instructions[instructions.rindex { it.start_with?("FROM ") }..]
-      facts = %w[COLLECTOR_VERSION COLLECTOR_REVISION COLLECTOR_SOURCE_URL]
+      facts = %w[WYRMS_HOARD_VERSION WYRMS_HOARD_REVISION WYRMS_HOARD_SOURCE_URL]
 
       expect(final).to include(*facts.map { %(ARG #{it}="") })
-      expect(final.index(%(ARG COLLECTOR_VERSION=""))).to be > final.rindex { it.start_with?("COPY ") }
+      expect(final.index(%(ARG WYRMS_HOARD_VERSION=""))).to be > final.rindex { it.start_with?("COPY ") }
       expect(final.join("\n")).to include(*facts.map { %(#{it}="${#{it}}") })
     end
   end
@@ -88,20 +88,20 @@ RSpec.describe "Image publishing files" do
       expect(script).not_to include('grep -q "mtg"')
     end
 
-    it "asserts the line collector:user prints for a new admin, from captured output (AC-6.3, issue #19)", :aggregate_failures do
+    it "asserts the line wyrms_hoard:user prints for a new admin, from captured output (AC-6.3, issue #19)", :aggregate_failures do
       script = Rails.root.join("bin/image-smoke").read
-      expect(script).to include('"$name" bin/rails "collector:user[smoke@example.com]" 2>&1)"',
+      expect(script).to include('"$name" bin/rails "wyrms_hoard:user[smoke@example.com]" 2>&1)"',
                                 'grep -qxF "Created admin smoke@example.com." <<<"$user_task"')
       expect(script).not_to match(/\| *grep -q/)
     end
 
     it "fails an image that reports no version or no full revision, from captured output (spec 084 decision 7)", :aggregate_failures do
       script = Rails.root.join("bin/image-smoke").read
-      expect(script).to include(%(version="$(trim "$("$cli" exec "$name" printenv COLLECTOR_VERSION 2>/dev/null || true)")"),
-                                %(revision="$(trim "$("$cli" exec "$name" printenv COLLECTOR_REVISION 2>/dev/null || true)")"),
+      expect(script).to include(%(version="$(trim "$("$cli" exec "$name" printenv WYRMS_HOARD_VERSION 2>/dev/null || true)")"),
+                                %(revision="$(trim "$("$cli" exec "$name" printenv WYRMS_HOARD_REVISION 2>/dev/null || true)")"),
                                 %(grep -qF "Collector ${version} (${short}) is free software" <<<"$sign_in"))
       expect(script.scan("printenv").size).to eq(2) # the two named variables and nothing else
-      expect(script).to include("COLLECTOR_SOURCE_URL") # the failure message names all three build arguments
+      expect(script).to include("WYRMS_HOARD_SOURCE_URL") # the failure message names all three build arguments
     end
 
     it "requests the licence page before any user exists and reads its list in the image, from captured output (spec 087 AC-6.1, AC-6.2)", :aggregate_failures do
@@ -113,7 +113,7 @@ RSpec.describe "Image publishing files" do
         %(grep -qF "$want" <<<"$licences" || fail "the licence page lacks: ${want}"),
         %(if grep -qF 'c-licences__name">yard<' <<<"$licences"; then fail "the licence page lists yard, a development gem the image leaves out"; fi),
         %(grep -qF 'href="/licences"' <<<"$sign_in"))
-      expect(script.index('status /licences')).to be < script.index("collector:user[smoke@example.com]") # no user exists yet
+      expect(script.index('status /licences')).to be < script.index("wyrms_hoard:user[smoke@example.com]") # no user exists yet
       expect(script).not_to match(/\| *grep -q/)
     end
   end
@@ -122,27 +122,27 @@ RSpec.describe "Image publishing files" do
     let(:compose) { Rails.root.join("compose.yaml") }
     let(:service) { YAML.load_file(compose).dig("services", "web") }
 
-    it "pulls the published image by default, overridable with COLLECTOR_IMAGE (AC-1.5, FR-4)", :aggregate_failures do
-      expect(service["image"]).to eq("${COLLECTOR_IMAGE:-ghcr.io/plainprogrammer/collector:latest}")
+    it "pulls the published image by default, overridable with WYRMS_HOARD_IMAGE (AC-1.5, FR-4)", :aggregate_failures do
+      expect(service["image"]).to eq("${WYRMS_HOARD_IMAGE:-ghcr.io/plainprogrammer/wyrmshoard:latest}")
       expect(service).not_to have_key("build")
-      expect(compose.read).to match(/^# Optional: COLLECTOR_IMAGE /)
+      expect(compose.read).to match(/^# Optional: WYRMS_HOARD_IMAGE /)
     end
 
     it "keeps the rest of the service unchanged (FR-4)", :aggregate_failures do
-      expect(service["ports"]).to eq([ "${COLLECTOR_PORT:-3000}:8080" ])
-      expect(service["volumes"]).to eq([ "collector_storage:/rails/storage" ])
+      expect(service["ports"]).to eq([ "${WYRMS_HOARD_PORT:-3000}:8080" ])
+      expect(service["volumes"]).to eq([ "wyrms_hoard_storage:/rails/storage" ])
       expect(service.dig("healthcheck", "test")).to eq([ "CMD", "curl", "-fsS", "http://localhost:8080/up" ])
       expect(service["environment"].keys).to contain_exactly(
-        "SECRET_KEY_BASE", "SOLID_QUEUE_IN_PUMA", "HTTP_PORT", "COLLECTOR_MTG_LANGUAGES", "COLLECTOR_MTG_ART_MATCHING",
-        "COLLECTOR_PUBLIC_CATALOG", "COLLECTOR_CURRENCY", "COLLECTOR_HTTPS", "COLLECTOR_TRUSTED_PROXIES")
+        "SECRET_KEY_BASE", "SOLID_QUEUE_IN_PUMA", "HTTP_PORT", "WYRMS_HOARD_MTG_LANGUAGES", "WYRMS_HOARD_MTG_ART_MATCHING",
+        "WYRMS_HOARD_PUBLIC_CATALOG", "WYRMS_HOARD_CURRENCY", "WYRMS_HOARD_HTTPS", "WYRMS_HOARD_TRUSTED_PROXIES")
     end
 
     it "passes the art matching setting to the container, empty unless it is set (spec 011 AC-1.3)" do
-      expect(compose.read).to include('COLLECTOR_MTG_ART_MATCHING: "${COLLECTOR_MTG_ART_MATCHING:-}"')
+      expect(compose.read).to include('WYRMS_HOARD_MTG_ART_MATCHING: "${WYRMS_HOARD_MTG_ART_MATCHING:-}"')
     end
 
     it "passes the open catalog setting to the container, empty unless it is set (spec 023 AC-1.3)" do
-      expect(compose.read).to include('COLLECTOR_PUBLIC_CATALOG: "${COLLECTOR_PUBLIC_CATALOG:-}"')
+      expect(compose.read).to include('WYRMS_HOARD_PUBLIC_CATALOG: "${WYRMS_HOARD_PUBLIC_CATALOG:-}"')
     end
   end
 
@@ -150,7 +150,7 @@ RSpec.describe "Image publishing files" do
     let(:deploy) { YAML.load_file(Rails.root.join("config/deploy.yml")) }
 
     it "deploys the published image from GHCR with active credentials (AC-5.1, AC-5.4, FR-5)", :aggregate_failures do
-      expect(deploy["image"]).to eq("plainprogrammer/collector")
+      expect(deploy["image"]).to eq("plainprogrammer/wyrmshoard")
       expect(deploy["registry"]).to eq("server" => "ghcr.io", "username" => "plainprogrammer",
                                        "password" => [ "KAMAL_REGISTRY_PASSWORD" ])
       expect(deploy.dig("builder", "arch")).to eq("amd64")
@@ -158,17 +158,17 @@ RSpec.describe "Image publishing files" do
     end
 
     it "offers art matching as a commented-out setting (spec 011 AC-1.3)" do
-      expect(Rails.root.join("config/deploy.yml").read).to include("# COLLECTOR_MTG_ART_MATCHING: true")
+      expect(Rails.root.join("config/deploy.yml").read).to include("# WYRMS_HOARD_MTG_ART_MATCHING: true")
     end
 
     it "offers the open catalog as a commented-out setting (spec 023 AC-1.3)" do
-      expect(Rails.root.join("config/deploy.yml").read).to include("# COLLECTOR_PUBLIC_CATALOG: true")
+      expect(Rails.root.join("config/deploy.yml").read).to include("# WYRMS_HOARD_PUBLIC_CATALOG: true")
     end
 
     it "has a backup alias and offers the backup directory as a commented-out volume (spec 030 decision 4)", :aggregate_failures do
       expect(deploy.dig("aliases", "backup")).to eq(%(app exec --reuse "bin/rails 'backup:create[/backups]'"))
-      expect(deploy["volumes"]).to eq([ "collector_storage:/rails/storage" ])
-      expect(Rails.root.join("config/deploy.yml").read).to include('# - "/srv/collector-backups:/backups"')
+      expect(deploy["volumes"]).to eq([ "wyrms_hoard_storage:/rails/storage" ])
+      expect(Rails.root.join("config/deploy.yml").read).to include('# - "/srv/wyrms-hoard-backups:/backups"')
     end
   end
 
@@ -258,7 +258,7 @@ RSpec.describe "Image publishing files" do
 
     it "runs bin/backup-smoke after bin/image-smoke and before the push, on each architecture (spec 030 AC-5.3)", :aggregate_failures do
       names = steps.map { |candidate| candidate["id"] || candidate["name"] }
-      backup = steps.find { |candidate| candidate["run"] == "bin/backup-smoke collector:smoke" }
+      backup = steps.find { |candidate| candidate["run"] == "bin/backup-smoke wyrms-hoard:smoke" }
 
       expect(backup).to be_present
       expect(names.index(backup["name"])).to be_between(names.index("Smoke test"), names.index("push")).exclusive
@@ -282,9 +282,9 @@ RSpec.describe "Image publishing files" do
 
     it "passes the same build facts to both builds, pr-N on a pull request (spec 084 AC-3.2, AC-3.6)", :aggregate_failures do
       expected = <<~ARGS
-        COLLECTOR_VERSION=${{ steps.meta.outputs.version || format('pr-{0}', github.event.pull_request.number) }}
-        COLLECTOR_REVISION=${{ github.sha }}
-        COLLECTOR_SOURCE_URL=${{ github.server_url }}/${{ github.repository }}/tree/${{ github.sha }}
+        WYRMS_HOARD_VERSION=${{ steps.meta.outputs.version || format('pr-{0}', github.event.pull_request.number) }}
+        WYRMS_HOARD_REVISION=${{ github.sha }}
+        WYRMS_HOARD_SOURCE_URL=${{ github.server_url }}/${{ github.repository }}/tree/${{ github.sha }}
       ARGS
       expect(step("build").dig("with", "build-args")).to eq(expected)
       expect(step("push").dig("with", "build-args")).to eq(expected)

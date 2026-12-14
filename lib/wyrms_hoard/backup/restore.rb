@@ -14,8 +14,10 @@ module WyrmsHoard
     # it too, before +db:prepare+ (+WyrmsHoard::StartCheck+, spec 086).
     # @see file:release-and-deploy.md
     class Restore
-      TEMPORARY = "collector-restore.partial".freeze
-      TEMPORARY_PRICES = "collector-restore-prices.partial".freeze # the prices snapshot's temporary file, with the same suffixes
+      TEMPORARY = "wyrms-hoard-restore.partial".freeze
+      TEMPORARY_PRICES = "wyrms-hoard-restore-prices.partial".freeze # the prices snapshot's temporary file, with the same suffixes
+      # The temporary files a stopped restore of 0.3.0 or earlier left, removed with the new ones (spec 092 decision 12).
+      OLD_TEMPORARIES = %w[collector-restore.partial collector-restore-prices.partial].freeze
       RESTORE_SUFFIXES = [ "", "-journal" ].freeze # the temporary file is in rollback-journal mode: no -wal, no -shm (FR-6)
       MARGIN = 16 * 1024 * 1024 # room for the delete's journal and the rename, beyond the snapshots' own sizes
 
@@ -82,7 +84,7 @@ module WyrmsHoard
         raise ArgumentError, "the backup holds prices but the configuration has no prices database" if manifest.prices && !@databases.prices
 
         temporaries = [ volume.join(TEMPORARY), (volume.join(TEMPORARY_PRICES) if manifest.prices) ]
-        [ volume.join(TEMPORARY), volume.join(TEMPORARY_PRICES) ].each { Backup.remove(it, RESTORE_SUFFIXES) } # a stopped run's leftovers and their journals (FR-6)
+        ([ TEMPORARY, TEMPORARY_PRICES ] + OLD_TEMPORARIES).each { Backup.remove(volume.join(it), RESTORE_SUFFIXES) } # a stopped run's leftovers and their journals (FR-6; spec 092 decision 12)
         placed = prices_placed = false
         begin
           extract(temporaries, manifest)

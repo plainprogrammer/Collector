@@ -1,7 +1,7 @@
 module WyrmsHoard
   # The facts of the running build that every page's footer shows in Collector's licence line (spec 084): its version,
   # the commit it was built from and the address of that commit's source. The image's build sets them as environment
-  # variables (`COLLECTOR_VERSION`, `COLLECTOR_REVISION`, `COLLECTOR_SOURCE_URL`); a development checkout falls back to
+  # variables (`WYRMS_HOARD_VERSION`, `WYRMS_HOARD_REVISION`, `WYRMS_HOARD_SOURCE_URL`); a development checkout falls back to
   # git for the revision. Each fact is trimmed and checked, and one that fails its rule counts as not given, so no value
   # an image or an operator passes can break a page (spec 084 decision 6). The line also links the third-party
   # licences page (spec 087), whose address is {LICENCES_PATH}.
@@ -51,13 +51,13 @@ module WyrmsHoard
     # @param git [#call] answers `HEAD`'s SHA, or nil; it may raise, and is called only in development
     # @return [BuildFacts]
     def self.read(env:, rails_env:, git: method(:git_head))
-      version = cleaned(env["COLLECTOR_VERSION"], VERSION_RULE)
-      revision = cleaned(env["COLLECTOR_REVISION"], REVISION_RULE)
+      version = cleaned(env["WYRMS_HOARD_VERSION"], VERSION_RULE)
+      revision = cleaned(env["WYRMS_HOARD_REVISION"], REVISION_RULE)
       if rails_env.to_s == "development"
         version ||= "development"
         revision ||= cleaned(asked(git), REVISION_RULE)
       end
-      new(version:, revision: revision&.downcase, source_url: https(env["COLLECTOR_SOURCE_URL"]) || UPSTREAM_SOURCE)
+      new(version:, revision: revision&.downcase, source_url: https(env["WYRMS_HOARD_SOURCE_URL"]) || UPSTREAM_SOURCE)
     end
 
     # The revision's first 7 characters, as the line shows it.

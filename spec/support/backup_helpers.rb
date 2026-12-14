@@ -12,7 +12,7 @@ module BackupHelpers
     "queue" => "production_queue.sqlite3", "cable" => "production_cable.sqlite3", "prices" => "production_prices.sqlite3" }.freeze
   SECRETS = { "SECRET_KEY_BASE" => "sk-recognisable-secret-key-base-value-30303",
     "RAILS_MASTER_KEY" => "mk-recognisable-master-key-value-40404",
-    "COLLECTOR_TRUSTED_PROXIES" => "198.51.100.77" }.freeze
+    "WYRMS_HOARD_TRUSTED_PROXIES" => "198.51.100.77" }.freeze
   # The app's writers for AC-1.2, AC-1.3 and AC-4.8, as a script for a child process with a connection of its own, so that nothing of
   # the backup's process (its Ruby threads, its Active Record pool) can stand in for contention. Each commit is logged as
   # "kind started finished account_id" in wall-clock seconds, and a file's appearance stops it.
@@ -60,7 +60,7 @@ module BackupHelpers
   # The example's scratch directory, made on first use; {#remove_scratch!} deletes it.
   #
   # @return [Pathname]
-  def scratch_root = (@scratch_root ||= Pathname(Dir.mktmpdir("collector-backup-spec")))
+  def scratch_root = (@scratch_root ||= Pathname(Dir.mktmpdir("wyrms-hoard-backup-spec")))
 
   # A directory under the example's scratch root, created. Several names make several directories.
   def scratch(name) = scratch_root.join(name).tap(&:mkpath)
@@ -157,14 +157,14 @@ module BackupHelpers
 
   # An archive built by hand around a snapshot file, with a correct manifest unless changes say otherwise. Version 2 when
   # +prices_snapshot+ (a path) is given.
-  def archive_of(snapshot_path, into: scratch("archives"), name: "collector-backup-20261021T142100Z.tar.gz", prices_snapshot: nil, **changes)
+  def archive_of(snapshot_path, into: scratch("archives"), name: "wyrms-hoard-backup-20261021T142100Z.tar.gz", prices_snapshot: nil, **changes)
     into.join(name).tap do
       WyrmsHoard::Backup::Archive.write(it, manifest: manifest_for(snapshot_path, prices_snapshot:, **changes), snapshot: snapshot_path, prices: prices_snapshot)
     end
   end
 
   # A .tar.gz built by hand from [name, bytes] pairs, for the files AC-3.3 and AC-3.4 refuse.
-  def raw_archive(*entries, into: scratch("archives"), name: "collector-backup-20261021T142100Z.tar.gz")
+  def raw_archive(*entries, into: scratch("archives"), name: "wyrms-hoard-backup-20261021T142100Z.tar.gz")
     into.join(name).tap do |path|
       File.open(path, "wb") do |file|
         gzip = Zlib::GzipWriter.new(file)

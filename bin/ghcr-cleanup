@@ -1,5 +1,5 @@
 #!/usr/bin/env ruby
-# Deletes untagged ghcr.io/plainprogrammer/collector versions that no tag needs, once their orphan unit is more
+# Deletes untagged ghcr.io/plainprogrammer/wyrmshoard versions that no tag needs, once their orphan unit is more
 # than 7 days old (spec 013, docs/releasing.md). A dry run unless --delete. Reads the token from GH_TOKEN, else
 # GITHUB_TOKEN:
 #

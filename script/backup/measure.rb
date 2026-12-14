@@ -54,7 +54,7 @@ database_bytes = primary.size
 waits = Queue.new
 stop = false
 
-Dir.mktmpdir("collector-measure") do |dir|
+Dir.mktmpdir("wyrms-hoard-measure") do |dir|
   directory = Pathname(dir).join("out").tap(&:mkpath)
   writer = Thread.new do
     ActiveRecord::Base.connection_pool.with_connection do

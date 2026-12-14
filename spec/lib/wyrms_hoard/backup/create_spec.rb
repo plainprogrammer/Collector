@@ -21,8 +21,8 @@ RSpec.describe WyrmsHoard::Backup::Create, :backup, :committed do
   it "writes one file named by the UTC second and returns its facts (AC-1.1)", :aggregate_failures do
     result = run
 
-    expect(directory.children.map { it.basename.to_s }).to eq([ "collector-backup-20261021T142100Z.tar.gz" ])
-    expect(result).to have_attributes(path: directory.join("collector-backup-20261021T142100Z.tar.gz"),
+    expect(directory.children.map { it.basename.to_s }).to eq([ "wyrms-hoard-backup-20261021T142100Z.tar.gz" ])
+    expect(result).to have_attributes(path: directory.join("wyrms-hoard-backup-20261021T142100Z.tar.gz"),
       schema_version: release_versions.max_by(&:to_i), counts: { "accounts" => 1, "users" => 1, "lots" => 3 },
       prices_schema_version: WyrmsHoard::Backup.release_schema_versions(Rails.root, "db/prices_migrate").max_by(&:to_i),
       prices_counts: { "current_prices" => 0, "price_changes" => 0 })
@@ -153,10 +153,10 @@ RSpec.describe WyrmsHoard::Backup::Create, :backup, :committed do
   end
 
   it "removes a .partial file more than a day old on the next run and leaves a younger one (AC-1.6)", :aggregate_failures do
-    old = directory.join("collector-backup-20260101T000000Z.tar.gz.0123456789abcdef.partial").tap { it.write("x") }
-    old_sidecars = %w[-journal -wal -shm].map { |suffix| directory.join("collector-backup-20260101T000000Z.sqlite3.0123456789abcdef.partial#{suffix}").tap { it.write("s") } }
-    young = directory.join("collector-backup-20260102T000000Z.sqlite3.fedcba9876543210.partial").tap { it.write("y") }
-    young_sidecar = directory.join("collector-backup-20260102T000000Z.sqlite3.fedcba9876543210.partial-shm").tap { it.write("t") }
+    old = directory.join("wyrms-hoard-backup-20260101T000000Z.tar.gz.0123456789abcdef.partial").tap { it.write("x") }
+    old_sidecars = %w[-journal -wal -shm].map { |suffix| directory.join("wyrms-hoard-backup-20260101T000000Z.sqlite3.0123456789abcdef.partial#{suffix}").tap { it.write("s") } }
+    young = directory.join("wyrms-hoard-backup-20260102T000000Z.sqlite3.fedcba9876543210.partial").tap { it.write("y") }
+    young_sidecar = directory.join("wyrms-hoard-backup-20260102T000000Z.sqlite3.fedcba9876543210.partial-shm").tap { it.write("t") }
     other = directory.join("notes.partial").tap { it.write("z") }
     [ old, *old_sidecars ].each { File.utime(26.hours.ago.to_time, 26.hours.ago.to_time, it) }
 
@@ -166,11 +166,28 @@ RSpec.describe WyrmsHoard::Backup::Create, :backup, :committed do
     expect([ young, young_sidecar, other ]).to all(exist)
   end
 
+  it "sweeps stale partial files of both prefixes and leaves other files (spec 092 decision 12, AC-4.3)", :aggregate_failures do
+    stale = %w[
+      collector-backup-20260101T000000Z.tar.gz.0123456789abcdef.partial
+      collector-backup-20260101T000000Z.sqlite3.0123456789abcdef.partial-wal
+      wyrms-hoard-backup-20260102T000000Z.tar.gz.0123456789abcdef.partial
+      wyrms-hoard-backup-20260102T000000Z.prices.sqlite3.0123456789abcdef.partial-journal
+    ]
+    kept = "wyrms-hoard-backup-20260102T000000Z.tar.gz"
+    (stale + [ kept, "notes.txt" ]).each { directory.join(it).write("x") }
+    stale.each { File.utime(26.hours.ago.to_time, 26.hours.ago.to_time, directory.join(it)) }
+
+    run
+
+    expect(stale.map { directory.join(it).exist? }).to all(be(false))
+    expect([ directory.join(kept), directory.join("notes.txt") ]).to all(exist)
+  end
+
   it "never replaces a file with the name it would use, and leaves no .partial (AC-1.9)", :aggregate_failures do
-    taken = directory.join("collector-backup-20261021T142100Z.tar.gz").tap { it.write("someone else's file") }
+    taken = directory.join("wyrms-hoard-backup-20261021T142100Z.tar.gz").tap { it.write("someone else's file") }
     refusal = refusal_of { run }
 
-    expect(refusal.problem).to eq("A file named collector-backup-20261021T142100Z.tar.gz already exists in #{directory}; it was left as it is.")
+    expect(refusal.problem).to eq("A file named wyrms-hoard-backup-20261021T142100Z.tar.gz already exists in #{directory}; it was left as it is.")
     expect(refusal.advice).to eq("Run it again in a second, or give another directory.")
     expect(taken.read).to eq("someone else's file")
     expect(directory.children).to eq([ taken ])

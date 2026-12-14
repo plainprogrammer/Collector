@@ -14,7 +14,7 @@ RSpec.describe WyrmsHoard::Backup::Restore, :backup, :committed do
   let(:prices_versions) { WyrmsHoard::Backup.release_schema_versions(Rails.root, "db/prices_migrate") }
 
   # A refusal that changes nothing in the volume and reads as two plain sentences (AC-3.8): each starts with a capital, a path
-  # or the file's name (collector-backup-….tar.gz, note.txt) and ends with a full stop.
+  # or the file's name (wyrms-hoard-backup-….tar.gz, note.txt) and ends with a full stop.
   def expect_refused(path, problem, advice = nil)
     before = checksums(volume)
     refusal = refusal_of { restore_backup(path, volume:) }
@@ -22,7 +22,7 @@ RSpec.describe WyrmsHoard::Backup::Restore, :backup, :committed do
     expect(refusal&.problem).to eq(problem)
     expect(refusal.advice).to eq(advice) if advice
     [ refusal.problem, refusal.advice ].each do |sentence|
-      expect(sentence).to match(/\A(?:[A-Z]|\/|collector-backup-|[\w.-]+\.(?:gz|txt|json) ).*\.\z/)
+      expect(sentence).to match(/\A(?:[A-Z]|\/|wyrms-hoard-backup-|[\w.-]+\.(?:gz|txt|json) ).*\.\z/)
       expect(sentence).not_to match(/Exception|Error|WyrmsHoard::|SQLite3|\.rb\b/)
     end
     expect(checksums(volume)).to eq(before)
@@ -163,6 +163,24 @@ RSpec.describe WyrmsHoard::Backup::Restore, :backup, :committed do
     end
   end
 
+  it "restores a backup whatever its file name's prefix (spec 092 AC-4.1, AC-4.2)", :aggregate_failures do
+    made = create_backup
+    %w[collector-backup-20251231T000000Z.tar.gz anything-at-all.tar.gz].each do |name|
+      renamed = made.dirname.join(name)
+      FileUtils.cp(made, renamed)
+      expect { restore_backup(renamed, volume: scratch("volume-#{name}")) }.not_to raise_error
+    end
+  end
+
+  it "removes a stopped restore's temporary files under both names (spec 092 decision 12, AC-4.4)", :aggregate_failures do
+    leftovers = %w[collector-restore.partial collector-restore-prices.partial-journal wyrms-hoard-restore.partial-journal]
+    leftovers.each { volume.join(it).write("x") }
+
+    restore_backup(create_backup, volume:)
+
+    expect(leftovers.map { volume.join(it).exist? }).to all(be(false))
+  end
+
   describe "a restore that is refused or stopped (AC-2.6)" do
     it "never creates the primary's path for a file that doesn't exist" do
       missing = scratch_path("nope.tar.gz")
@@ -173,9 +191,9 @@ RSpec.describe WyrmsHoard::Backup::Restore, :backup, :committed do
     it "leaves no database when it is killed with the snapshots written, and the next restore succeeds and cleans up", :aggregate_failures do
       path = create_backup
       run_killed_at(:snapshot_ready, killed_child, path, volume, release_versions.to_json, prices_versions.to_json)
-      expect(volume.children.map { it.basename.to_s }).to match_array(%w[collector-restore.partial collector-restore-prices.partial])
-      volume.join("collector-restore.partial-journal").write("a stopped run's journal")
-      volume.join("collector-restore-prices.partial-journal").write("a stopped run's journal")
+      expect(volume.children.map { it.basename.to_s }).to match_array(%w[wyrms-hoard-restore.partial wyrms-hoard-restore-prices.partial])
+      volume.join("wyrms-hoard-restore.partial-journal").write("a stopped run's journal")
+      volume.join("wyrms-hoard-restore-prices.partial-journal").write("a stopped run's journal")
 
       restore_backup(path, volume:)
 
@@ -185,7 +203,7 @@ RSpec.describe WyrmsHoard::Backup::Restore, :backup, :committed do
     it "leaves the prices file alone when it is killed between the two placings, and refuses to go on until it is removed (AC-5.9)", :aggregate_failures do # rubocop:disable RSpec/ExampleLength -- one scenario: kill, refuse, remove, restore
       path = create_backup
       run_killed_at(:prices_placed, killed_child, path, volume, release_versions.to_json, prices_versions.to_json)
-      expect(volume.children.map { it.basename.to_s }).to match_array(%w[production_prices.sqlite3 collector-restore.partial])
+      expect(volume.children.map { it.basename.to_s }).to match_array(%w[production_prices.sqlite3 wyrms-hoard-restore.partial])
 
       refusal = refusal_of { restore_backup(path, volume:) }
       expect(refusal.problem).to eq("The volume at #{volume} isn't empty: it holds production_prices.sqlite3.")
@@ -217,7 +235,7 @@ RSpec.describe WyrmsHoard::Backup::Restore, :backup, :committed do
     it "checks the room before the checksum, as FR-2 lists them (maintainer's ruling m3)", :aggregate_failures do
       original = unpack_snapshot(create_backup)
       changed = scratch_path("changed.sqlite3").tap { it.binwrite(original.binread.tap { |bytes| bytes.setbyte(bytes.bytesize - 1, bytes.getbyte(bytes.bytesize - 1) ^ 1) }) }
-      altered = scratch("altered").join("collector-backup-20261021T142100Z.tar.gz").tap { WyrmsHoard::Backup::Archive.write(it, manifest: manifest_for(original), snapshot: changed) }
+      altered = scratch("altered").join("wyrms-hoard-backup-20261021T142100Z.tar.gz").tap { WyrmsHoard::Backup::Archive.write(it, manifest: manifest_for(original), snapshot: changed) }
 
       expect(refusal_of { restore_backup(altered, volume:, free_space: ->(_path) { 1 }) }.problem).to start_with("The volume at #{volume} has 1 byte free")
       expect_refused(altered, "#{altered.basename} doesn't match its checksum; it was changed or damaged after it was made.", "Use another copy of the backup.")
@@ -255,7 +273,7 @@ RSpec.describe WyrmsHoard::Backup::Restore, :backup, :committed do
       original = unpack_snapshot(path)
       manifest = manifest_for(original)
       changed = scratch_path("changed.sqlite3").tap { it.binwrite(original.binread.tap { |bytes| bytes.setbyte(bytes.bytesize - 1, bytes.getbyte(bytes.bytesize - 1) ^ 1) }) }
-      altered = scratch("altered").join("collector-backup-20261021T142100Z.tar.gz").tap { WyrmsHoard::Backup::Archive.write(it, manifest:, snapshot: changed) }
+      altered = scratch("altered").join("wyrms-hoard-backup-20261021T142100Z.tar.gz").tap { WyrmsHoard::Backup::Archive.write(it, manifest:, snapshot: changed) }
 
       expect_refused(altered, "#{altered.basename} doesn't match its checksum; it was changed or damaged after it was made.", "Use another copy of the backup.")
     end
@@ -264,7 +282,7 @@ RSpec.describe WyrmsHoard::Backup::Restore, :backup, :committed do
       text = scratch_path("note.txt").tap { it.write("hello") }
       export = scratch_path("collector-export-2026-10-21.json").tap { it.write(CollectionExport.new(account: seed.user.account, at: Time.utc(2026, 10, 21)).to_json) }
 
-      expect_refused(text, "#{text.basename} isn't a Collector backup.", "Give a collector-backup-….tar.gz file made by backup:create.")
+      expect_refused(text, "#{text.basename} isn't a Collector backup.", "Give a wyrms-hoard-backup-….tar.gz file made by backup:create.")
       expect(expect_refused(export, "#{export.basename} is a Collector export file, not a backup.").advice).to include("Import collection")
     end
 

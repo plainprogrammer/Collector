@@ -57,7 +57,7 @@ RSpec.describe "backup:restore", :backup, :committed, type: :task do
 
   it "says what to do when no file is given, and refuses an argument with a comma", :aggregate_failures do
     _out, err, status = run_task
-    expect([ status, err.lines(chomp: true) ]).to eq([ 1, [ "No file was given.", %(Run: bin/rails "backup:restore[/path/to/collector-backup.tar.gz]".) ] ])
+    expect([ status, err.lines(chomp: true) ]).to eq([ 1, [ "No file was given.", %(Run: bin/rails "backup:restore[/path/to/wyrms-hoard-backup.tar.gz]".) ] ])
     expect(run_task("/a", "b")[2]).to eq(1)
   end
 end

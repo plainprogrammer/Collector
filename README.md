@@ -79,7 +79,7 @@ certificate that the phone trusts:
 
 ```sh
 bin/dev-certificate          # creates or reuses the certificate; prints the next command for your worktree's port
-bin/dev -b "ssl://0.0.0.0:3000?key=$HOME/.local/share/collector-dev-https/dev.key&cert=$HOME/.local/share/collector-dev-https/dev.crt"
+bin/dev -b "ssl://0.0.0.0:3000?key=$HOME/.local/share/wyrms-hoard-dev-https/dev.key&cert=$HOME/.local/share/wyrms-hoard-dev-https/dev.crt"
 bin/dev-certificate --serve  # in another terminal: serves only the certificate on port 3579 until you press Ctrl-C
 ```
 
@@ -90,26 +90,26 @@ Then, once per certificate, on the iPhone:
 3. Settings → General → About → Certificate Trust Settings: turn on full trust for the certificate.
 4. Open `https://<your address>:<port>/scanner` in any browser.
 
-- The key and certificate stay outside the repository, in `~/.local/share/collector-dev-https/`
-  (`COLLECTOR_DEV_CERT_DIR` overrides it). Only the certificate is ever served; the key never leaves your machine.
+- The key and certificate stay outside the repository, in `~/.local/share/wyrms-hoard-dev-https/`
+  (`WYRMS_HOARD_DEV_CERT_DIR` overrides it). Only the certificate is ever served; the key never leaves your machine.
 - The certificate names your machine's local network addresses (or the ones you pass as arguments). Run
   `bin/dev-certificate` again after the address changes; it makes a new certificate, which the phone must trust again.
 - Puma ends TLS itself, so Rails sees real HTTPS and needs no other setting.
 - An HTTPS tunnel of your choice also works: set `RAILS_DEVELOPMENT_HOSTS` to the tunnel's host names
-  (comma-separated) and `COLLECTOR_HTTPS=true` (the tunnel ended TLS), then run `bin/dev`.
+  (comma-separated) and `WYRMS_HOARD_HTTPS=true` (the tunnel ended TLS), then run `bin/dev`.
 - Over plain HTTP from another device, the page offers a photo instead.
 
 **Measurement mode** (development only) records live captures of known cards for the scanner's findings, at
-`/scanner/measurement`. It reads the manifest at `COLLECTOR_SCANNER_MANIFEST` (default
+`/scanner/measurement`. It reads the manifest at `WYRMS_HOARD_SCANNER_MANIFEST` (default
 `~/card-scanner-corpus/manifest.csv`, columns `file,set,number,foil[,era]`) and stores each capture's text and
-strip images under `COLLECTOR_SCANNER_RUN_DIR` (default `~/card-scanner-corpus/runs/live`), outside the
+strip images under `WYRMS_HOARD_SCANNER_RUN_DIR` (default `~/card-scanner-corpus/runs/live`), outside the
 repository. `bin/rails scanner:findings` scores a run; `bundle exec ruby script/scanner/replay.rb <label>`
 re-reads its strips on the desktop (`SCANNER_URL=https://127.0.0.1:<port>` points it at an HTTPS server).
 `SCANNER_EMAIL=… SCANNER_PASSWORD=… bundle exec ruby script/scanner/photo_run.rb` replays the photos beside the
 manifest through the scanner's photo picker, storing each as a capture. For a sitting scanned and added in
 measurement mode, `SCANNER_EMAIL=… GROUND_TRUTH=… bin/rails scanner:sitting_findings` scores what each card ended as
 (run it before pressing Done).
-`COLLECTOR_REQUEST_LOG=1` logs each response's size to `log/requests.jsonl`.
+`WYRMS_HOARD_REQUEST_LOG=1` logs each response's size to `log/requests.jsonl`.
 
 ## Testing and CI
 
@@ -139,7 +139,7 @@ builds the container image for amd64 and arm64 and, on `main` and release tags, 
 ## Self-hosting
 
 Two deployment paths are supported: Docker Compose for a single machine, and Kamal for
-deploying to your own servers. Both run the published image `ghcr.io/plainprogrammer/collector`
+deploying to your own servers. Both run the published image `ghcr.io/plainprogrammer/wyrmshoard`
 (built from the `Dockerfile` in this repository for amd64 and arm64) and keep all data in SQLite
 on a persistent volume. `latest` is the newest release; `edge` follows `main`. Releases and their
 tags are described in `docs/releasing.md`.
@@ -158,16 +158,16 @@ the file and start it.
 | Variable                    | Required | Default               | Purpose                                                                                                                               |
 | --------------------------- | -------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `SECRET_KEY_BASE`           | yes      | none                  | Secret used to sign and encrypt sessions and cookies                                                                                  |
-| `COLLECTOR_PORT`            | no       | `3000`                | Host port the app is published on                                                                                                     |
-| `COLLECTOR_IMAGE`           | no       | `ghcr.io/plainprogrammer/collector:latest` | Image to run; set it to a tag such as `ghcr.io/plainprogrammer/collector:0.1` to pin a release, or to a locally built image |
-| `COLLECTOR_MTG_LANGUAGES`   | no       | English only          | Extra card languages, e.g. `ja,de` (see [Card catalog](#card-catalog))                                                                |
-| `COLLECTOR_MTG_ART_MATCHING` | no       | off                   | `true` turns on art matching for the card scanner (see [Card catalog](#card-catalog))                                                 |
-| `COLLECTOR_PUBLIC_CATALOG`  | no       | off                   | `true` lets people who aren't signed in search the catalog and open card pages (see [Open catalog](#open-catalog))                   |
-| `COLLECTOR_CURRENCY`        | no       | `USD`                 | The currency a new account starts with for the price you paid: USD, CAD, AUD, NZD, EUR, GBP, CHF, SEK, NOK, DKK, PLN, CZK, JPY, CNY, KRW, SGD, HKD, BRL, MXN or ZAR |
-| `COLLECTOR_HTTPS`           | no       | `false`               | Set to `true` when Collector is served over HTTPS (secure cookies, redirect to HTTPS)                                                 |
-| `COLLECTOR_TRUSTED_PROXIES` | no       | Rails' private ranges | Extra reverse proxies (IPs or CIDRs, comma-separated) whose `X-Forwarded-For` is trusted                                              |
+| `WYRMS_HOARD_PORT`            | no       | `3000`                | Host port the app is published on                                                                                                     |
+| `WYRMS_HOARD_IMAGE`           | no       | `ghcr.io/plainprogrammer/wyrmshoard:latest` | Image to run; set it to a tag such as `ghcr.io/plainprogrammer/wyrmshoard:0.4` to pin a release, or to a locally built image |
+| `WYRMS_HOARD_MTG_LANGUAGES`   | no       | English only          | Extra card languages, e.g. `ja,de` (see [Card catalog](#card-catalog))                                                                |
+| `WYRMS_HOARD_MTG_ART_MATCHING` | no       | off                   | `true` turns on art matching for the card scanner (see [Card catalog](#card-catalog))                                                 |
+| `WYRMS_HOARD_PUBLIC_CATALOG`  | no       | off                   | `true` lets people who aren't signed in search the catalog and open card pages (see [Open catalog](#open-catalog))                   |
+| `WYRMS_HOARD_CURRENCY`        | no       | `USD`                 | The currency a new account starts with for the price you paid: USD, CAD, AUD, NZD, EUR, GBP, CHF, SEK, NOK, DKK, PLN, CZK, JPY, CNY, KRW, SGD, HKD, BRL, MXN or ZAR |
+| `WYRMS_HOARD_HTTPS`           | no       | `false`               | Set to `true` when Collector is served over HTTPS (secure cookies, redirect to HTTPS)                                                 |
+| `WYRMS_HOARD_TRUSTED_PROXIES` | no       | Rails' private ranges | Extra reverse proxies (IPs or CIDRs, comma-separated) whose `X-Forwarded-For` is trusted                                              |
 
-Each collector chooses their own currency from More → Currency (or Currency in the account menu); `COLLECTOR_CURRENCY` is only where a new account starts, and changing it later changes no existing account. Changing a currency converts nothing: prices keep their amounts and are shown with the new symbol. An unsupported code stops the app at boot, naming the setting.
+Each collector chooses their own currency from More → Currency (or Currency in the account menu); `WYRMS_HOARD_CURRENCY` is only where a new account starts, and changing it later changes no existing account. Changing a currency converts nothing: prices keep their amounts and are shown with the new symbol. An unsupported code stops the app at boot, naming the setting.
 
 Compose refuses to start without `SECRET_KEY_BASE`. Generate one with:
 
@@ -183,10 +183,10 @@ Set the variables in your shell or in a `.env` file next to `compose.yaml`, then
 docker compose up -d     # or: podman compose up -d
 ```
 
-The app is then available at `http://localhost:3000` (or your `COLLECTOR_PORT`).
+The app is then available at `http://localhost:3000` (or your `WYRMS_HOARD_PORT`).
 
 - **Data:** all five production SQLite databases live in the named volume
-  `collector_storage`, mounted at `/rails/storage`. Back it up with Collector's own command, not by copying
+  `wyrms_hoard_storage`, mounted at `/rails/storage`. Back it up with Collector's own command, not by copying
   the files of a running instance: see [Backup and restore](#backup-and-restore).
 - **Jobs:** Solid Queue runs inside the web process; no separate worker is needed.
 - **Health:** the container has a healthcheck on `/up`, and runs as a non-root user (uid 1000).
@@ -200,17 +200,17 @@ The app is then available at `http://localhost:3000` (or your `COLLECTOR_PORT`).
   log on the next start; a job that was running at that moment can be retried at `/admin/jobs`. A stop a few
   seconds after the app is ready is graceful.
 - **Building from source:** build the image in a checkout, passing the build facts the footer shows, then start
-  Compose with `COLLECTOR_IMAGE=collector:local`:
+  Compose with `WYRMS_HOARD_IMAGE=wyrms-hoard:local`:
 
   ```sh
-  docker build -t collector:local \
-    --build-arg COLLECTOR_VERSION=0.3.0-local \
-    --build-arg COLLECTOR_REVISION="$(git rev-parse HEAD)" \
-    --build-arg COLLECTOR_SOURCE_URL="https://github.com/you/collector/tree/$(git rev-parse HEAD)" .
+  docker build -t wyrms-hoard:local \
+    --build-arg WYRMS_HOARD_VERSION=0.4.0-local \
+    --build-arg WYRMS_HOARD_REVISION="$(git rev-parse HEAD)" \
+    --build-arg WYRMS_HOARD_SOURCE_URL="https://github.com/you/wyrmshoard/tree/$(git rev-parse HEAD)" .
   ```
 
-  `COLLECTOR_VERSION` is the version you choose to call the build. `COLLECTOR_REVISION` is the full 40-character
-  SHA of the commit you build from. `COLLECTOR_SOURCE_URL` is the `https` address where that commit's source can
+  `WYRMS_HOARD_VERSION` is the version you choose to call the build. `WYRMS_HOARD_REVISION` is the full 40-character
+  SHA of the commit you build from. `WYRMS_HOARD_SOURCE_URL` is the `https` address where that commit's source can
   be read; a fork passes its own repository's address, not `plainprogrammer`'s, so the footer's "source code"
   link offers the code that runs. An image built without them still runs, but its footer reads "unknown
   version" and `bin/image-smoke` fails it.
@@ -218,7 +218,7 @@ The app is then available at `http://localhost:3000` (or your `COLLECTOR_PORT`).
   which anyone who can reach the instance can open, signed in or not. It lists the gems, the OCR engine, the
   JavaScript, the fonts and the icons in the image with each one's licence text. The gems are read from the
   running image and the rest from `config/third_party_licences.yml`, so the list follows what the image holds.
-- **HTTPS:** the Compose setup serves plain HTTP. Signing in over plain HTTP sends your password unencrypted, which is only acceptable on a trusted private network. Put an HTTPS reverse proxy (for example Caddy, nginx, or Traefik) in front of it and set `COLLECTOR_HTTPS=true`.
+- **HTTPS:** the Compose setup serves plain HTTP. Signing in over plain HTTP sends your password unencrypted, which is only acceptable on a trusted private network. Put an HTTPS reverse proxy (for example Caddy, nginx, or Traefik) in front of it and set `WYRMS_HOARD_HTTPS=true`.
 - **Upload limit:** the app refuses a request body over 40 MB (Puma and Thruster), which is more than the largest export file it imports (32 MB). A reverse proxy in front may set a lower limit of its own; keep it at 40 MB or more.
 
 ### Kamal
@@ -239,19 +239,19 @@ Kamal (`bin/kamal`) deploys the same image to servers you control over SSH.
 
 To deploy an image you build yourself, change `image` and `registry` in `config/deploy.yml` to
 a registry you own, then run `bin/kamal deploy`. Never run a plain `bin/kamal deploy` with the
-registry set to `ghcr.io/plainprogrammer/collector`: it would push a single-architecture `latest`
+registry set to `ghcr.io/plainprogrammer/wyrmshoard`: it would push a single-architecture `latest`
 over the published image. Kamal builds that image through `builder:`, so give it the same build facts as
 "Building from source" does (`config/deploy.yml` is read through ERB; the stock file has a commented `args:`
 there), with your own repository's address:
 
 ```yaml
 args:
-  COLLECTOR_VERSION: 0.3.0-yourname
-  COLLECTOR_REVISION: "<%= %x(git rev-parse HEAD).strip %>"
-  COLLECTOR_SOURCE_URL: "https://github.com/you/collector/tree/<%= %x(git rev-parse HEAD).strip %>"
+  WYRMS_HOARD_VERSION: 0.4.0-yourname
+  WYRMS_HOARD_REVISION: "<%= %x(git rev-parse HEAD).strip %>"
+  WYRMS_HOARD_SOURCE_URL: "https://github.com/you/wyrmshoard/tree/<%= %x(git rev-parse HEAD).strip %>"
 ```
 
-Data is stored in the `collector_storage` volume (mounted at `/rails/storage`), and Solid
+Data is stored in the `wyrms_hoard_storage` volume (mounted at `/rails/storage`), and Solid
 Queue runs inside Puma (`SOLID_QUEUE_IN_PUMA`). How to back it up and restore it is in [Backup and restore](#backup-and-restore).
 
 ### Card scanner
@@ -268,13 +268,13 @@ Browsers only allow a live camera on HTTPS; that is the only part that needs it.
 only the photo picker works, and adding cards from photos works the same way.
 
 - **Docker Compose:** put an HTTPS reverse proxy in front of the app (see **HTTPS** under Docker Compose) and set
-  `COLLECTOR_HTTPS=true`.
+  `WYRMS_HOARD_HTTPS=true`.
 - **Kamal:** enable the proxy's certificate in `config/deploy.yml` (uncomment `ssl: true` under `proxy:` and set
-  your `host:`), and uncomment `COLLECTOR_HTTPS: true` under `env: clear:`.
+  your `host:`), and uncomment `WYRMS_HOARD_HTTPS: true` under `env: clear:`.
 
 ### Open catalog
 
-By default the catalog needs sign-in, like the rest of the app. Set `COLLECTOR_PUBLIC_CATALOG` to `true` (or `1`,
+By default the catalog needs sign-in, like the rest of the app. Set `WYRMS_HOARD_PUBLIC_CATALOG` to `true` (or `1`,
 `yes`, `on`) and people who aren't signed in can search the catalog, open a card's page and see all of a card's
 printings ("Show all N printings").
 Everything else still needs sign-in: collections, the card scanner, admin pages, and every add or change. A visitor's
@@ -285,8 +285,8 @@ It's off by default, and a hosted instance turns it on: for a paid hosted servic
 data it shows be publicly accessible, with search open to people who aren't signed in (research 016, ruling 27 in
 `docs/roadmap.md`).
 
-- **Docker Compose:** set `COLLECTOR_PUBLIC_CATALOG=true` in the environment you start Compose with.
-- **Kamal:** uncomment `COLLECTOR_PUBLIC_CATALOG: true` under `env: clear:` in `config/deploy.yml`.
+- **Docker Compose:** set `WYRMS_HOARD_PUBLIC_CATALOG=true` in the environment you start Compose with.
+- **Kamal:** uncomment `WYRMS_HOARD_PUBLIC_CATALOG: true` under `env: clear:` in `config/deploy.yml`.
 
 The setting is read at boot, so restart the app after changing it. Every search runs a name match against the whole
 catalog, limited only by the query's length (100 characters), so when you open the catalog, rate-limit requests at
@@ -296,12 +296,12 @@ your reverse proxy.
 
 Each person has their own account and collection. The first account is the admin: whoever signs up first, or whoever you create with the user command. The admin opens or closes sign-up and manages users under **Users and sign-up** in the avatar menu (or **More** on a phone).
 
-The user command sets a user's password, or creates an admin if no user has that email. It takes the password from `COLLECTOR_PASSWORD`, or asks for it when run in a terminal, or generates one and prints it once. Setting a password signs that user out everywhere.
+The user command sets a user's password, or creates an admin if no user has that email. It takes the password from `WYRMS_HOARD_PASSWORD`, or asks for it when run in a terminal, or generates one and prints it once. Setting a password signs that user out everywhere.
 
 ```sh
-bin/rails "collector:user[you@example.com]"                                                    # locally
-docker compose exec -e COLLECTOR_PASSWORD='…' web bin/rails "collector:user[you@example.com]"  # Docker Compose
-bin/kamal app exec -i "bin/rails 'collector:user[you@example.com]'"                           # Kamal
+bin/rails "wyrms_hoard:user[you@example.com]"                                                    # locally
+docker compose exec -e WYRMS_HOARD_PASSWORD='…' web bin/rails "wyrms_hoard:user[you@example.com]"  # Docker Compose
+bin/kamal app exec -i "bin/rails 'wyrms_hoard:user[you@example.com]'"                           # Kamal
 ```
 
 ### Upgrading to accounts
@@ -353,12 +353,12 @@ bin/rails "catalog:status[mtg]"   # Kamal: bin/kamal catalog-status
   (`config/recurring.yml`). A scheduled run is skipped when the same Scryfall file and
   language set were already applied (except once, after an upgrade that adds artwork ids); a manual run always applies. Only one refresh per
   collectible type runs at a time.
-- **Languages:** set `COLLECTOR_MTG_LANGUAGES` to a comma-separated, case-insensitive list of
+- **Languages:** set `WYRMS_HOARD_MTG_LANGUAGES` to a comma-separated, case-insensitive list of
   extra languages (for example `ja,de`). The default is English only, and English is always
   included. Accepted codes: `en es fr de it pt ja ko ru zhs zht he la grc ar sa ph qya`.
   Changes take effect at the next refresh. Printings in a language you remove are retired,
   not deleted. An unsupported code fails the refresh before anything is downloaded.
-- **Art matching (optional):** set `COLLECTOR_MTG_ART_MATCHING=true` and the card scanner also
+- **Art matching (optional):** set `WYRMS_HOARD_MTG_ART_MATCHING=true` and the card scanner also
   recognises a card by its artwork on live captures. It's off by default because the first
   build costs about 708 MB of downloads (one small image per artwork from Scryfall),
   about 2.6 hours of throttled fetching and then fingerprinting, and leaves an index of
@@ -405,12 +405,12 @@ Everything a collector owns, and the card catalog, is in one SQLite file on your
 | Made by | The collector, from the account menu or More | The operator, with a command on the host |
 | Holds | Profile, currency, locations and lots, keyed by the card source's ids | The primary and prices databases as they are |
 | Restores into | Any instance of a release that reads the file's format version (this one reads versions 1 to 3), even one with another catalog build; replaces that collector's lots and, for a version 2 file, locations | A new, empty instance of the same release or a newer one |
-| Doesn't hold | Passwords, other users, settings, the catalog | Secrets, `COLLECTOR_*` settings, queued jobs, the art index file, downloads |
+| Doesn't hold | Passwords, other users, settings, the catalog | Secrets, `WYRMS_HOARD_*` settings, queued jobs, the art index file, downloads |
 | Use it for | Moving a collection between instances, a collector's own safety copy, a file they can read ([Your data](#your-data)) | Recovering the instance after a failed disk, moving it to new hardware, a copy before an upgrade |
 
 ### What to keep outside the backup
 
-The backup holds no secret, so keep these yourself, apart from the backup file: `SECRET_KEY_BASE` (and, under Kamal, `RAILS_MASTER_KEY`), your `COLLECTOR_*` settings (each account's currency is in the database and restores with it; `COLLECTOR_CURRENCY` only sets where new accounts start), and your `compose.yaml` or `config/deploy.yml`. Nothing in the database is encrypted with the secrets, so **a lost or changed secret costs only the signed-in sessions**: everyone signs in again with their password.
+The backup holds no secret, so keep these yourself, apart from the backup file: `SECRET_KEY_BASE` (and, under Kamal, `RAILS_MASTER_KEY`), your `WYRMS_HOARD_*` settings (each account's currency is in the database and restores with it; `WYRMS_HOARD_CURRENCY` only sets where new accounts start), and your `compose.yaml` or `config/deploy.yml`. Nothing in the database is encrypted with the secrets, so **a lost or changed secret costs only the signed-in sessions**: everyone signs in again with their password.
 
 The file is **sensitive**: it holds every user's password hash and every collection. Collector writes it readable by its owner only; store it privately.
 
@@ -422,17 +422,17 @@ Run the command in the running container, with a directory the container's user 
 
 ```sh
 docker compose exec web bin/rails "backup:create[/tmp]"
-docker compose cp web:/tmp/collector-backup-20261021T142100Z.tar.gz .     # use the name the command printed
-docker compose exec web rm /tmp/collector-backup-20261021T142100Z.tar.gz
+docker compose cp web:/tmp/wyrms-hoard-backup-20261021T142100Z.tar.gz .     # use the name the command printed
+docker compose exec web rm /tmp/wyrms-hoard-backup-20261021T142100Z.tar.gz
 ```
 
 **Podman** (`podman compose` has no `cp`; the container's name differs by tool, so look it up):
 
 ```sh
 podman compose exec web bin/rails "backup:create[/tmp]"
-podman ps --format '{{.Names}}'                    # for example collector_web_1 under podman-compose, collector-web-1 under Compose v2
-podman cp collector_web_1:/tmp/collector-backup-20261021T142100Z.tar.gz .
-podman compose exec web rm /tmp/collector-backup-20261021T142100Z.tar.gz
+podman ps --format '{{.Names}}'                    # for example wyrmshoard_web_1 under podman-compose, wyrmshoard-web-1 under Compose v2
+podman cp wyrmshoard_web_1:/tmp/wyrms-hoard-backup-20261021T142100Z.tar.gz .
+podman compose exec web rm /tmp/wyrms-hoard-backup-20261021T142100Z.tar.gz
 ```
 
 **With a host directory instead** (Compose; no copy out): make the directory belong to uid 1000 once, then mount it for a one-off run. Rootless Podman shows a bind mount to the container as root-owned unless the mount has `:U` (`-v "$PWD/backups:/backups:U"`) or the container has `--userns=keep-id`.
@@ -442,14 +442,14 @@ mkdir backups && sudo chown 1000:1000 backups
 docker compose run --rm -v "$PWD/backups:/backups" web bin/rails "backup:create[/backups]"
 ```
 
-**Kamal:** the `backup` alias is already in `config/deploy.yml`; the directory it writes to is a volume you add once. First create the directory on the server, owned by uid 1000; only then uncomment the `/srv/collector-backups:/backups` line under `volumes:` and deploy. The line is commented out in the stock file because Docker creates a missing bind-mount directory owned by root, which the container's user (uid 1000) could not write to, and the alias would then refuse.
+**Kamal:** the `backup` alias is already in `config/deploy.yml`; the directory it writes to is a volume you add once. First create the directory on the server, owned by uid 1000; only then uncomment the `/srv/wyrms-hoard-backups:/backups` line under `volumes:` and deploy. The line is commented out in the stock file because Docker creates a missing bind-mount directory owned by root, which the container's user (uid 1000) could not write to, and the alias would then refuse.
 
 ```sh
-ssh root@192.168.0.1 'install -d -o 1000 -g 1000 /srv/collector-backups'
-# now uncomment the /srv/collector-backups:/backups line in config/deploy.yml, then:
-bin/kamal deploy --skip-push --version 0.1.0     # mounts the directory
+ssh root@192.168.0.1 'install -d -o 1000 -g 1000 /srv/wyrms-hoard-backups'
+# now uncomment the /srv/wyrms-hoard-backups:/backups line in config/deploy.yml, then:
+bin/kamal deploy --skip-push --version 0.4.0     # mounts the directory
 bin/kamal backup                                 # backup:create[/backups] in the running container
-scp root@192.168.0.1:/srv/collector-backups/collector-backup-20261021T142100Z.tar.gz .
+scp root@192.168.0.1:/srv/wyrms-hoard-backups/wyrms-hoard-backup-20261021T142100Z.tar.gz .
 ```
 
 The file is mode 0600 and owned by uid 1000 on the server; Kamal logs in as root by default (`ssh:` in `config/deploy.yml`), which can read it. Any other login needs `sudo`.
@@ -457,14 +457,14 @@ The file is mode 0600 and owned by uid 1000 on the server; Kamal logs in as root
 **When to back up:** before every upgrade, and at least daily for a collection that changes daily. From a host's cron, for example (02:17 every day, clear of Monday 03:00 to 05:00 in the container's time zone, UTC unless you set one, when the weekly catalog refresh writes the most and a backup would hold the database's write-ahead log back, and clear of 11:30 in the same time zone, when the daily price refresh starts writing the prices database, which a backup's read transaction holds back in the same way):
 
 ```cron
-17 2 * * * cd /srv/collector && docker compose run --rm -T -v /srv/collector-backups:/backups web bin/rails "backup:create[/backups]" >> /var/log/collector-backup.log 2>&1
+17 2 * * * cd /srv/wyrms-hoard && docker compose run --rm -T -v /srv/wyrms-hoard-backups:/backups web bin/rails "backup:create[/backups]" >> /var/log/wyrms-hoard-backup.log 2>&1
 ```
 
 Keep several, and delete old ones yourself.
 
 ### Restore
 
-A restore needs a **new, empty volume** and runs **before the instance's first start**, as a one-off command in a container of the image you will run. It refuses a volume that already holds a Collector database (or the `-wal`, `-shm` or `-journal` file of one, or the prices, queue, cache or cable database) and changes nothing: to restore over a running instance, restore onto a new volume and switch to it. It restores a backup taken by the same release or an older one, which the first start then migrates as any upgrade does; a backup from a newer release is refused. A backup made before prices existed restores too; the first start then creates an empty prices database. Use the image tag you run (`COLLECTOR_IMAGE`), and a release that has `backup:restore`.
+A restore needs a **new, empty volume** and runs **before the instance's first start**, as a one-off command in a container of the image you will run. It refuses a volume that already holds a Collector database (or the `-wal`, `-shm` or `-journal` file of one, or the prices, queue, cache or cable database) and changes nothing: to restore over a running instance, restore onto a new volume and switch to it. It restores a backup taken by the same release or an older one, which the first start then migrates as any upgrade does; a backup from a newer release is refused. A backup made before prices existed restores too; the first start then creates an empty prices database. Use the image tag you run (`WYRMS_HOARD_IMAGE`), and a release that has `backup:restore`.
 
 **If a restore was interrupted** (a power loss, a killed container), the volume may hold `production_prices.sqlite3` and no `production.sqlite3`. The next restore refuses it and says so, and **so does a start of Collector** (spec 086, issue [#375](https://github.com/plainprogrammer/Collector/issues/375)): the container exits with status 1 before it creates anything, and its log says what it found (the prices file and no primary database), why it stops (a start would create a blank primary and keep stale prices that no longer match its cards) and what to do. Remove the prices file and its `-wal`, `-shm` and `-journal` files (and any empty or broken `production.sqlite3`, or sidecar of it, that the message names), then restore again onto a volume that holds no other Collector database, or start blank, and run nothing else on the volume meanwhile.
 
@@ -474,29 +474,29 @@ A restore ends every session (everyone signs in again) and drops pending bulk-re
 
 ```sh
 docker compose up --no-start
-docker volume ls | grep collector_storage          # for example collector_collector_storage
+docker volume ls | grep wyrms_hoard_storage          # for example wyrmshoard_wyrms_hoard_storage
 ```
 
 Then get the file in readable by uid 1000, the preferred way (a host directory that belongs to uid 1000, mounted read-only):
 
 ```sh
 sudo install -d -o 1000 -g 1000 backups-in
-sudo cp collector-backup-20261021T142100Z.tar.gz backups-in/ && sudo chown 1000:1000 backups-in/collector-backup-20261021T142100Z.tar.gz
-docker run --rm -u 1000 -v collector_collector_storage:/rails/storage -v "$PWD/backups-in:/backups:ro" \
-  -e SECRET_KEY_BASE_DUMMY=1 ghcr.io/plainprogrammer/collector:0.1.0 \
-  bin/rails "backup:restore[/backups/collector-backup-20261021T142100Z.tar.gz]"
+sudo cp wyrms-hoard-backup-20261021T142100Z.tar.gz backups-in/ && sudo chown 1000:1000 backups-in/wyrms-hoard-backup-20261021T142100Z.tar.gz
+docker run --rm -u 1000 -v wyrmshoard_wyrms_hoard_storage:/rails/storage -v "$PWD/backups-in:/backups:ro" \
+  -e SECRET_KEY_BASE_DUMMY=1 ghcr.io/plainprogrammer/wyrmshoard:0.4.0 \
+  bin/rails "backup:restore[/backups/wyrms-hoard-backup-20261021T142100Z.tar.gz]"
 ```
 
 or, without a host directory (`docker cp` makes root-owned files, and uid 1000 can't give a file to itself, so one root one-off fixes the owner):
 
 ```sh
-docker create --name collector-restore -v collector_collector_storage:/rails/storage ghcr.io/plainprogrammer/collector:0.1.0
-docker cp collector-backup-20261021T142100Z.tar.gz collector-restore:/rails/storage/
-docker rm collector-restore
-docker run --rm -u 0 -v collector_collector_storage:/rails/storage ghcr.io/plainprogrammer/collector:0.1.0 \
-  chown 1000:1000 /rails/storage/collector-backup-20261021T142100Z.tar.gz
-docker run --rm -u 1000 -v collector_collector_storage:/rails/storage -e SECRET_KEY_BASE_DUMMY=1 ghcr.io/plainprogrammer/collector:0.1.0 \
-  bin/rails "backup:restore[/rails/storage/collector-backup-20261021T142100Z.tar.gz]"
+docker create --name wyrms-hoard-restore -v wyrmshoard_wyrms_hoard_storage:/rails/storage ghcr.io/plainprogrammer/wyrmshoard:0.4.0
+docker cp wyrms-hoard-backup-20261021T142100Z.tar.gz wyrms-hoard-restore:/rails/storage/
+docker rm wyrms-hoard-restore
+docker run --rm -u 0 -v wyrmshoard_wyrms_hoard_storage:/rails/storage ghcr.io/plainprogrammer/wyrmshoard:0.4.0 \
+  chown 1000:1000 /rails/storage/wyrms-hoard-backup-20261021T142100Z.tar.gz
+docker run --rm -u 1000 -v wyrmshoard_wyrms_hoard_storage:/rails/storage -e SECRET_KEY_BASE_DUMMY=1 ghcr.io/plainprogrammer/wyrmshoard:0.4.0 \
+  bin/rails "backup:restore[/rails/storage/wyrms-hoard-backup-20261021T142100Z.tar.gz]"
 ```
 
 (The restore never moves or deletes the file you give it; delete it from the volume yourself afterwards.) Then `docker compose up -d`. `SECRET_KEY_BASE_DUMMY=1` stands in for a secret: the restore reads none.
@@ -507,17 +507,17 @@ docker run --rm -u 1000 -v collector_collector_storage:/rails/storage -e SECRET_
 
 ```sh
 bin/kamal server bootstrap
-ssh root@192.168.0.1 'install -d -o 1000 -g 1000 /srv/collector-backups'    # a freshly bootstrapped server doesn't have it
-scp collector-backup-20261021T142100Z.tar.gz root@192.168.0.1:/srv/collector-backups/
-ssh root@192.168.0.1 'chown 1000:1000 /srv/collector-backups/collector-backup-20261021T142100Z.tar.gz && docker run --rm -u 1000 \
-  -v collector_storage:/rails/storage -v /srv/collector-backups:/backups:ro -e SECRET_KEY_BASE_DUMMY=1 \
-  ghcr.io/plainprogrammer/collector:0.1.0 bin/rails "backup:restore[/backups/collector-backup-20261021T142100Z.tar.gz]"'
-bin/kamal setup --skip-push --version 0.1.0
+ssh root@192.168.0.1 'install -d -o 1000 -g 1000 /srv/wyrms-hoard-backups'    # a freshly bootstrapped server doesn't have it
+scp wyrms-hoard-backup-20261021T142100Z.tar.gz root@192.168.0.1:/srv/wyrms-hoard-backups/
+ssh root@192.168.0.1 'chown 1000:1000 /srv/wyrms-hoard-backups/wyrms-hoard-backup-20261021T142100Z.tar.gz && docker run --rm -u 1000 \
+  -v wyrms_hoard_storage:/rails/storage -v /srv/wyrms-hoard-backups:/backups:ro -e SECRET_KEY_BASE_DUMMY=1 \
+  ghcr.io/plainprogrammer/wyrmshoard:0.4.0 bin/rails "backup:restore[/backups/wyrms-hoard-backup-20261021T142100Z.tar.gz]"'
+bin/kamal setup --skip-push --version 0.4.0
 ```
 
 Give the exact release as the tag: releases deploy by version, so no `latest` tag is on the server. This path is documented and its container command is tested in CI, but it hasn't been run through Kamal itself.
 
-**After a restore**, before you hand the instance back: compare the counts the command printed (accounts, users, lots) with what you expect; start it; sign in; with art matching on press **Build art index** (until then the admin catalog page reads "Index file missing" and `catalog:status` "Art matching: index file missing"); check your settings (`COLLECTOR_*`) and your secret.
+**After a restore**, before you hand the instance back: compare the counts the command printed (accounts, users, lots) with what you expect; start it; sign in; with art matching on press **Build art index** (until then the admin catalog page reads "Index file missing" and `catalog:status` "Art matching: index file missing"); check your settings (`WYRMS_HOARD_*`) and your secret.
 
 **A damaged, cut-short or wrong file is refused** with a plain message and the volume is left as it was: a file still being copied, a file from another tool, a collector's export (use **Import collection** for that), a backup of a newer release, a snapshot that fails SQLite's integrity or foreign-key check.
 

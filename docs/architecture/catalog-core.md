@@ -23,7 +23,7 @@ What the catalog is and what a visitor or collector sees of it: the collectible-
 - What the scanner does with the name index's candidates and with a collector line (`MTG::Reading`, `MTG::CollectorLine`, `MTG::CollectorNumber`), the artwork table and the art index, are **[scanner](scanner.md)**; so is its use of `Catalog::Entry.printed_as`, which finds the active printings with a set code (lowercased), number and language (spec 007 FR-4) (specs 007, 009, 011; ADRs 0003 for the scanner's use, 0006, 0007, 0012).
 - Sessions, `Current`, sign-up, the sign-in rate limit and the admin flag are **[tenancy and accounts](tenancy-and-accounts.md)** (spec 004 FR-2–FR-5). Passwords, the sign-in page and its form are theirs; this doc says only which catalog pages skip the sign-in requirement.
 - The patterns the pages are built from (`ItemTile`, `ItemPage`, `FilterBar`, the footer pattern, `VisitorHeader`) are the [design system](../design-system/README.md)'s (`docs/design-system/components/`).
-- What an export names about an entry (its type and source id) is **[data portability](data-portability.md)**; passing `COLLECTOR_PUBLIC_CATALOG` through Compose and Kamal is **[release and deploy](release-and-deploy.md)**.
+- What an export names about an entry (its type and source id) is **[data portability](data-portability.md)**; passing `WYRMS_HOARD_PUBLIC_CATALOG` through Compose and Kamal is **[release and deploy](release-and-deploy.md)**.
 - Where the `MTG` namespace and the source-adapter convention are written down is `.claude/rules/` and `.claude/memory/steering/conventions.md`, which stay their home; this doc links them and doesn't restate them (spec 002 FR-9, AC-9.4; spec 027 D2).
 
 ## Glossary
@@ -43,7 +43,7 @@ What the catalog is and what a visitor or collector sees of it: the collectible-
 - **Name index:** the names each identity is known by, folded to a key and searched by trigram, which the scanner's name matching reads (ADR 0003; spec 007 FR-5).
 - **Content notice:** the lines a type's source supplies for every page's footer: plain text with the phrases that link out and their `https` addresses (`Catalog::ContentNotice::Line`) (spec 018 Glossary, FR-1).
 - **Visitor / collector:** a visitor has no session; a collector is a signed-in user (`collector?`, `Current.user.present?`) (spec 023 Terms, FR-4).
-- **Open catalog:** the instance with `COLLECTOR_PUBLIC_CATALOG` on (spec 023 Terms). **Collection parts:** what a catalog page reads from the account: owned counts, the unowned marker, the add controls, the stats, "Your copies", "In decks" (spec 023 Terms; spec 073).
+- **Open catalog:** the instance with `WYRMS_HOARD_PUBLIC_CATALOG` on (spec 023 Terms). **Collection parts:** what a catalog page reads from the account: owned counts, the unowned marker, the add controls, the stats, "Your copies", "In decks" (spec 023 Terms; spec 073).
 - **Slot:** the 63:88 box a page reserves for a card image: the tile's (`c-tile__media`), the card page's (`c-item__image`, one per face) and the table thumbnail's (`c-table__thumb`). **Shown whole:** every pixel of the image is painted inside its slot, in its own proportions (spec 019 Terms).
 
 ## Invariants
@@ -99,7 +99,7 @@ The breadcrumb (Search, linking to a search by the card's name (no spec source),
 
 ### The open catalog: who gets which catalog page
 
-| `COLLECTOR_PUBLIC_CATALOG` | Request | Answer |
+| `WYRMS_HOARD_PUBLIC_CATALOG` | Request | Answer |
 |---|---|---|
 | off (the default) | A visitor | Redirect to sign in, then back to the page asked for (spec 023 AC-2.1; spec 004 FR-2) |
 | off | A collector | The page, as before the setting existed (spec 023 AC-2.2) |
@@ -194,7 +194,7 @@ A card image fits its slot with `object-fit: contain`, centred, at the largest s
 | `Catalog::Pagination::DECIMAL` | `/\A\d+\z/` | `app/models/catalog/pagination.rb` | What a page number may be: decimal digits only, so `010` is page 10 and `0x10`, `1_0`, `-1` are page 1 | spec 002 AC-1.14; [#204](https://github.com/plainprogrammer/Collector/issues/204) ruling 2 |
 | `Catalog::Entry::NUMBER_HAS_DIGITS_FIRST`, `NUMBER_VALUE` | `GLOB '[0-9]*'` test; `CAST(number AS INTEGER)` of it | `app/models/catalog/entry.rb` | The two order terms that put a collector number by its leading digits as a value, numbers without them last | [#204](https://github.com/plainprogrammer/Collector/issues/204) ruling 3 |
 | `Catalog::CardOverview::NEWEST` | 10 | `app/models/catalog/card_overview.rb` | Newest unowned printings the card page lists (the rest is [collection and lots](collection-and-lots.md)'s) | spec 004 AC-8.7 |
-| `Catalog::PUBLIC_ENV`, `Catalog::TRUE_VALUES` | `COLLECTOR_PUBLIC_CATALOG`; `1`, `true`, `yes`, `on` | `app/models/catalog.rb` | The one environment variable that opens the catalog, parsed as `COLLECTOR_MTG_ART_MATCHING` is | spec 023 decision 1, AC-1.1 |
+| `Catalog::PUBLIC_ENV`, `Catalog::TRUE_VALUES` | `WYRMS_HOARD_PUBLIC_CATALOG`; `1`, `true`, `yes`, `on` | `app/models/catalog.rb` | The one environment variable that opens the catalog, parsed as `WYRMS_HOARD_MTG_ART_MATCHING` is | spec 023 decision 1, AC-1.1 |
 | `MTG::Scryfall::Source::ALLOWED_HOSTS` | `scryfall.com`, `cards.scryfall.io`, `svgs.scryfall.io` | `app/models/mtg/scryfall/source.rb` | The only hosts an address may name to be rendered | spec 002 NFR Security |
 | `MTG::Scryfall::Mapper::KINDS` | `token`, `double_faced_token` → token; `emblem` → emblem; `art_series` → art card; `planar`, `scheme`, `vanguard` → other; any other layout → card | `app/models/mtg/scryfall/mapper.rb` | Classifies each layout; the layout-to-kind table is no spec's (see Decisions) | spec 002 FR-2, AC-7.10 |
 | `MTG::Scryfall::Mapper::FLAG_TAGS` | `full_art`, `textless`, `oversized`, `promo`, `variation` | `app/models/mtg/scryfall/mapper.rb` | The flags joined with promo types and frame effects into a printing's variant tags | spec 002 data model |
