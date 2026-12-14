@@ -10,3 +10,16 @@ Ruling: Wave 1 implementers run their own task's spec files and the specs that r
 Task T0: complete — commits f8efafe3..f8efafe3 — tests: 19 examples, 8 failures (the contract examples, as intended); baseline bin/ci green, 5279 examples, 12m32s
 Wave 0: complete — stubs and failing contract tests committed
 Wave 1: check — files disjoint: yes; deps earlier-wave: yes
+Task T1: complete — commits efef2c2b..efef2c2b — tests: ci_groups_spec 16 examples, 0 failures (parse gained its YARD summary at integration)
+Ruling: integrate Wave 1 tasks as they report rather than strictly in plan order — their files are disjoint, so order changes no result — cost if wrong: none beyond commit order
+Task T3: complete — commits 5c582122..5c582122 — tests: ci_lock_spec 4 examples, 0 failures
+Task T7: complete — commits c130db3f..c130db3f — tests: ci_worker_databases_spec 3 examples, 0 failures; no schema dumped (checked by hand)
+Ruling: an empty PARALLEL_TEST_PROCESSORS counts as unset — a shell's VAR= clears it, and the spec rejects only set values — cost if wrong: one line
+Task T2: complete — commits f2082d9d..f2082d9d — tests: ci_workers_spec 10 examples, 0 failures
+Task T4: complete — commits ddb2bac4..ddb2bac4 — tests: 8 touched spec files, 53 examples, 0 failures as worker 1 and worker 2 (implementer); re-run here after integration
+Ruling: lib/collector/setup_steps.rb ships in the image — bin/setup and its other helpers (dev_port, worktree_setup, libvips_check) are in the image, so leaving it out would break bin/setup there — cost if wrong: one small file in the image
+Task T6: complete — commits 77219fc5..77219fc5 — tests: setup_steps, project_config and worktree_setup specs, 40 examples, 0 failures (implementer)
+Ruling: CiWorkerRun raises on an empty group — RSpec given no files runs the whole suite (seen by the T5 implementer) — cost if wrong: none, CiWorkers.groups never yields one
+Task T5: complete — commits 867d6af1..867d6af1 — tests: ci_worker_run_spec 9 examples, 0 failures
+Wave 1: complete — bin/ci green, 5322 examples, 0 failures, 12m54s (serial; config/ci.rb not yet rewired)
+Wave 2: check — files disjoint: yes (T8 config/ci.rb, ci_definition_spec, .dockerignore; T9 workflows, image_publishing_spec, serial_workflow_spec); deps earlier-wave: yes
