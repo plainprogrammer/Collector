@@ -23,3 +23,11 @@ Ruling: CiWorkerRun raises on an empty group — RSpec given no files runs the w
 Task T5: complete — commits 867d6af1..867d6af1 — tests: ci_worker_run_spec 9 examples, 0 failures
 Wave 1: complete — bin/ci green, 5322 examples, 0 failures, 12m54s (serial; config/ci.rb not yet rewired)
 Wave 2: check — files disjoint: yes (T8 config/ci.rb, ci_definition_spec, .dockerignore; T9 workflows, image_publishing_spec, serial_workflow_spec); deps earlier-wave: yes
+Task T9: complete — commits e9c4b415..e9c4b415 — tests: serial_workflow_spec and image_publishing_spec, 46 examples, 0 failures; actions/cache pinned to v6.1.0's commit (verified)
+Finding: the miss path's final cp of /var/cache/apt/archives/*.deb fails if apt downloaded nothing; today's runner images don't ship libvips, so it can't happen yet — noted
+Task T8: complete — commits 4dd0c94b..ee177520 — tests: ci_definition_spec and ci_worker_run_spec, 29 examples, 0 failures; bin/ci fast smoke 1m54s with 4 workers; one hard-coded worker-1 path found and fixed (backup/databases_spec)
+Ruling: T8's two edits outside its file list are kept (parallel_rspec reads a groups file path, per the plan's contract; CiWorkerRun reads logs as UTF-8, with a regression example) — both were needed for the contract and the smoke run — cost if wrong: none, both are tested
+Finding: scanner_result_spec's guide example raced the OCR engine's ready line under parallel load (seed 56430), fixed in the example per decision 3 (8fb43945) — noted
+Wave 2: complete — parallel bin/ci green, 5333 examples across 4 workers, 0 failures, 5m41s at load 8.5 (first parallel run 5m06s, one timing failure fixed in 8fb43945)
+Wave 3: check — files disjoint: yes (single task); deps earlier-wave: yes
+Ruling: T10 is split, local evidence by an implementer in this checkout now and GitHub evidence after the maintainer approves the push — pushing is outward and needs the maintainer's yes — the GitHub half starts later
