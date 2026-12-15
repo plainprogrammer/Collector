@@ -46,3 +46,6 @@ Task T4.7: complete — commits 92ce6f97..92ce6f97 — tests: check_spec 41 exam
 Task T4.8: complete — commits 303d34a7..303d34a7 — tests: documents; 85 examples, 0 failures (export document, push_scope, design_system_files)
 Task T4.9: complete — commits cf9eff4a..275344c9 — tests: review SPEC-ALIGNED on its second pass; AC-7.8 scratch run failed as required; check 0.79 s; screenshots taken; distillation done; final bin/ci running
 Finding: one final bin/ci failed two scanner layout examples because the coordinator ran the screenshot spec on the same test database meanwhile; rerun alone, bin/ci on 27c15fe6 passed, 5345 examples, 0 failures — noted
+Task T5.1: complete — commits ee58f20b..ee58f20b — tests: anonymous pull of wyrmshoard:edge → 200 (no commit needed); #439 closed
+Task T5.2: complete — commits b9a2eef5..ee58f20b — tests: release run 49604536362 green on both architectures with the upgrade smoke from 0.3.0; tags 0.4.0, 0.4, latest, no 0; anonymous pull of 0.4.0 → 200; bin/image-smoke passed on the pulled image
+Finding: the old package's list kept before #471 was taken seven minutes before #470's edge was published, so the old package has three versions more than that list, all #470's edge; nothing after #471 — noted
