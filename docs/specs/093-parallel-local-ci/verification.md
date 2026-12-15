@@ -271,10 +271,11 @@ From a run's `run_started_at` to its `ci` job's `completed_at`.
 | attempt 3 | | red (`menu_tab_bar_clearance_spec.rb:420`, fixed in `a6fb405b`), warm | 201 s, not counted |
 | 49656480916 | `821c29c8` | green, warm | 205 s |
 | 49659318733 | `ecfcd3e2` | green, warm | 208 s |
-| **Median of the last three green runs** (237, 205, 208), the ones with the package install as merged | | | **208 s** |
-| Median of all eight green runs | | | 228.5 s |
+| 49665179779 | `a875739c` | green, cold (the first run with the corrected key) | 288 s |
+| **Median of the last three green runs** (205, 208, 288) | | | **208 s** |
+| Median of all nine green runs | | | 237 s |
 
-**Judged by the Goals' rule.** Target: at least 60 s faster. **Met**: 98 s faster by the last three runs (32 %), 77.5 s by all eight.
+**Judged by the Goals' rule.** Target: at least 60 s faster. **Met**: 98 s faster by the last three runs (32 %), 69 s by all nine (23 %). Runs vary, from 205 to 288 s. The slowest, 49665179779, waited for shard 4, whose tests took 247 s against 108 to 148 s in the others. The run-time log predicts an even split (147, 148, 148 and 150 s of examples) and the shard's four workers ended within 38 s of each other, so a slow runner is the likely cause, not the split.
 
 ## AC-5.5: the package cache and its stop rule
 
@@ -285,7 +286,8 @@ Cache restore plus install, in seconds per shard (shards 1 to 4), and each run's
 | Cold: 49431509080 attempt 1 | 33, 10, 23, 9 | 18.75 |
 | Cold: attempt 5 | 33, 10, 9, 9 | 15.25 |
 | Cold: attempt 6 | 16, 9, 18, 24 | 16.75 |
-| **Cold median** | | **16.75** |
+| Cold: 49665179779 (corrected key) | 7, 6, 14, 17 | 11 |
+| **Cold median (all four)** | | **16** |
 | Warm: 49438281113 attempt 1 | 10, 7, 8, 7 | 8 |
 | Warm: attempt 2 | 6, 6, 6, 6 | 6 |
 | Warm: attempt 3 | 5, 10, 9, 19 | 10.75 |
@@ -293,9 +295,9 @@ Cache restore plus install, in seconds per shard (shards 1 to 4), and each run's
 | Warm: 49659318733 | 7, 7, 5, 7 | 6.5 |
 | **Warm median (all five)** | | **8** |
 
-Warm is 8.75 s shorter, over the rule's 4 s, so **the cache stays**. Single shards vary a lot: 49656480916's shard 3 took 35 s to install with 0 B to download. Before `4c00c8d0` a hit still fetched every package, and the warm median was 10.25 s (attempts 2 to 4).
+Warm is 8 s shorter, over the rule's 4 s, so **the cache stays**. Single shards vary a lot: 49656480916's shard 3 took 35 s to install with 0 B to download. Before `4c00c8d0` a hit still fetched every package, and the warm median was 10.25 s (attempts 2 to 4).
 
-**The key.** All of these runs shared the key `apt-Linux---libvips-imagemagick`, with no runner image in it: `env.ImageOS` is empty in a workflow expression. `6e3fe473` reads both variables in a shell step, without which a new runner image would have kept the old image's packages.
+**The key.** All of these runs but the last cold one shared the key `apt-Linux---libvips-imagemagick`, with no runner image in it: `env.ImageOS` is empty in a workflow expression. `6e3fe473` reads both variables in a shell step, without which a new runner image would have kept the old image's packages. Run 49665179779 missed, installed from the mirror and saved `apt-Linux-ubuntu26-20261129.15.1-libvips-imagemagick`.
 
 ## AC-5.3: the install with a warm cache
 
