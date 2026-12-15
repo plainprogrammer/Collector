@@ -31,3 +31,9 @@ Finding: scanner_result_spec's guide example raced the OCR engine's ready line u
 Wave 2: complete — parallel bin/ci green, 5333 examples across 4 workers, 0 failures, 5m41s at load 8.5 (first parallel run 5m06s, one timing failure fixed in 8fb43945)
 Wave 3: check — files disjoint: yes (single task); deps earlier-wave: yes
 Ruling: T10 is split, local evidence by an implementer in this checkout now and GitHub evidence after the maintainer approves the push — pushing is outward and needs the maintainer's yes — the GitHub half starts later
+Finding: main's rename (spec 092, #471) landed mid-wave; merged in a92ca78e, this branch's files moved to lib/wyrms_hoard and WyrmsHoard; parallel bin/ci green after the merge, 5350 examples, 5m11s at load 16.6 — noted
+Ruling: AC-3.4 is met by the probe run 49430293153, red only on serial_workflow_spec's trigger guard, which caught the temporary push trigger — the AC asks for the run and its duration, not a green run — cost if wrong: one more 13-minute run
+Ruling: the run-time log is recorded at load 5.1 to 6.3, not under 4 — other sessions kept the machine above 4 and waiting had no end — cost if wrong: a less even split, fixed by a later re-record
+Ruling: AC-5.6's "every spec file" means every file that runs examples; the eight *_timing_spec.rb files are :timing only, excluded unless SCANNER_TIMING, and have no line — the logger can't record a file with no examples — cost if wrong: none, they run in no CI group
+Finding: scanner_measurement_spec's framing switch (a full reload) passed the 2 s wait on a cold GitHub shard (attempt 6, seed 34405); the replay passed three times locally, so timing; fixed with wait: 10 in 14ab2b6a — noted
+Finding: on a warm cache, apt given the .deb paths skipped the update but fetched all 14 packages from the mirror; fixed in 4c00c8d0 (copy into /var/cache/apt/archives, install by name); warm runs re-measured on the new head — noted
