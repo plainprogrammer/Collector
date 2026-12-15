@@ -64,7 +64,9 @@ jobs:
           key: apt-${{ runner.os }}-${{ env.ImageOS }}-${{ env.ImageVersion }}-libvips-imagemagick
 
       - name: Install libvips (Active Storage variants, ADR 0013) and ImageMagick (art matching's decoder, ADR 0012)
-        # A cache hit installs the cached packages; if that fails, or on a miss, install from the mirror. When the
+        # A cache hit puts the cached packages in apt's archive directory, where they count as downloaded, and installs by
+        # name with the runner's own package lists (given the .deb paths instead, apt fetched them all from the mirror
+        # again); if that fails, or on a miss, install from the mirror. When the
         # runner's resolver can't resolve Ubuntu's mirrors, apt retries for about 13 minutes and every shard fails before
         # running an example (#306). Check the mirror first, fall back to public resolvers if it doesn't resolve, and fail
         # in seconds with a clear error if that doesn't help either. A working resolver is left alone.
@@ -72,7 +74,8 @@ jobs:
           CACHE_HIT: ${{ steps.apt-cache.outputs.cache-hit }}
         run: |
           if [ "$CACHE_HIT" = true ] && ls ~/apt-archives/*.deb > /dev/null 2>&1 \
-            && sudo apt-get install -y --no-install-recommends ~/apt-archives/*.deb; then
+            && sudo cp ~/apt-archives/*.deb /var/cache/apt/archives/ \
+            && sudo apt-get install -y --no-install-recommends libvips imagemagick; then
             exit 0
           fi
           mirror=azure.archive.ubuntu.com

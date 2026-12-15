@@ -29,8 +29,19 @@ RSpec.describe "Spec 093 workflows", type: :model do
 
       expect(cache.dig("with", "path")).to eq("~/apt-archives")
       expect(cache.dig("with", "key")).to eq("apt-${{ runner.os }}-${{ env.ImageOS }}-${{ env.ImageVersion }}-libvips-imagemagick")
-      expect(install["run"]).to include("apt-get install -y --no-install-recommends ~/apt-archives/*.deb", "getent hosts",
-        "apt-get update", "libvips imagemagick", "~/apt-archives")
+      expect(install["run"]).to include("getent hosts", "apt-get update", "libvips imagemagick", "~/apt-archives")
+    end
+
+    # Given the .deb paths, apt still fetched all 14 packages from the mirror (run 49431509080, attempt 2); placed in
+    # apt's own archive directory, they count as downloaded (AC-5.3).
+    it "installs a cache hit from apt's archive directory, by package name", :aggregate_failures do
+      install = job["steps"].find { |step| step["run"].to_s.include?("apt-get install") }
+      hit = install["run"][/\Aif .*?then\n/m]
+
+      expect(hit).to include("sudo cp ~/apt-archives/*.deb /var/cache/apt/archives/",
+        "apt-get install -y --no-install-recommends libvips imagemagick")
+      expect(hit).not_to include("apt-get update")
+      expect(install["run"]).not_to include("install -y --no-install-recommends ~/apt-archives/*.deb")
     end
   end
 
