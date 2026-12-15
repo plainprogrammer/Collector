@@ -51,3 +51,4 @@ Task T5.2: complete — commits b9a2eef5..ee58f20b — tests: release run 496045
 Finding: the old package's list kept before #471 was taken seven minutes before #470's edge was published, so the old package has three versions more than that list, all #470's edge; nothing after #471 — noted
 Task T5.3: complete — commits ee58f20b..ee58f20b — tests: the maintainer upgraded their TrueNAS Apps instance to 0.4.0 by the notes without issue (no commit needed); #440 and #433 closed
 Phase: execute — complete — 2026-12-15
+Finding: AC-5.5's live dry run, taken by the maintainer after #475, read the wyrmshoard package's 9 versions and selected none — noted
