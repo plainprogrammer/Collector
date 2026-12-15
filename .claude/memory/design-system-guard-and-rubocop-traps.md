@@ -5,7 +5,7 @@ metadata:
   type: reference
 ---
 
-`spec/design_system_files_spec.rb` finds a block of `app/assets/stylesheets/collector/additions.css` by its heading comment and counts the rules up to the next heading: "spec 019" appears once, "spec 021" once, the image-fit block has no "font", the untabbed-shell block has 3 rules. A rule added without its own heading is counted in the block above it.
+`spec/design_system_files_spec.rb` finds a block of `app/assets/stylesheets/wyrms_hoard/additions.css` by its heading comment and counts the rules up to the next heading: "spec 019" appears once, "spec 021" once, the image-fit block has no "font", the untabbed-shell block has 3 rules. A rule added without its own heading is counted in the block above it.
 
 **Why:** found while adding four blocks in spec 057 (grouped select, location cap, three-stat strip, header logo swap), each of which needed its own `(spec NNN …)` heading.
 

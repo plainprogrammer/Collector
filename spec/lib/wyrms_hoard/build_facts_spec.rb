@@ -19,20 +19,20 @@ RSpec.describe WyrmsHoard::BuildFacts, type: :model do
   describe ".read" do
     it "takes a release's facts as given (AC-2.1)", :aggregate_failures do
       facts = read("WYRMS_HOARD_VERSION" => "0.3.0", "WYRMS_HOARD_REVISION" => sha,
-        "WYRMS_HOARD_SOURCE_URL" => "https://github.com/plainprogrammer/Collector/tree/#{sha}")
+        "WYRMS_HOARD_SOURCE_URL" => "https://github.com/plainprogrammer/wyrmshoard/tree/#{sha}")
 
       expect([ facts.version, facts.revision, facts.short_revision ]).to eq([ "0.3.0", sha, "a9f6de7" ])
-      expect(facts.source_url).to eq("https://github.com/plainprogrammer/Collector/tree/#{sha}")
+      expect(facts.source_url).to eq("https://github.com/plainprogrammer/wyrmshoard/tree/#{sha}")
     end
 
     it "knows nothing, and links upstream, when nothing is given outside development (AC-2.4)" do
-      expect([ read.version, read.revision, read.source_url ]).to eq([ nil, nil, "https://github.com/plainprogrammer/Collector" ])
+      expect([ read.version, read.revision, read.source_url ]).to eq([ nil, nil, "https://github.com/plainprogrammer/wyrmshoard" ])
     end
 
     it "reads development and HEAD from git in development (AC-2.5)" do
       facts = read(rails_env: "development", git: -> { "#{sha}\n" })
 
-      expect([ facts.version, facts.revision, facts.source_url ]).to eq([ "development", sha, "https://github.com/plainprogrammer/Collector" ])
+      expect([ facts.version, facts.revision, facts.source_url ]).to eq([ "development", sha, "https://github.com/plainprogrammer/wyrmshoard" ])
     end
 
     it "keeps a given fact in development and asks git only for the revision it lacks (decision 4)", :aggregate_failures do
@@ -58,8 +58,8 @@ RSpec.describe WyrmsHoard::BuildFacts, type: :model do
     it "never raises, on a byte that isn't UTF-8 or an address URI can't parse (decision 6)", :aggregate_failures do
       facts = read("WYRMS_HOARD_VERSION" => "0.3.0\xFF", "WYRMS_HOARD_REVISION" => "\xFF" * 40, "WYRMS_HOARD_SOURCE_URL" => "https://\xFF")
 
-      expect([ facts.version, facts.revision, facts.source_url ]).to eq([ nil, nil, "https://github.com/plainprogrammer/Collector" ])
-      expect(read("WYRMS_HOARD_SOURCE_URL" => "https://exa mple.test/%zz").source_url).to eq("https://github.com/plainprogrammer/Collector")
+      expect([ facts.version, facts.revision, facts.source_url ]).to eq([ nil, nil, "https://github.com/plainprogrammer/wyrmshoard" ])
+      expect(read("WYRMS_HOARD_SOURCE_URL" => "https://exa mple.test/%zz").source_url).to eq("https://github.com/plainprogrammer/wyrmshoard")
     end
 
     it "drops a version that breaks the rule (AC-2.7)", :aggregate_failures do
@@ -78,7 +78,7 @@ RSpec.describe WyrmsHoard::BuildFacts, type: :model do
 
     it "links upstream for an address that isn't absolute https with a host (AC-2.9)", :aggregate_failures do
       [ "http://example.test/src", "javascript:alert(1)", "/src", "https://", "https:///x", "not a uri" ].each do |address|
-        expect(read("WYRMS_HOARD_SOURCE_URL" => address).source_url).to eq("https://github.com/plainprogrammer/Collector"), address
+        expect(read("WYRMS_HOARD_SOURCE_URL" => address).source_url).to eq("https://github.com/plainprogrammer/wyrmshoard"), address
       end
     end
 
@@ -94,10 +94,10 @@ RSpec.describe WyrmsHoard::BuildFacts, type: :model do
   describe "#licence_parts" do
     it "reads each row of decision 2's table", :aggregate_failures do
       tail = " is free software under the AGPL-3.0. Get the source code. Read the third-party licences."
-      expect(text(read("WYRMS_HOARD_VERSION" => "0.3.0", "WYRMS_HOARD_REVISION" => sha))).to eq("Collector 0.3.0 (a9f6de7)#{tail}")
-      expect(text(read("WYRMS_HOARD_VERSION" => "0.3.0"))).to eq("Collector 0.3.0#{tail}")
-      expect(text(read("WYRMS_HOARD_VERSION" => "bad version", "WYRMS_HOARD_REVISION" => sha))).to eq("Collector (unknown version, a9f6de7)#{tail}")
-      expect(text(read)).to eq("Collector (unknown version)#{tail}")
+      expect(text(read("WYRMS_HOARD_VERSION" => "0.3.0", "WYRMS_HOARD_REVISION" => sha))).to eq("Wyrm's Hoard 0.3.0 (a9f6de7)#{tail}")
+      expect(text(read("WYRMS_HOARD_VERSION" => "0.3.0"))).to eq("Wyrm's Hoard 0.3.0#{tail}")
+      expect(text(read("WYRMS_HOARD_VERSION" => "bad version", "WYRMS_HOARD_REVISION" => sha))).to eq("Wyrm's Hoard (unknown version, a9f6de7)#{tail}")
+      expect(text(read)).to eq("Wyrm's Hoard (unknown version)#{tail}")
     end
 
     it "puts its three links on the fixed words, whatever the version says (AC-1.4, AC-2.13, spec 087 AC-2.2)", :aggregate_failures do
@@ -105,7 +105,7 @@ RSpec.describe WyrmsHoard::BuildFacts, type: :model do
         facts = read("WYRMS_HOARD_VERSION" => version, "WYRMS_HOARD_REVISION" => sha, "WYRMS_HOARD_SOURCE_URL" => "https://example.test/src")
         expect(links(facts)).to eq([ [ "AGPL-3.0", "https://www.gnu.org/licenses/agpl-3.0.html" ], [ "source code", "https://example.test/src" ],
           [ "third-party licences", "/licences" ] ])
-        expect(facts.licence_parts.first).to eq([ "Collector #{version} (a9f6de7) is free software under the ", nil ])
+        expect(facts.licence_parts.first).to eq([ "Wyrm's Hoard #{version} (a9f6de7) is free software under the ", nil ])
       end
     end
   end
@@ -126,7 +126,7 @@ RSpec.describe WyrmsHoard::BuildFacts, type: :model do
       build_facts(version: " 0.3.0\n", revision: "A" * 40, source_url: "http://insecure.test")
 
       expect([ described_class.current.version, described_class.current.revision ]).to eq([ "0.3.0", "a" * 40 ])
-      expect(described_class.current.source_url).to eq("https://github.com/plainprogrammer/Collector")
+      expect(described_class.current.source_url).to eq("https://github.com/plainprogrammer/wyrmshoard")
     end
 
     it "puts the boot reading back (the suite's after hook)" do

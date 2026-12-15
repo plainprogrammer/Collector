@@ -10,7 +10,13 @@ RSpec.describe "App shell", type: :request do
     # link_to writes its html options before href.
     expect(nav).to include(%(aria-current="page" href="#{catalog_entries_path}">Search</a>))
     expect(nav.scan('aria-current="page"').size).to eq(1)
-    expect(response.body).to include('aria-label="Account: james"', ">J<", "Sign out", 'aria-label="Collector home"')
+    expect(response.body).to include('aria-label="Account: james"', ">J<", "Sign out", 'aria-label="Wyrm&#39;s Hoard home"')
+  end
+
+  it "names the application in the head (spec 092 AC-6.1, AC-6.7)", :aggregate_failures do
+    get collection_path # the file signs in before each example; the sign-in page would redirect
+    expect(response.parsed_body.at("title").text).to end_with("Wyrm's Hoard")
+    expect(response.parsed_body.at('meta[name="application-name"]')["content"]).to eq("Wyrm's Hoard")
   end
 
   it "shows the tab bar with Collection, Search and More, marking the current section", :aggregate_failures do

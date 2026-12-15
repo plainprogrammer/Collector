@@ -208,7 +208,7 @@ RSpec.describe WyrmsHoard::Backup::Create, :backup, :committed do
 
     unless Process.uid.zero?
       locked = scratch("locked").tap { it.chmod(0o500) }
-      expect(refusal_of { run(into: locked) }.problem).to eq("#{locked} isn't writable by the user Collector runs as (uid #{Process.uid}).")
+      expect(refusal_of { run(into: locked) }.problem).to eq("#{locked} isn't writable by the user Wyrm's Hoard runs as (uid #{Process.uid}).")
       expect(locked.children).to be_empty
     end
 
@@ -268,7 +268,7 @@ RSpec.describe WyrmsHoard::Backup::Create, :backup, :committed do
       refusal = refusal_of { run(prices_source: missing) }
 
       expect(refusal.problem).to eq("There is no prices database at #{missing}.")
-      expect(refusal.advice).to eq("Start Collector once on this release, which creates it, then run this again.")
+      expect(refusal.advice).to eq("Start Wyrm's Hoard once on this release, which creates it, then run this again.")
       expect([ missing.exist?, directory.children ]).to eq([ false, [] ])
     end
 

@@ -4,7 +4,7 @@ module WyrmsHoard
     # with SQLite3::Database and never Active Record: the Rails adapter sets journal_mode WAL on every connection, which
     # would convert the file and leave -wal and -shm beside it (decision 6, research.md 4). No open creates a missing file.
     class Snapshot
-      Damaged = Class.new(StandardError) # the file can't be read as a sound Collector database
+      Damaged = Class.new(StandardError) # the file can't be read as a sound Wyrm's Hoard database
 
       # Raised by {#verify!} when the file's foreign-key check finds rows that point at nothing; +count+ is the number of
       # rows (not of broken keys), so the refusal can say how many.

@@ -1,9 +1,9 @@
 ---
 name: wyrms-hoard-design-system
-description: Collector's design system (tokens, c- CSS components, page patterns, voice). Use before building or changing any view, partial, ViewComponent, stylesheet or UI copy in this app.
+description: Wyrm's Hoard's design system (tokens, c- CSS components, page patterns, voice). Use before building or changing any view, partial, ViewComponent, stylesheet or UI copy in this app.
 ---
 
-# Collector design system
+# Wyrm's Hoard design system
 
 The design system lives in this repo. Read before writing UI:
 
@@ -19,7 +19,7 @@ Where things live:
 | Token CSS variables, `.type-*` text styles, `@font-face` | `app/assets/stylesheets/wyrms_hoard/tokens.css` |
 | Component classes (`c-*`) | `app/assets/stylesheets/wyrms_hoard/components.css` |
 | Fonts (self-hosted, OFL) | `app/assets/fonts/wyrms_hoard/` |
-| Logos | `app/assets/images/wyrms_hoard/` (`image_tag "wyrms_hoard/collector-mark.svg"`) |
+| Logos | `app/assets/images/wyrms_hoard/` (`image_tag "wyrms_hoard/wyrms-hoard-mark.svg"`) |
 
 The docs say `components/bundle.css` and `fonts/`; in this repo those are `app/assets/stylesheets/wyrms_hoard/components.css` and `app/assets/fonts/wyrms_hoard/`.
 

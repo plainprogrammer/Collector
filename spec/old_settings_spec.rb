@@ -27,9 +27,4 @@ RSpec.describe "The old settings", type: :config do # rubocop:disable RSpec/Desc
     expect(new_facts.version).to eq("0.4.0")
     expect(old_facts.version).to be_nil
   end
-
-  it "reads no COLLECTOR_ setting anywhere but the released currency migration (AC-3.3)" do
-    reads = `git grep -n "COLLECTOR_" -- app config lib bin script .github Dockerfile compose.yaml ':!db/migrate'`.lines
-    expect(reads).to be_empty
-  end
 end

@@ -110,6 +110,16 @@ RSpec.describe "The CI definition", type: :config do # rubocop:disable RSpec/Des
     end
   end
 
+  it "runs the old-name check in bin/ci checks, directly after the licence check and not with the RSpec group (spec 092 AC-7.8)", :aggregate_failures do
+    lines = Rails.root.join("config/ci.rb").readlines(chomp: true).map(&:strip)
+    licences = lines.index('step "Licences: dependencies are under allowed licences", "bin/rails licences:check"')
+    check = lines.index('step "Names: the old name stays out", "ruby script/old_name/check.rb"')
+    guarded = lines.index("if run_checks")
+
+    expect(check).to eq(licences + 1)
+    expect(check).to be < lines.each_index.find { |i| i > guarded && lines[i] == "end" }
+  end
+
   it "lets a session run bin/ci and its groups without a permission prompt (AC-1.8)" do
     allowed = JSON.parse(Rails.root.join(".claude/settings.json").read).dig("permissions", "allow")
 

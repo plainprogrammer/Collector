@@ -2,11 +2,11 @@
 
 **Decided:** 2026-10-11, by the maintainer, in a planning interview. **Amended:** 2026-11-13 (rulings 42 to 47: households and the hosted-service features move into 1.0). The rulings behind each line are in the [roadmap's decision log](roadmap.md#decision-log).
 
-This document says what Collector is being built towards and the rules every future spec is checked against. It builds on the [foundation](../.claude/memory/foundation.md) (mission and principles) and doesn't replace it. The [roadmap](roadmap.md) says what is built in which order.
+This document says what Wyrm's Hoard is being built towards and the rules every future spec is checked against. It builds on the [foundation](../.claude/memory/foundation.md) (mission and principles) and doesn't replace it. The [roadmap](roadmap.md) says what is built in which order.
 
 ## Goal
 
-Collector holds the maintainer's and their family's real collection on an instance the maintainer runs, and nothing about how it is built rules out offering it as a hosted service later.
+Wyrm's Hoard holds the maintainer's and their family's real collection on an instance the maintainer runs, and nothing about how it is built rules out offering it as a hosted service later.
 
 A hosted offering is an outcome the maintainer wants soon. Its features are built in 1.0 (ruling 45); opening it to customers isn't part of the 1.0 test.
 

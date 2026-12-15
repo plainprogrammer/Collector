@@ -67,6 +67,6 @@ class User < ApplicationRecord
     def remove_an_empty_household = @leaving_household&.destroy
 
     def keeps_an_admin
-      errors.add(:admin, "can't be removed: Collector needs at least one admin.") if User.admins.where.not(id:).none?
+      errors.add(:admin, "can't be removed: Wyrm's Hoard needs at least one admin.") if User.admins.where.not(id:).none?
     end
 end

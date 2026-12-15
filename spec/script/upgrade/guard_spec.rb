@@ -75,7 +75,7 @@ RSpec.describe Upgrade::Guard, :git_sandbox, :upgrade do
 
   it "fails saying to fetch tags when the checkout has a remote and no tags (AC-8.5)", :aggregate_failures do
     build_history(dir, "work" => { first => "a\n" })
-    git!(dir, "remote", "add", "origin", "https://example.invalid/collector.git")
+    git!(dir, "remote", "add", "origin", "https://example.invalid/wyrmshoard.git")
     expect(guard).not_to be_ok
     expect(guard.lines.join).to match(/fetch/i)
   end

@@ -1,6 +1,6 @@
 # Data portability
 
-How a collector's collection leaves and enters Collector: the export format, the export download, the import preview and the apply, and how they relate to an instance backup. This is the current truth; the specs it distils record what each feature promised when it shipped (see Sources and the [specs index](../specs/README.md)). The format itself is defined by [`docs/export-format/README.md`](../export-format/README.md) with `v1.schema.json` to `v4.schema.json` and `examples/` beside it; this doc points to it and does not restate the schema.
+How a collector's collection leaves and enters Wyrm's Hoard: the export format, the export download, the import preview and the apply, and how they relate to an instance backup. This is the current truth; the specs it distils record what each feature promised when it shipped (see Sources and the [specs index](../specs/README.md)). The format itself is defined by [`docs/export-format/README.md`](../export-format/README.md) with `v1.schema.json` to `v4.schema.json` and `examples/` beside it; this doc points to it and does not restate the schema.
 
 ## Scope
 
@@ -87,11 +87,11 @@ The checks run in this order and the first that applies refuses the whole file (
 | 1 | No file, empty, or not an upload | `no_file` | "Choose an export file to preview." |
 | 2 | Over `MAX_BYTES`, refused before parsing | `too_large` | larger than 32 MB |
 | 3 | Not UTF-8, not JSON, a byte order mark, or an object with a key twice | `not_utf8`, `not_json` | "isn't readable JSON" |
-| 4 | Not an object; `format` missing or not `collector-export` | `type`, `required`, `const` | "isn't a Collector export" |
+| 4 | Not an object; `format` missing or not `collector-export` | `type`, `required`, `const` | "isn't a Wyrm's Hoard export" |
 | 5 | `format_version` missing, or not a whole number of at least 1 | `required`, `const` | "doesn't say which version" |
 | 6 | `format_version` higher than 4 (`5` or `5.0`) | `newer_version` | "written by a newer version … This instance reads version 4." |
 | 7 | A schema problem outside `/lots/<row>` and, from version 4, `/proxies/<row>` (header, profile, currency form, `lots`, from version 2 `locations`, from version 4 `decks` and `proxies` (a missing or non-list `proxies` refuses the file), including `duplicate_location`, `maxItems` and, from version 4, `too_many_locations` at `/decks`), or `exported_at` not a real moment; a name of `locations` (version 2 on) or of a deck (version 4) whose NFC form is over 60 code points | the keyword, `duplicate_location`, `too_many_locations`, `not_a_time`, `maxLength` | "isn't a well-formed export: `<field>` …", naming the first such field in document order |
-| 8 | `currency` well-formed but not one of the 20 codes `WyrmsHoard::Currency::SYMBOLS` knows | `unsupported_currency` | "Collector can't show prices in XYZ." (spec 038 decision 7, AC-6.6) |
+| 8 | `currency` well-formed but not one of the 20 codes `WyrmsHoard::Currency::SYMBOLS` knows | `unsupported_currency` | "Wyrm's Hoard can't show prices in XYZ." (spec 038 decision 7, AC-6.6) |
 | 9 | Version 4: a deck whose `collectible_type` and `format` this instance doesn't register (the first, at `/decks/<i>/format`) | `unknown_format` | "This instance doesn't know the format “<format>” of <type>." (spec 062 AC-6.11) |
 | 10 | Version 2 or 3: a place of the file with the comparison key of a held deck (the first, at `/locations/<i>`) | `deck_name_taken` | "A deck you have is called “<name>”, like a place in this file. Rename one of them and preview again." (spec 062 AC-7.4a) |
 | 11 | Version 2 or 3: the file's places and the held decks together over 500 | `too_many_with_decks` | "This file and your decks together would have more than 500 locations." (spec 062 AC-7.4b) |
@@ -283,6 +283,7 @@ Measured bars, not constants (recorded in each spec's `verification.md`): the ba
 - [Spec 081](../specs/081-prices-database-in-backup/spec.md): decision 4 and AC-3.2 (an export holds no price; prices are global data), and the backup's two databases in the export-versus-backup guidance.
 - Reference: [`docs/export-format/README.md`](../export-format/README.md).
 - Issues [#37](https://github.com/plainprogrammer/Collector/issues/37), [#38](https://github.com/plainprogrammer/Collector/issues/38), [#39](https://github.com/plainprogrammer/Collector/issues/39), [#40](https://github.com/plainprogrammer/Collector/issues/40), [#44](https://github.com/plainprogrammer/Collector/issues/44), [#45](https://github.com/plainprogrammer/Collector/issues/45), [#64](https://github.com/plainprogrammer/Collector/issues/64), [#49](https://github.com/plainprogrammer/Collector/issues/49) (spec 062).
+- [Spec 092](../specs/092-rename-to-wyrms-hoard/spec.md) (issue [#438](https://github.com/plainprogrammer/Collector/issues/438)): decision 2 as far as the import's and the preview's messages, the schema titles and the export's prose name Wyrm's Hoard (`collector-export`, `urn:collector:` and the file name stay, decision 4); supersedes 025 decision 10's table, 032's `contracts/api.md` message and `contracts/export-v3.md` title, 038 decision 7 and AC-6.6.
 
 ## Distillation log
 
@@ -298,3 +299,4 @@ Measured bars, not constants (recorded in each spec's `verification.md`): the ba
 | 2026-11-11 | Spec 068 (export format version 4 gains the required `proxies` list: the export, `duplicate_proxy` and the proxy rows, the plan's proxy outcomes, the fingerprint, the preview's Proxies sections, the apply's order and upsert, the confirmation and notice; an older file leaves proxies alone) | [#313](https://github.com/plainprogrammer/Collector/pull/313) |
 | 2026-11-13 | Spec 081 (decision 4, AC-3.2): an export holds no price; a backup holds the primary and prices databases | [#405](https://github.com/plainprogrammer/Collector/pull/405) |
 | 2026-11-13 | Spec 090 (the household's tables and columns are left out of the export, `households` is outside the guard, the format stays version 4; #380) | [#426](https://github.com/plainprogrammer/Collector/pull/426) |
+| 2026-12-14 | Spec 092 (the rename to Wyrm's Hoard: the import's and preview's messages, the schemas' titles and the export's prose name Wyrm's Hoard; `collector-export` and `urn:collector:` stay (decision 10)) | [#472](https://github.com/plainprogrammer/wyrmshoard/pull/472) |

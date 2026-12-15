@@ -37,7 +37,7 @@ One card in your collection, at desktop width: the card image, its rules text, w
 
 **Magic-specific rules**
 
-- Mana cost uses the `ManaCost` pips (Collector's own coloured circles with letters), never Wizards' mana symbols.
+- Mana cost uses the `ManaCost` pips (Wyrm's Hoard's own coloured circles with letters), never Wizards' mana symbols.
 - Rarity is a word (Common, Uncommon, Rare, Mythic), never a set symbol or a rarity colour.
 - Set codes and collector numbers are always `SET · number` in mono.
 - The category chip reads "Magic: The Gathering", not just "Trading cards", on a card's own page.

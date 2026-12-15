@@ -21,8 +21,8 @@ Facts verified while building spec 012 (2026-10-07/08):
 Verified while building spec 013 (2026-10-08):
 
 - **Tokens:** GitHub Packages accepts only classic personal access tokens, not fine-grained ones; deleting needs `read:packages` and `delete:packages`. `GITHUB_TOKEN` deletion of a package the repo's workflow published is documented as public preview (live check owed, see [[spec-012-followups]]).
-- **Packages API:** `GITHUB_TOKEN` acts as `github-actions[bot]`, so use `/users/plainprogrammer/packages/container/collector/versions`, not `/user/packages/…`. Its `Link: rel="next"` points at `/user/{id}/…`; page with `?per_page=100&page=N` until a short page instead. The API needs auth even for a public package.
-- **Registry reads:** an anonymous pull token (`ghcr.io/token?scope=repository:plainprogrammer/collector:pull`) reads any version, tagged or not, by digest. GHCR answers 404 `MANIFEST_UNKNOWN` to GET or HEAD unless `Accept` names the manifest's media type (send all four: OCI index/manifest, Docker list/manifest). Index entries can list arm64 before amd64.
+- **Packages API:** `GITHUB_TOKEN` acts as `github-actions[bot]`, so use `/users/plainprogrammer/packages/container/wyrmshoard/versions`, not `/user/packages/…`. Its `Link: rel="next"` points at `/user/{id}/…`; page with `?per_page=100&page=N` until a short page instead. The API needs auth even for a public package.
+- **Registry reads:** an anonymous pull token (`ghcr.io/token?scope=repository:plainprogrammer/wyrmshoard:pull`) reads any version, tagged or not, by digest. GHCR answers 404 `MANIFEST_UNKNOWN` to GET or HEAD unless `Accept` names the manifest's media type (send all four: OCI index/manifest, Docker list/manifest). Index entries can list arm64 before amd64.
 
 **How to apply:** check these before specifying or planning registry, CI or Kamal work. Related: [[spec-012-followups]].
 

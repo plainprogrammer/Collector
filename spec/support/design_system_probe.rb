@@ -58,4 +58,14 @@ module DesignSystemProbe
       return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height }
     JS
   end
+
+  # Which logo the header draws: whether the wordmark and the mark are displayed (spec 057 decision 19, spec 092 decision 14).
+  #
+  # @return [Hash{String => Boolean}] "wordmark" and "mark", each true when it is displayed; read in the page the driver is in
+  def logo
+    evaluate(<<~JS)
+      const shown = (selector) => getComputedStyle(document.querySelector(selector)).display !== "none"
+      return { wordmark: shown(".c-appbar__wordmark"), mark: shown(".c-appbar__mark") }
+    JS
+  end
 end

@@ -6,7 +6,14 @@ RSpec.describe "Design system files" do
   it "installs the export's stylesheets, fonts and logos", :aggregate_failures do
     %w[tokens components additions].each { |name| expect(root.join("app/assets/stylesheets/wyrms_hoard/#{name}.css")).to exist }
     expect(root.glob("app/assets/fonts/wyrms_hoard/*.woff2").size).to eq(4)
-    expect(root.glob("app/assets/images/wyrms_hoard/*.svg").size).to eq(4)
+    expect(root.glob("app/assets/images/wyrms_hoard/*.svg").size).to eq(2)
+    expect(root.glob("app/assets/images/wyrms_hoard/*.svg").map { it.basename.to_s }).to contain_exactly("wyrms-hoard-mark.svg", "wyrms-hoard-mark-reversed.svg")
+  end
+
+  it "names the application in the web app manifest (spec 092 AC-6.7)", :aggregate_failures, type: :config do
+    manifest = JSON.parse(ERB.new(Rails.root.join("app/views/pwa/manifest.json.erb").read).result)
+    expect(manifest["name"]).to eq("Wyrm's Hoard")
+    expect(manifest["description"]).to include("Wyrm's Hoard")
   end
 
   it "keeps colour literals and font families inside the design system directory" do

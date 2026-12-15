@@ -5,7 +5,7 @@
       <% if detail && local_assigns[:back_path] %>
         <%= link_to local_assigns[:back_path], class: "c-btn c-btn--ghost c-btn--icon c-appbar__back", "aria-label": "Back" do %><%= render "icons/back" %><% end %>
       <% end %>
-      <%= link_to root_path, class: "c-appbar__brand", "aria-label": "Collector home" do %>
+      <%= link_to root_path, class: "c-appbar__brand", "aria-label": "Wyrm's Hoard home" do %>
         <%= render "layouts/appbar_logos" %>
       <% end %>
       <nav class="c-appbar__nav" aria-label="Main">
@@ -39,7 +39,7 @@
       <% if detail && local_assigns[:back_path] %>
         <%= link_to local_assigns[:back_path], class: "c-btn c-btn--ghost c-btn--icon c-appbar__back", "aria-label": "Back" do %><%= render "icons/back" %><% end %>
       <% end %>
-      <%= link_to catalog_entries_path, class: "c-appbar__brand", "aria-label": "Collector search" do %>
+      <%= link_to catalog_entries_path, class: "c-appbar__brand", "aria-label": "Wyrm's Hoard search" do %>
         <%= render "layouts/appbar_logos" %>
       <% end %>
       <nav class="c-appbar__nav" aria-label="Main"><%= link_to "Search", catalog_entries_path, "aria-current": "page" %></nav>

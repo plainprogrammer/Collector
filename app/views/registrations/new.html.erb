@@ -1,7 +1,7 @@
-<% content_for :title, "Sign up · Collector" %>
+<% content_for :title, "Sign up · Wyrm's Hoard" %>
 <% content_for :appbar, render("layouts/brand_appbar") %>
 <main class="c-main c-auth">
-  <h1 class="c-pagehead__title"><%= @first_user ? "Set up Collector" : "Sign up" %></h1>
+  <h1 class="c-pagehead__title"><%= @first_user ? "Set up Wyrm's Hoard" : "Sign up" %></h1>
   <% if @registration.nil? || @registration.closed? %>
     <%= render "registrations/closed" %>
   <% else %>

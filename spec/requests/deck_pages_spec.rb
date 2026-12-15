@@ -26,7 +26,7 @@ RSpec.describe "Deck page", type: :request do
         get deck_path(deck)
 
         expect(response).to have_http_status(:ok)
-        expect(html.at_css("title").text).to eq("Izzet Tempo · Collector")
+        expect(html.at_css("title").text).to eq("Izzet Tempo · Wyrm's Hoard")
         expect(html.at_css("h1").text).to eq("Izzet Tempo")
         expect(html.at_css("header.c-appbar--detail")).to be_present
         expect(html.at_css("header a[aria-label='Back'][href='#{decks_path}']")).to be_present

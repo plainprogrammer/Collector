@@ -99,7 +99,7 @@ RSpec.describe "Image publishing files" do
       script = Rails.root.join("bin/image-smoke").read
       expect(script).to include(%(version="$(trim "$("$cli" exec "$name" printenv WYRMS_HOARD_VERSION 2>/dev/null || true)")"),
                                 %(revision="$(trim "$("$cli" exec "$name" printenv WYRMS_HOARD_REVISION 2>/dev/null || true)")"),
-                                %(grep -qF "Collector ${version} (${short}) is free software" <<<"$sign_in"))
+                                %(grep -qF "Wyrm&#39;s Hoard ${version} (${short}) is free software" <<<"$sign_in"))
       expect(script.scan("printenv").size).to eq(2) # the two named variables and nothing else
       expect(script).to include("WYRMS_HOARD_SOURCE_URL") # the failure message names all three build arguments
     end

@@ -32,3 +32,23 @@ Task T3.7: complete — commits 822c9877..822c9877 — tests: 130 examples, 0 fa
 Task T3.8: complete — commits 8bd67a7f..e5dac515 — tests: documents only; the coordinator corrected one citation (AC-3.8 → AC-3.8, AC-4.1 to AC-4.4)
 Finding: 038 and 084 index cells hold only the settings' criteria; their display-name criteria wait for pull request D — noted
 Task T3.9: complete — commits e5dac515..e5dac515 — tests: bin/ci passed, 5296 examples, 0 failures; upgrade-smoke OK from v0.3.0; Kamal and Compose notes run as written (notes in tmp/092/t39-notes.md); AC-5.1 and AC-5.5 wait for the merge
+Wave 4: check — files disjoint: no; deps earlier-wave: yes
+Ruling: Phase 4 (pull request D, #438) runs its three implementers one at a time, in place on 092-rename-display-name (T4.1-T4.3, then T4.4-T4.6, then T4.7-T4.8); the coordinator runs T4.9 — T4.4 to T4.7 work from the worklist T4.2's check writes, and the check's real-tree example is pending until T4.7 — wall time only
+Task T4.1: complete — commits 49d850ef..49d850ef — tests: red, LoadError
+Task T4.2: complete — commits 80249ef8..80249ef8 — tests: 45 examples, 0 failures, 1 pending (real tree until T4.7); worklist 226 findings
+Task T4.3: complete — commits d0d56d19..d0d56d19 — tests: ci_definition_spec 16 examples, 0 failures (step 6 is the coordinator's, in T4.9)
+Task T4.4: complete — commits 5ff9a5b9..5ff9a5b9 — tests: red as planned
+Task T4.5: complete — commits b42ae920..b42ae920 — tests: T4.4 specs green but links and User-Agents
+Ruling: T4.6's swap rule keeps :has(.c-appbar__nav > :nth-child(2)) instead of dropping :has — four links at 640px don't fit (five fit from 737px, mark and text 180.57px, S = 762), and the plan's 'drop :has' would also swap the brand app bar and the visitor's one-link header at 640px, which AC-6.3 forbids; the spec is the authority — 057 AC-1.6 is superseded in full for two-or-more-link headers
+Task T4.6: complete — commits 1296252a..0e6eac55 — tests: 913 + 47 examples, 0 failures; check reports nothing left in code or agent instructions
+Finding: after #471 merged, ghcr.io/plainprogrammer/wyrmshoard:edge exists (sha-a60ebe6) and the package is already public and linked (AC-5.1; #439 nearly done); AC-5.5's live cleanup dry run needs the maintainer's token, so it is owed to the maintainer — noted
+Task T4.7: complete — commits 92ce6f97..92ce6f97 — tests: check_spec 41 examples, 0 failures, nothing pending; check prints its all-clear
+Task T4.8: complete — commits 303d34a7..303d34a7 — tests: documents; 85 examples, 0 failures (export document, push_scope, design_system_files)
+Task T4.9: complete — commits cf9eff4a..275344c9 — tests: review SPEC-ALIGNED on its second pass; AC-7.8 scratch run failed as required; check 0.79 s; screenshots taken; distillation done; final bin/ci running
+Finding: one final bin/ci failed two scanner layout examples because the coordinator ran the screenshot spec on the same test database meanwhile; rerun alone, bin/ci on 27c15fe6 passed, 5345 examples, 0 failures — noted
+Task T5.1: complete — commits ee58f20b..ee58f20b — tests: anonymous pull of wyrmshoard:edge → 200 (no commit needed); #439 closed
+Task T5.2: complete — commits b9a2eef5..ee58f20b — tests: release run 49604536362 green on both architectures with the upgrade smoke from 0.3.0; tags 0.4.0, 0.4, latest, no 0; anonymous pull of 0.4.0 → 200; bin/image-smoke passed on the pulled image
+Finding: the old package's list kept before #471 was taken seven minutes before #470's edge was published, so the old package has three versions more than that list, all #470's edge; nothing after #471 — noted
+Task T5.3: complete — commits ee58f20b..ee58f20b — tests: the maintainer upgraded their TrueNAS Apps instance to 0.4.0 by the notes without issue (no commit needed); #440 and #433 closed
+Phase: execute — complete — 2026-12-15
+Finding: AC-5.5's live dry run, taken by the maintainer after #475, read the wyrmshoard package's 9 versions and selected none — noted

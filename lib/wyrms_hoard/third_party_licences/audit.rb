@@ -56,7 +56,7 @@ module WyrmsHoard
       # @param ocr_digests [Array<String>] the SHA-256 of each pinned OCR package
       # @param pins [Array<Pin>] the importmap's explicit pins
       # @param pin_directories [Array<String>] the absolute directories `pin_all_from` pins
-      # @param app_javascript [String] the absolute path of Collector's own JavaScript, whose pins need no entry
+      # @param app_javascript [String] the absolute path of Wyrm's Hoard's own JavaScript, whose pins need no entry
       # @param font_files [Hash{String=>String}] a font file's path relative to `app/assets/fonts` to its SHA-256
       # @param icon_files [Array<String>] the file names under `app/views/icons`
       def initialize(manifest:, text_dir:, specs:, ocr_digests:, pins:, pin_directories:, app_javascript:, font_files:, icon_files:)

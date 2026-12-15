@@ -1,9 +1,9 @@
-# Collector Foundation
+# Wyrm's Hoard Foundation
 
 > Loaded every session. To amend, follow the Amendment Process below.
 
 ## Mission
-Collector is a self-hostable, multi-tenant web application for tracking collectibles, starting with Magic: The Gathering cards.
+Wyrm's Hoard is a self-hostable, multi-tenant web application for tracking collectibles, starting with Magic: The Gathering cards.
 
 ## Direction
 The goal, the 1.0 test and the rules each spec is checked against are in `docs/north-star.md`; the order of work is in `docs/roadmap.md`.

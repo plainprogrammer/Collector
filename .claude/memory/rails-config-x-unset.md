@@ -9,4 +9,4 @@ metadata:
 
 **Why:** spec 084's T1.2 example was green before `config/initializers/build_facts.rb` was written; the implementer noticed it, and `9f38fcdc` added the class check.
 
-**How to apply:** when a spec checks a value an initializer puts into `Rails.configuration.x` (the build facts, `public_catalog`, `default_currency`), also assert its class or a non-nil value (`expect(Collector::BuildFacts.current).to be_a(Collector::BuildFacts)`), and see it fail before the initializer exists.
+**How to apply:** when a spec checks a value an initializer puts into `Rails.configuration.x` (the build facts, `public_catalog`, `default_currency`), also assert its class or a non-nil value (`expect(WyrmsHoard::BuildFacts.current).to be_a(WyrmsHoard::BuildFacts)`), and see it fail before the initializer exists.
