@@ -45,19 +45,40 @@ RSpec.describe "Menus and the phone's tab bar", type: :system do
     expect(from_top ? box["top"] : box["bottom"]).to be_within(1).of(wanted), "the page can't scroll the trigger there"
   end
 
-  def open_menu(css, index = 0) = frame_run("d.querySelectorAll(#{css.to_json})[#{index}].click()")
+  # Clicks the trigger once its menu's controller has connected: a click before then opens the <details> with nothing listening
+  # for `toggle`, so the menu is never scrolled, and the example would judge a page that skipped the behaviour it tests.
+  def open_menu(css, index = 0)
+    connected = page.evaluate_async_script(<<~JS, css, index)
+      const [css, index, done] = arguments
+      const w = document.getElementById("narrow").contentWindow
+      const trigger = w.document.querySelectorAll(css)[index]
+      const details = trigger.closest("details[data-controller~='menu']")
+      const started = Date.now()
+      const tick = () => {
+        const ready = !details || w.Stimulus?.getControllerForElementAndIdentifier(details, "menu")
+        if (ready) { trigger.click(); done(true) } else if (Date.now() - started > 5000) done(false); else setTimeout(tick, 50)
+      }
+      tick()
+    JS
+    expect(connected).to be(true), "the menu's controller didn't connect within 5 s"
+  end
 
   def open_menus = frame_js("return d.querySelectorAll('details.c-menu[open]').length")
 
-  # Waits, without sleeping in Ruby, until the frame's scroll position has held for 300ms (a smooth scroll takes a moment
-  # and `toggle` fires a task after the click).
+  # Waits, without sleeping in Ruby, until the frame's scroll position has held for 300ms and for six rendered frames (a smooth
+  # scroll takes a moment and `toggle` fires a task after the click). A smooth scroll moves only when a frame renders, so on a
+  # busy machine 300ms with no frame isn't a settled page: counting frames keeps the wait from ending before the scroll starts.
+  # A hidden frame renders none, and there the 300ms alone decide.
   def settle
     page.evaluate_async_script(<<~JS)
       const done = arguments[arguments.length - 1]
       const w = document.getElementById("narrow").contentWindow
-      let last = null, same = 0
-      const tick = () => { if (w.scrollY === last) same += 1; else { same = 0; last = w.scrollY }
-        same >= 6 ? done(w.scrollY) : setTimeout(tick, 50) }
+      const hidden = w.document.visibilityState === "hidden"
+      let last = null, same = 0, frames = 0, framesAtMove = 0, finished = false
+      const count = () => { frames += 1; if (!finished) w.requestAnimationFrame(count) }
+      if (!hidden) w.requestAnimationFrame(count)
+      const tick = () => { if (w.scrollY === last) same += 1; else { same = 0; last = w.scrollY; framesAtMove = frames }
+        if (same >= 6 && (hidden || frames - framesAtMove >= 6)) { finished = true; done(w.scrollY) } else setTimeout(tick, 50) }
       tick()
     JS
   end
