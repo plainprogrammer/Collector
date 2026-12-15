@@ -1,4 +1,5 @@
 require "rails_helper"
+require "tmpdir"
 
 # The workflows' shape for spec 093: four workers per RSpec shard, the cached libvips and ImageMagick install, and the
 # weekly single-process run (decisions 7 and 8; AC-2.3, AC-3.3, AC-4.2, AC-5.3, AC-5.4). The workflow files are read as
@@ -28,8 +29,24 @@ RSpec.describe "Spec 093 workflows", type: :model do
       install = job["steps"].find { |step| step["run"].to_s.include?("apt-get install") }
 
       expect(cache.dig("with", "path")).to eq("~/apt-archives")
-      expect(cache.dig("with", "key")).to eq("apt-${{ runner.os }}-${{ env.ImageOS }}-${{ env.ImageVersion }}-libvips-imagemagick")
+      expect(cache.dig("with", "key")).to eq("apt-${{ runner.os }}-${{ steps.runner-image.outputs.name }}-libvips-imagemagick")
       expect(install["run"]).to include("getent hosts", "apt-get update", "libvips imagemagick", "~/apt-archives")
+    end
+
+    # The `env` context holds only what the workflow sets, so `env.ImageOS` is empty there and the key named no image (run
+    # 49659318733). The runner's variables are read in a shell, which stops the job when one is missing.
+    it "names the runner image in the cache key from the shell's variables, before the restore", :aggregate_failures do
+      image = job["steps"].index { |step| step["id"] == "runner-image" }
+      cache = job["steps"].index { |step| step["uses"].to_s.start_with?("actions/cache@") }
+
+      expect(image).to be < cache
+      Dir.mktmpdir do |dir|
+        output = File.join(dir, "output")
+        run = ->(env) { system(env.merge("GITHUB_OUTPUT" => output), "bash", "-e", "-c", job["steps"][image]["run"], err: File::NULL) }
+        expect(run.call("ImageOS" => "ubuntu24", "ImageVersion" => "20261201.1")).to be(true)
+        expect(File.read(output)).to eq("name=ubuntu24-20261201.1\n")
+        expect(run.call("ImageOS" => "ubuntu24", "ImageVersion" => nil)).to be(false)
+      end
     end
 
     # Given the .deb paths, apt still fetched all 14 packages from the mirror (run 49431509080, attempt 2); placed in
@@ -66,8 +83,11 @@ RSpec.describe "Spec 093 workflows", type: :model do
       expect(Rails.root.join(".github/workflows/serial.yml").read).not_to match(/docker|ghcr|bin\/kamal/i)
     end
 
-    it "uses the same pinned actions as ci.yml, with the same install step", :aggregate_failures do
+    it "uses the same pinned actions as ci.yml, with the same image, cache and install steps", :aggregate_failures do
       expect(pins(serial)).to all(satisfy { |action, sha| pins(ci)[action] == sha })
+      cache_steps = ->(steps) { steps.select { |step| %w[runner-image apt-cache].include?(step["id"]) } }
+      expect(cache_steps.call(job["steps"]).size).to eq(2)
+      expect(cache_steps.call(job["steps"])).to eq(cache_steps.call(ci.dig("jobs", "rspec", "steps")))
       expect(job["steps"].select { |step| step["run"].to_s.include?("apt-get install") })
         .to eq(ci.dig("jobs", "rspec", "steps").select { |step| step["run"].to_s.include?("apt-get install") })
     end

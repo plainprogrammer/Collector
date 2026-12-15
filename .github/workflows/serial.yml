@@ -26,13 +26,18 @@ jobs:
         with:
           bundler-cache: true
 
+      # A workflow's `env` context doesn't hold the runner's own variables, so the cache key gets the image from a shell.
+      - name: Name the runner image
+        id: runner-image
+        run: echo "name=${ImageOS:?}-${ImageVersion:?}" >> "$GITHUB_OUTPUT"
+
       # The downloaded .deb files are cached per runner image (spec 093 decision 8), so a hit installs without the mirror.
       - name: Restore the libvips and ImageMagick packages
         id: apt-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/apt-archives
-          key: apt-${{ runner.os }}-${{ env.ImageOS }}-${{ env.ImageVersion }}-libvips-imagemagick
+          key: apt-${{ runner.os }}-${{ steps.runner-image.outputs.name }}-libvips-imagemagick
 
       - name: Install libvips (Active Storage variants, ADR 0013) and ImageMagick (art matching's decoder, ADR 0012)
         # A cache hit puts the cached packages in apt's archive directory, where they count as downloaded, and installs by
