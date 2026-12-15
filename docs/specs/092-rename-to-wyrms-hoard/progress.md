@@ -49,3 +49,5 @@ Finding: one final bin/ci failed two scanner layout examples because the coordin
 Task T5.1: complete — commits ee58f20b..ee58f20b — tests: anonymous pull of wyrmshoard:edge → 200 (no commit needed); #439 closed
 Task T5.2: complete — commits b9a2eef5..ee58f20b — tests: release run 49604536362 green on both architectures with the upgrade smoke from 0.3.0; tags 0.4.0, 0.4, latest, no 0; anonymous pull of 0.4.0 → 200; bin/image-smoke passed on the pulled image
 Finding: the old package's list kept before #471 was taken seven minutes before #470's edge was published, so the old package has three versions more than that list, all #470's edge; nothing after #471 — noted
+Task T5.3: complete — commits ee58f20b..ee58f20b — tests: the maintainer upgraded their TrueNAS Apps instance to 0.4.0 by the notes without issue (no commit needed); #440 and #433 closed
+Phase: execute — complete — 2026-12-15

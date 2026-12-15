@@ -1,8 +1,8 @@
 # Verification: spec 092, rename the application to Wyrm's Hoard (#433)
 
-**Status:** pull requests A to D built and checked, and release 0.4.0 published (AC-5.6, AC-5.7); AC-5.8 is owed to
-the maintainer's instance upgrade (#440), and AC-5.5's live dry run to the maintainer. Evidence is from fresh runs
-between 2026-12-13 and 2026-12-15; the rulings made during the work are in [progress.md](progress.md).
+**Status:** pull requests A to D built and checked, release 0.4.0 published (AC-5.6, AC-5.7) and the maintainer's
+instance upgraded to it (AC-5.8); AC-5.5's live dry run is owed to the maintainer. Evidence is from fresh runs between
+2026-12-13 and 2026-12-15; the rulings made during the work are in [progress.md](progress.md).
 
 ## Implementation review
 
@@ -93,7 +93,7 @@ pull request D's merge (decision 18).
 | AC-5.5 | `spec/lib/wyrms_hoard/ghcr_cleanup_spec.rb` pins the three URLs to `wyrmshoard`. The live dry run (`GH_TOKEN="$(gh auth token)" bin/ghcr-cleanup`) is owed to the maintainer: it passes their token, which the agent was refused. |
 | AC-5.6 | T5.1, 2026-12-14, with no saved `ghcr.io` login: a pull token for `repository:plainprogrammer/wyrmshoard:pull` and a manifest request for `edge` → `200`. The package reports `visibility: public`, linked to `plainprogrammer/wyrmshoard`; #439 closed. |
 | AC-5.7 | T5.2, 2026-12-15. #474 named the 0.4.0 seed; the annotated tag `v0.4.0` is on its merge commit `ee58f20b`. The release run 49604536362 succeeded: `bin/ci`'s checks and four RSpec shards, both `Image` jobs, `Publish manifest list`. Each `Image` job's upgrade smoke: `OK: v0.3.0 (ghcr.io/plainprogrammer/collector@sha256:6c5b691d…) upgraded to ee58f20b2414; 28 tables compared`, and the image and backup smokes passed. (1) The package's tags include `0.4.0`, `0.4` and `latest`, and no `0`. (2) The anonymous request for `0.4.0` → `200`; its index lists `linux/amd64` and `linux/arm64`. (3) Pulled with no `ghcr.io` login, `bin/image-smoke ghcr.io/plainprogrammer/wyrmshoard:0.4.0` → `OK: … passed the smoke test`; the image's build facts are `WYRMS_HOARD_VERSION=0.4.0` and revision `ee58f20b…`, and its licence line reads `Wyrm's Hoard 0.4.0 (ee58f20) is free software under the …`. (4) The old package's list has 714 versions against the 711 kept before #471's merge: the three new ones (1767307346, 1767308901, 1767312145 `sha-0217e5c,edge`, created 22:28Z on 2026-12-14) are #470's `edge`, published seven minutes after the list was taken, as the plan has A and B publish to the old package. Nothing was added after #471, and `0.3,0.3.0,latest` is still on 1551648044 (ADR 0033 decision 3). |
-| AC-5.8 | Owed to the maintainer's instance upgrade (#440). |
+| AC-5.8 | T5.3, 2026-12-15. The maintainer upgraded their instance, a TrueNAS Apps install, from 0.3.0 to 0.4.0 by the 0.4.0 upgrade notes and reported: "I upgraded my TrueNAS Apps install to Wyrm's Hoard 0.4.0 without issue." No note was reported wrong, so no correction followed. #440 closed. |
 
 ### The upgrade notes, command by command (decision 17, AC-8.2)
 
