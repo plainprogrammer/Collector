@@ -45,3 +45,4 @@ Finding: after #471 merged, ghcr.io/plainprogrammer/wyrmshoard:edge exists (sha-
 Task T4.7: complete — commits 92ce6f97..92ce6f97 — tests: check_spec 41 examples, 0 failures, nothing pending; check prints its all-clear
 Task T4.8: complete — commits 303d34a7..303d34a7 — tests: documents; 85 examples, 0 failures (export document, push_scope, design_system_files)
 Task T4.9: complete — commits cf9eff4a..275344c9 — tests: review SPEC-ALIGNED on its second pass; AC-7.8 scratch run failed as required; check 0.79 s; screenshots taken; distillation done; final bin/ci running
+Finding: one final bin/ci failed two scanner layout examples because the coordinator ran the screenshot spec on the same test database meanwhile; rerun alone, bin/ci on 27c15fe6 passed, 5345 examples, 0 failures — noted

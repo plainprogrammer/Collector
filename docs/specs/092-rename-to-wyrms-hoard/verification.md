@@ -129,7 +129,7 @@ scratch host directory under the worktree; `chmod 0777` stood in for the notes' 
 
 | AC | Evidence |
 |---|---|
-| AC-7.1 | `ruby script/old_name/check.rb` → "The old name appears nowhere outside its exclusions (spec 092)." in 0.79 s (`time`: real 0.79, under the NFR's 5 s), under UTF-8 and, since `cf9eff4a`, under `LC_ALL=C`. |
+| AC-7.1 | `bin/ci` on `27c15fe6`, the final run: every step passed, "Names: the old name stays out" among them, and RSpec 5345 examples, 0 failures, 1 pending (an earlier run had two scanner layout failures from a test run overlapping it on the same database; the file alone passed, 19 examples, 0 failures). `ruby script/old_name/check.rb` → "The old name appears nowhere outside its exclusions (spec 092)." in 0.79 s (`time`: real 0.79, under the NFR's 5 s), under UTF-8 and, since `cf9eff4a`, under `LC_ALL=C`. |
 | AC-7.2 to AC-7.6 | `spec/script/old_name/check_spec.rb`, 41 examples, 0 failures, nothing pending. |
 | AC-7.7 | Read: `.claude/rules/testing.md`'s last line names the two exceptions. |
 | AC-7.8 | `spec/config/ci_definition_spec.rb`; and with `Set COLLECTOR_HTTPS.` appended to `CLAUDE.md` (in place, then restored), `bin/ci checks` failed at "Names: the old name stays out" with `CLAUDE.md:68: an environment variable`, every earlier step passing. |
