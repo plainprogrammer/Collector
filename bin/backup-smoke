@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke-tests backup and restore against a built Collector image (spec 030, AC-5.2): boots a container with a volume,
+# Smoke-tests backup and restore against a built Wyrm's Hoard image (spec 030, AC-5.2): boots a container with a volume,
 # seeds a catalog entry, an admin and a lot, backs it up while polling /up, throws the container and its volume away,
 # restores the file into a new volume the two documented ways (README, "Backup and restore"), and starts a second
 # container with a different SECRET_KEY_BASE: the databases are as a fresh instance's but the collection, the admin's
@@ -235,7 +235,7 @@ done
   || fail "spec 086 AC-4.1: the image started on a volume that holds a prices database and no primary (still running after $((attempts * 2)) s)"
 [ "$("$cli" inspect -f '{{.State.ExitCode}}' "$refused_name")" = "1" ] || fail "spec 086 AC-4.1: the refused start didn't exit with status 1"
 refused="$("$cli" logs "$refused_name" 2>&1)"
-grep -q "Collector did not start" <<<"$refused" && grep -q "production_prices.sqlite3" <<<"$refused" && grep -q "no primary database" <<<"$refused" \
+grep -q "Wyrm's Hoard did not start" <<<"$refused" && grep -q "production_prices.sqlite3" <<<"$refused" && grep -q "no primary database" <<<"$refused" \
   && grep -q "restore again" <<<"$refused" && grep -q "Nothing was changed" <<<"$refused" \
   || fail "spec 086 AC-4.1: the refusal didn't carry the message; it printed:"$'\n'"$refused"
 "$cli" rm -f "$refused_name" >/dev/null

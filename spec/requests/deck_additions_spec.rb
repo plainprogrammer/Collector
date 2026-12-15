@@ -21,7 +21,7 @@ RSpec.describe "Add to deck", type: :request do
         get new_catalog_entry_deck_addition_path(entry)
 
         expect(response).to have_http_status(:ok)
-        expect(html.at_css("title").text).to eq("Add Lightning Bolt to a deck · Collector")
+        expect(html.at_css("title").text).to eq("Add Lightning Bolt to a deck · Wyrm's Hoard")
         expect(html.at_css("h1").text).to eq("Add Lightning Bolt to a deck")
         expect(html.at_css("header.c-appbar--detail")).to be_present
         expect(html.at_css("main.c-decks")).to be_present

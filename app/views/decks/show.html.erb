@@ -1,4 +1,4 @@
-<% content_for :title, "#{@deck.name} · Collector" %>
+<% content_for :title, "#{@deck.name} · Wyrm's Hoard" %>
 <%# The results page isn't kept for Back: Back asks for the check again, so it never shows results from before an edit (spec 079 decision 7). %>
 <% content_for :head, tag.meta(name: "turbo-cache-control", content: "no-cache") if @check %>
 <%= render "layouts/appbar", section: :decks, detail: true, back_path: decks_path %>

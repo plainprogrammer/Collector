@@ -5,10 +5,11 @@
 **Created:** 2026-11-14
 **Last Updated:** 2026-11-14
 **Depends on:** nothing unshipped. It changes names fixed by shipped specs; they are listed under [Supersedes](#supersedes).
-**Branch:** `092-rename-to-wyrms-hoard` (the documents); each pull request of decision 1 has its own branch, and once pull request D's branch exists this line names it alone, as the one the distillation step reads as the feature's (decision 18)
+**Branch:** `092-rename-display-name`
 **Issues:** [#433](https://github.com/plainprogrammer/Collector/issues/433) (tracking), [#434](https://github.com/plainprogrammer/Collector/issues/434) to [#440](https://github.com/plainprogrammer/Collector/issues/440), [#445](https://github.com/plainprogrammer/Collector/issues/445) (the 1.0 milestone, housekeeping lane)
 **PRD:** [prd.md](prd.md) (approved by the maintainer, 2026-11-14, after five read-only reviews)
 **ADRs:** [0032](../../adr/0032-the-rename-is-a-clean-break.md) (the rename is a clean break), [0033](../../adr/0033-the-image-moves-to-a-new-package.md) (the image moves to a new package); both Accepted 2026-11-14
+**Frozen:** the current rules are in [`release-and-deploy.md`](../../architecture/release-and-deploy.md) and every other area doc for the names it gives (parts: all but the release's criteria, AC-5.6 to AC-5.8); see the [specs index](../README.md)
 
 ---
 

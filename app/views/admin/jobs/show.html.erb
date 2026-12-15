@@ -1,4 +1,4 @@
-<% content_for :title, "#{@job.class_name} · Jobs · Collector" %>
+<% content_for :title, "#{@job.class_name} · Jobs · Wyrm's Hoard" %>
 <%= render "layouts/appbar", section: nil, detail: true, back_path: admin_jobs_path %>
 <%= tag.main class: "c-main c-page", data: { controller: ("poll" if @live) } do %>
   <ol class="c-crumbs"><li><%= link_to "Jobs", admin_jobs_path %></li><li><%= @job.class_name %></li></ol>

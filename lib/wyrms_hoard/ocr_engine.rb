@@ -128,7 +128,7 @@ module WyrmsHoard
     def download(url, redirects: 3)
       uri = URI(url)
       response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: 10, read_timeout: 60) do |http|
-        http.get(uri.request_uri, "User-Agent" => "Collector OCR engine fetch")
+        http.get(uri.request_uri, "User-Agent" => "wyrms-hoard OCR engine fetch")
       end
       case response
       when Net::HTTPSuccess then response.body

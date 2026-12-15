@@ -9,7 +9,7 @@ Spec 015 was executed on 2026-10-10. PR #32 is a draft, mergeable, with GitHub C
 
 **Unchecked by the manual run:**
 - A graceful restart mid-refresh, where the queue re-queues the job by itself (the crash path was checked; see [[background-servers-via-task]]).
-- The art index section with `COLLECTOR_MTG_ART_MATCHING=true` (its first build is about 2.6 hours).
+- The art index section with `WYRMS_HOARD_MTG_ART_MATCHING=true` (its first build is about 2.6 hours).
 - Focus rings on the new pages.
 
 **For a later spec:**

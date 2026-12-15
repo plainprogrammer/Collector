@@ -30,17 +30,17 @@ module WyrmsHoard
         # @return [String]
         def report
           counts = manifest.counts
-          lines = [ "Restored #{File.basename(file)} into #{volume}.", "Taken #{manifest.taken_at} #{held_phrase} Compare these with what you expect before you start Collector." ]
+          lines = [ "Restored #{File.basename(file)} into #{volume}.", "Taken #{manifest.taken_at} #{held_phrase} Compare these with what you expect before you start Wyrm's Hoard." ]
           lines << "The backup holds no users: the first person to reach the restored instance becomes its admin." if counts.fetch("users").zero?
           lines << "Everyone signs in again, and pending bulk-removal Undos and selections are gone; no collection is lost."
-          lines << "Start Collector now. With art matching on, press Build art index on the admin catalog page to rebuild the scanner's art index."
+          lines << "Start Wyrm's Hoard now. With art matching on, press Build art index on the admin catalog page to rebuild the scanner's art index."
           lines.join("\n")
         end
 
         private
           def held_phrase
             counts = Backup.counts_phrase(manifest.counts)
-            return "at schema version #{manifest.schema_version}; it holds #{counts}. The backup holds no prices; Collector's first start creates an empty prices database." unless manifest.prices
+            return "at schema version #{manifest.schema_version}; it holds #{counts}. The backup holds no prices; Wyrm's Hoard's first start creates an empty prices database." unless manifest.prices
 
             "at schema version #{manifest.schema_version} (prices #{manifest.prices["schema_version"]}); it holds #{counts}; #{Backup.prices_phrase(manifest.prices["counts"])}."
           end
@@ -67,7 +67,7 @@ module WyrmsHoard
       # @raise [Refusal] when anything is wrong; the volume is then as it was
       def call
         volume = @databases.directory
-        raise Refusal.new("The storage directory #{volume} doesn't exist.", "Mount the volume where Collector expects it, then run this again.") unless volume.directory?
+        raise Refusal.new("The storage directory #{volume} doesn't exist.", "Mount the volume where Wyrm's Hoard expects it, then run this again.") unless volume.directory?
 
         refuse_unless_fresh
         raise Refusal.new("There is no file at #{@file}.", "Check the path as the container sees it; copy the backup in first.") unless @file.file?
@@ -127,25 +127,25 @@ module WyrmsHoard
         end
 
         def unreadable
-          Refusal.new("#{@file} can't be read by the user Collector runs as (uid #{Process.uid}).",
+          Refusal.new("#{@file} can't be read by the user Wyrm's Hoard runs as (uid #{Process.uid}).",
             "Give it to that user (chown 1000:1000), as the README's restore steps do, then run this again. Nothing was changed.")
         end
 
         def unwritable(volume)
-          Refusal.new("The volume at #{volume} isn't writable by the user Collector runs as (uid #{Process.uid}).",
+          Refusal.new("The volume at #{volume} isn't writable by the user Wyrm's Hoard runs as (uid #{Process.uid}).",
             "Give the volume to that user (chown 1000:1000), then run this again. Nothing was changed.")
         end
 
         # A volume that holds a prices file and no primary may be a killed restore's (spec 081 AC-5.9): the advice then says to
-        # remove the file, and that a start of Collector refuses the volume as it is (+WyrmsHoard::StartCheck+, spec 086 FR-4).
+        # remove the file, and that a start of Wyrm's Hoard refuses the volume as it is (+WyrmsHoard::StartCheck+, spec 086 FR-4).
         def not_fresh
           names = @databases.occupied.map { it.basename.to_s }
           prices = names.select { it.start_with?(@databases.prices.basename.to_s) } if @databases.prices
           advice = if prices.present? && names.none? { it.start_with?(@databases.primary.basename.to_s) }
             "It may be the prices database of a restore that stopped: remove #{@databases.prices.basename} and its -wal, -shm and -journal files, then restore again. " \
-              "Collector refuses to start on this volume as it is."
+              "Wyrm's Hoard refuses to start on this volume as it is."
           else
-            "Restore onto a new, empty volume and start Collector on that. Nothing was changed."
+            "Restore onto a new, empty volume and start Wyrm's Hoard on that. Nothing was changed."
           end
           Refusal.new("The volume at #{@databases.directory} isn't empty: it holds #{names.join(", ")}.", advice)
         end
@@ -206,7 +206,7 @@ module WyrmsHoard
           raise Snapshot::Damaged, "no migrations" if versions.empty?
           return if (versions - release_versions).empty?
 
-          raise Refusal.new("#{@file.basename} was taken by a newer release of Collector (#{label} #{versions.max_by(&:to_i)}; this release has #{release_versions.max_by(&:to_i)}).",
+          raise Refusal.new("#{@file.basename} was taken by a newer release of Wyrm's Hoard (#{label} #{versions.max_by(&:to_i)}; this release has #{release_versions.max_by(&:to_i)}).",
             "Restore it onto that release or a newer one.")
         end
 

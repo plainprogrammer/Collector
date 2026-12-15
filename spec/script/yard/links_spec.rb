@@ -32,8 +32,8 @@ RSpec.describe YardLinks::Rewriter, type: :model do # rubocop:disable RSpec/Spec
 
   it "sends a link to anything else to GitHub's main branch, keeping its fragment (AC-1.6)", :aggregate_failures do
     expect(rewrite("../releasing.md#what-each-trigger-publishes"))
-      .to eq("See [x](https://github.com/plainprogrammer/Collector/blob/main/docs/releasing.md#what-each-trigger-publishes).")
-    expect(rewrite("../design-system/")).to eq("See [x](https://github.com/plainprogrammer/Collector/tree/main/docs/design-system).")
+      .to eq("See [x](https://github.com/plainprogrammer/wyrmshoard/blob/main/docs/releasing.md#what-each-trigger-publishes).")
+    expect(rewrite("../design-system/")).to eq("See [x](https://github.com/plainprogrammer/wyrmshoard/tree/main/docs/design-system).")
   end
 
   it "leaves absolute URLs and in-page anchors alone", :aggregate_failures do

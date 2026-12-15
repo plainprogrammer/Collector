@@ -1,4 +1,4 @@
-Collector is a free, open-source catalog for physical collectibles — trading cards first, then comics and whatever the community adds. It is built for active collectors: people who play the cards they collect and read the comics they bag. Most instances are self-hosted by one hobbyist for themselves, their family and friends; some will be run by small shops for their community.
+Wyrm's Hoard is a free, open-source catalog for physical collectibles — trading cards first, then comics and whatever the community adds. It is built for active collectors: people who play the cards they collect and read the comics they bag. Most instances are self-hosted by one hobbyist for themselves, their family and friends; some will be run by small shops for their community.
 
 It should feel like a well-kept archive that gets used: warm paper, deep ink, one confident teal, and a flash of foil gold where something is special. Calm enough to scan several thousand rows, quick enough to update between games.
 
@@ -17,7 +17,7 @@ It should feel like a well-kept archive that gets used: warm paper, deep ink, on
 - Speak to the user as "you"; the app never says "we".
 - Numbers are facts: show counts and prices exactly ("3 of 4 owned", "$12.40"), never "lots" or "great value".
 - No emoji, no exclamation marks, no hype. Empty states say what to do next: "No cards in this binder yet. Search a set to start adding."
-- Never use a game's trademarks, set symbols, mana symbols or card-frame art as UI decoration. Card images appear only as the collected item itself. Mana costs use Collector's own `ManaCost` pips (coloured circles with a letter), never Wizards' symbols; rarity is a word.
+- Never use a game's trademarks, set symbols, mana symbols or card-frame art as UI decoration. Card images appear only as the collected item itself. Mana costs use Wyrm's Hoard's own `ManaCost` pips (coloured circles with a letter), never Wizards' symbols; rarity is a word.
 
 ## Color
 
@@ -36,7 +36,7 @@ It should feel like a well-kept archive that gets used: warm paper, deep ink, on
 - **Mana colours.** The `mana-*` colours are data colours, used only to show mana: the `ManaCost` pips and charts of mana symbols. The fills stay apart from `success`, `warning` and `danger` and are the same in both themes. The letter or number always shows, and every use has a 1px `line-strong` outline.
 - **Charts.** Fills are neutral: `ink-muted` for the main series, a hatched `line-strong` fill (45°, 1.5px lines every 5px, as `DeckShape` draws it) with an `ink-muted` outline for a second series stacked on it; never `brand` (brand means an action) and never a status colour. Every column or segment carries a word or a number (a count above a column; a letter and count in a segment; a segment too narrow for its label shows them in the caption beneath), and a legend or caption names each series, so colour or pattern is never the only signal. The chart is `role="img"` with an `aria-label` that reads the values. Fills and outlines hold 3:1 against the ground they sit on. A chart of mana symbols may use the `mana-*` fills, each with a 1px `line-strong` outline, and a divider between segments, because the white and black fills disappear on the light and dark ground.
 - Dividers use `line`; control borders use `line-strong` (≥3:1 on every surface).
-- Instance operators (a shop, a club) may re-skin their instance by overriding `brand`, `brand-hover`, `on-brand` and `brand-tint` only, keeping the same contrast floors. Everything else stays fixed so the app remains recognisably Collector.
+- Instance operators (a shop, a club) may re-skin their instance by overriding `brand`, `brand-hover`, `on-brand` and `brand-tint` only, keeping the same contrast floors. Everything else stays fixed so the app remains recognisably Wyrm's Hoard.
 - Both themes are first-class: set `data-theme="dark"` on `<html>`. Never hard-code a hex; use the tokens.
 
 ## Type
@@ -94,7 +94,7 @@ It should feel like a well-kept archive that gets used: warm paper, deep ink, on
 - Profile, settings and import/export live in the avatar menu (wide) or More (phone), never in the main navigation.
 - The tab bar holds five tabs at most and is now full (Collection, Decks, Search, Scan, More): a new section starts in More.
 - A menu opened near the bottom of a phone is scrolled clear of the tab bar, so no item is hidden behind it (`Menu`, spec 074, [#326](https://github.com/plainprogrammer/Collector/issues/326)); nothing changes at 640px and wider.
-- With five links the header has no room for the wordmark between 640px and 719px: the logo mark stands in for it there, while the nav holds five or more links, and the wordmark returns from 720px (spec 057 decision 19).
+- The header has no room for the text wordmark between 640px and 761px: the logo mark stands in for it there, while the nav holds two or more links, and the text returns from 762px (spec 057 decision 19, changed by spec 092 decision 14; `TextWordmark`). The brand app bar and the visitor's header keep the text from 640px.
 - Detail pages (a single card, a deck) use `c-appbar--detail`: on phones a back arrow replaces the logo and breadcrumbs.
 - The app shell (`c-shell`, `AppHeader`, `TabBar`) responds to the viewport at 640px, because it is the page itself. Everything inside a page responds to its container (`.c-collection` for lists, `.c-page` for a detail page).
 
@@ -118,7 +118,7 @@ The words every deck screen uses (spec 057 FR-3). They name no format and no col
 - Build new components from these before inventing new styles; a new pattern gets its own entry here first.
 - The design system is the project's own, in code (spec 057 decision 12). A new pattern goes in `wyrms_hoard/additions.css`, with a doc under `components/` and a line in the App additions list below; a rule changes in this README, in the same change as the code.
 
-App additions (spec 004, in `wyrms_hoard/additions.css`): `StatusMessage`, `Form`, `AuthPage`, `ConfirmPage`, `SearchResults`, `TileAdd`, `FinishBadge`, `FilterSelect`, `Pager`, `EmptyState`, `Details`, `SingleStat`, `MorePage`, `AdminUsers`, `TableActions`, `SystemLogo`.
+App additions (spec 004, in `wyrms_hoard/additions.css`): `StatusMessage`, `Form`, `AuthPage`, `ConfirmPage`, `SearchResults`, `TileAdd`, `FinishBadge`, `FilterSelect`, `Pager`, `EmptyState`, `Details`, `SingleStat`, `MorePage`, `AdminUsers`, `TableActions`, `SystemLogo`, `TextWordmark` (spec 092).
 
 App additions (spec 006, in `wyrms_hoard/additions.css`): `SortHeader`, `StatusAction`, `BulkConfirmPage`, `ChoicePage`, `BulkForm`, `ViewSwitchForm`, `TableItemLink`.
 
@@ -169,8 +169,8 @@ App additions (spec 087, #376, in `wyrms_hoard/additions.css`): `Licences` (`c-l
 ## Logo
 
 - The mark is three fanned cards, the front one vault teal with a foil diamond: a collection, one piece of which is special. It is deliberately game-neutral so it grows past trading cards.
-- Use `collector-wordmark.svg` in the app header on light grounds and `collector-wordmark-reversed.svg` on dark; the mark alone (`collector-mark.svg` / `-reversed`) for favicons, app icons and tight spaces.
-- Minimum size: mark 16px, wordmark 24px tall. Clear space: half the mark's height on every side. Don't recolour, rotate, outline or add effects.
+- The application's name in the app header is live text beside the mark (`TextWordmark`), not an image; the mark alone (`wyrms-hoard-mark.svg` / `-reversed`) is for favicons, app icons and tight spaces.
+- Minimum size: mark 16px; the name's text is 20px. Clear space: half the mark's height on every side. Don't recolour, rotate, outline or add effects.
 
 ## Iconography
 

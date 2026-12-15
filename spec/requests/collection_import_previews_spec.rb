@@ -404,9 +404,9 @@ RSpec.describe "Import preview", type: :request do
     it "refuses a file it can't read, showing the upload form again with the reason (AC-3.1)", :aggregate_failures do
       {
         nil => "Choose an export file to preview.",
-        "{" => "This file isn't a Collector export: it isn't readable JSON.",
-        file([], format_version: 5) => "This file was written by a newer version of Collector (format version 5). This instance reads version 4.",
-        file([], currency: "XYZ") => "Collector can't show prices in XYZ."
+        "{" => "This file isn't a Wyrm's Hoard export: it isn't readable JSON.",
+        file([], format_version: 5) => "This file was written by a newer version of Wyrm's Hoard (format version 5). This instance reads version 4.",
+        file([], currency: "XYZ") => "Wyrm's Hoard can't show prices in XYZ."
       }.each do |data, reason|
         data.nil? ? post(collection_import_preview_path, params: { export_file: "a pasted file" }) : preview(data)
         expect(response).to have_http_status(:unprocessable_content)

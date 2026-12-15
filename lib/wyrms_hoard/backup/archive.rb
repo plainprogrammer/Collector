@@ -159,9 +159,9 @@ module WyrmsHoard
       def self.not_a_backup(file, name)
         head = file ? file.tap(&:rewind).read(4096).to_s.b : "".b
         if head.lstrip.start_with?("{") && head.include?('"format_version"')
-          Refusal.new("#{name} is a Collector export file, not a backup.", "Import it in the app with Import collection (More, then Import collection).")
+          Refusal.new("#{name} is a Wyrm's Hoard export file, not a backup.", "Import it in the app with Import collection (More, then Import collection).")
         else
-          Refusal.new("#{name} isn't a Collector backup.", "Give a wyrms-hoard-backup-….tar.gz file made by backup:create.")
+          Refusal.new("#{name} isn't a Wyrm's Hoard backup.", "Give a wyrms-hoard-backup-….tar.gz file made by backup:create.")
         end
       end
 

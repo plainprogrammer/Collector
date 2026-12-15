@@ -5,10 +5,10 @@ metadata:
   type: reference
 ---
 
-In an Orca worktree on 2026-11-06 (spec 043), `gh issue view 86 --comments`, with or without `--repo plainprogrammer/Collector`, printed nothing and exited 0. `gh api` worked:
+In an Orca worktree on 2026-11-06 (spec 043), `gh issue view 86 --comments`, with or without `--repo plainprogrammer/wyrmshoard`, printed nothing and exited 0. `gh api` worked:
 
-- `gh api repos/plainprogrammer/Collector/issues/<n> --jq '.title, .body'`
-- `gh api repos/plainprogrammer/Collector/issues/<n>/comments --jq '.[] | .user.login + ": " + .body'`
+- `gh api repos/plainprogrammer/wyrmshoard/issues/<n> --jq '.title, .body'`
+- `gh api repos/plainprogrammer/wyrmshoard/issues/<n>/comments --jq '.[] | .user.login + ": " + .body'`
 
 **Why:** an empty `gh issue view` looks like an issue with no text, and a worker could specify from the title alone.
 

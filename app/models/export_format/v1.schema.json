@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:collector:export-format:v1",
-  "title": "Collector export, format version 1",
-  "description": "The part of a well-formed Collector export that a schema can state. README.md beside this file defines the format and lists the rules a schema can't state: the file is UTF-8 JSON with no repeated key, every time is a real moment, no lot was changed before it was added, and no two lots have the same identity.",
+  "title": "Wyrm's Hoard export, format version 1",
+  "description": "The part of a well-formed Wyrm's Hoard export that a schema can state. README.md beside this file defines the format and lists the rules a schema can't state: the file is UTF-8 JSON with no repeated key, every time is a real moment, no lot was changed before it was added, and no two lots have the same identity.",
   "type": "object",
   "required": ["format", "format_version", "exported_at", "profile", "currency", "lots"],
   "properties": {

@@ -562,9 +562,9 @@ RSpec.describe Upgrade::Harness, :git_sandbox, :upgrade do
     end
 
     it "fails naming the refusal when the code under test refuses a backup the previous release took (AC-6.3)", :aggregate_failures do
-      refusal = FakeEngine::Result.new("", "This backup was made by a newer Collector.\n", 1)
+      refusal = FakeEngine::Result.new("", "This backup was made by a newer Wyrm's Hoard.\n", 1)
       expect(harness(engine: FakeEngine.new(databases: leg_databases, tasks: listing, restore: refusal)).call).to eq(1)
-      expect(out.string).to include("AC-6.3", "newer Collector")
+      expect(out.string).to include("AC-6.3", "newer Wyrm's Hoard")
     end
 
     it "fails when the backup directory doesn't hold exactly one file (AC-6.1)", :aggregate_failures do

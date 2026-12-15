@@ -17,7 +17,7 @@ require "net/http"
 # more, up to MAX_BACK_OFF, is waited for as it asks.
 class MTG::Scryfall::Client
   API_ROOT = "https://api.scryfall.com"
-  USER_AGENT = "Collector/1.0 (+https://github.com/plainprogrammer/Collector)"
+  USER_AGENT = "wyrms-hoard/1.0 (+https://github.com/plainprogrammer/wyrmshoard)"
   MIN_INTERVAL = 0.1
   MAX_ATTEMPTS = 3
   # The longest wait before a retry, in seconds. Scryfall limits access for 30 seconds after a 429

@@ -21,7 +21,7 @@ RSpec.describe "Deck proxies", type: :request do
         get new_deck_zone_proxy_path(deck, "main")
 
         expect(response).to have_http_status(:ok)
-        expect(html.at_css("title").text).to eq("Add a proxy to Izzet Tempo › Main · Collector")
+        expect(html.at_css("title").text).to eq("Add a proxy to Izzet Tempo › Main · Wyrm's Hoard")
         expect(html.at_css("header.c-appbar--detail")).to be_present
         expect(html.at_css("input[name=q]")).to be_present
         expect(html.at_css("select[name=set]")).to be_present

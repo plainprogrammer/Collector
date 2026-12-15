@@ -478,7 +478,7 @@ module Upgrade
       def take_backup(instance)
         result = @engine.task(instance.name, "backup:create[/backups]")
         # Either prefix, because a previous build given by ref has no version (spec 092 decision 13).
-        unless result.ok? && result.out.match?(%r{Backup written: /backups/(?:wyrms-hoard|collector)-backup-})
+        unless result.ok? && result.out.match?(%r{Backup written: /backups/(?:wyrms-hoard-backup|collector-backup)-})
           raise Failure, "backup:create failed on #{@plan[:tag]}:\n#{(result.out + result.err).strip}"
         end
 

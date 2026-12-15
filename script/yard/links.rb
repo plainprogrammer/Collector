@@ -10,7 +10,7 @@ return if defined?(YardLinks)
 require "pathname"
 
 module YardLinks
-  GITHUB = "https://github.com/plainprogrammer/Collector".freeze
+  GITHUB = "https://github.com/plainprogrammer/wyrmshoard".freeze
   TARGET = /(?<=\]\()([^)\s]+)(?=\))/ # the target of an inline Markdown link: ](target)
   HEADING = /\A[#]{1,6}\s+(.+?)\s*\z/
 

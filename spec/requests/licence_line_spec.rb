@@ -1,6 +1,6 @@
 require "rails_helper"
 
-# Spec 084 Stories 1 and 2: Collector's licence line ends every page's footer, for everyone, worded from the build facts.
+# Spec 084 Stories 1 and 2: Wyrm's Hoard's licence line ends every page's footer, for everyone, worded from the build facts.
 RSpec.describe "The licence line", type: :request do
   let(:sha) { "a9f6de7c0ffee1234567890abcdef1234567890a" }
   let(:tail) { " is free software under the AGPL-3.0. Get the source code. Read the third-party licences." }
@@ -12,9 +12,9 @@ RSpec.describe "The licence line", type: :request do
   def link_pairs = line.css("a").map { |link| [ link.text, link["href"] ] }
 
   def expect_the_unknown_line(path)
-    expect(line.text).to eq("Collector (unknown version)#{tail}"), path
+    expect(line.text).to eq("Wyrm's Hoard (unknown version)#{tail}"), path
     expect(link_pairs).to eq([ [ "AGPL-3.0", "https://www.gnu.org/licenses/agpl-3.0.html" ],
-      [ "source code", "https://github.com/plainprogrammer/Collector" ], [ "third-party licences", "/licences" ] ]), path
+      [ "source code", "https://github.com/plainprogrammer/wyrmshoard" ], [ "third-party licences", "/licences" ] ]), path
   end
 
   it "ends the footer of a collector's pages (AC-1.1, AC-1.4)", :aggregate_failures do
@@ -37,7 +37,7 @@ RSpec.describe "The licence line", type: :request do
     places = [ *html.css("dialog.c-sheet .c-sheet__foot"), noscript.at_css(".c-sheet__foot") ]
     expect(places.size).to eq(3)
     places.map { |foot| foot.at_css("p:last-child") }.each do |last|
-      expect(last.text).to eq("Collector 0.3.0 (a9f6de7)#{tail}")
+      expect(last.text).to eq("Wyrm's Hoard 0.3.0 (a9f6de7)#{tail}")
       expect(last.css("a").map { |link| [ link.text, link["href"] ] }).to eq([ [ "AGPL-3.0", "https://www.gnu.org/licenses/agpl-3.0.html" ],
         [ "source code", "https://example.test/tree/#{sha}" ], [ "third-party licences", "/licences" ] ])
     end
@@ -81,12 +81,12 @@ RSpec.describe "The licence line", type: :request do
 
     create(:user)
     get new_session_path
-    expect(line.text).to eq("Collector 0.3.0 (a9f6de7)#{tail}")
+    expect(line.text).to eq("Wyrm's Hoard 0.3.0 (a9f6de7)#{tail}")
     expect(link_pairs[1]).to eq([ "source code", "https://example.test/tree/#{sha}" ])
 
     sign_in_as(create(:user))
     get collection_path
-    expect(line.text).to eq("Collector 0.3.0 (a9f6de7)#{tail}")
+    expect(line.text).to eq("Wyrm's Hoard 0.3.0 (a9f6de7)#{tail}")
     expect(link_pairs[1]).to eq([ "source code", "https://example.test/tree/#{sha}" ])
   end
 
@@ -95,7 +95,7 @@ RSpec.describe "The licence line", type: :request do
     create(:user)
     get new_session_path
 
-    expect(line.text).to start_with("Collector edge (a9f6de7) is free software")
+    expect(line.text).to start_with("Wyrm's Hoard edge (a9f6de7) is free software")
   end
 
   it "shows no parentheses when there is a version and no revision (AC-2.3)" do
@@ -103,7 +103,7 @@ RSpec.describe "The licence line", type: :request do
     create(:user)
     get new_session_path
 
-    expect(line.text).to eq("Collector 0.3.0#{tail}")
+    expect(line.text).to eq("Wyrm's Hoard 0.3.0#{tail}")
   end
 
   it "reads as no version for one that breaks the rule (AC-2.7)" do
@@ -111,7 +111,7 @@ RSpec.describe "The licence line", type: :request do
     create(:user)
     get new_session_path
 
-    expect(line.text).to eq("Collector (unknown version)#{tail}")
+    expect(line.text).to eq("Wyrm's Hoard (unknown version)#{tail}")
   end
 
   it "shows no SHA for a revision that isn't 40 characters (AC-2.8)" do
@@ -119,7 +119,7 @@ RSpec.describe "The licence line", type: :request do
     create(:user)
     get new_session_path
 
-    expect(line.text).to eq("Collector 0.3.0#{tail}")
+    expect(line.text).to eq("Wyrm's Hoard 0.3.0#{tail}")
   end
 
   it "links upstream, and renders no script address, for an unsafe source address (AC-2.9)", :aggregate_failures do
@@ -127,7 +127,7 @@ RSpec.describe "The licence line", type: :request do
     create(:user)
     get new_session_path
 
-    expect(link_pairs[1]).to eq([ "source code", "https://github.com/plainprogrammer/Collector" ])
+    expect(link_pairs[1]).to eq([ "source code", "https://github.com/plainprogrammer/wyrmshoard" ])
     expect(response.body).not_to include("javascript:")
   end
 
@@ -136,7 +136,7 @@ RSpec.describe "The licence line", type: :request do
     create(:user)
     get new_session_path
 
-    expect(line.text).to eq("Collector 0.3.0 (a9f6de7)#{tail}")
+    expect(line.text).to eq("Wyrm's Hoard 0.3.0 (a9f6de7)#{tail}")
   end
 
   it "shows the short SHA in lower case (AC-2.12)" do
@@ -144,7 +144,7 @@ RSpec.describe "The licence line", type: :request do
     create(:user)
     get new_session_path
 
-    expect(line.text).to eq("Collector 0.3.0 (a9f6de7)#{tail}")
+    expect(line.text).to eq("Wyrm's Hoard 0.3.0 (a9f6de7)#{tail}")
   end
 
   it "keeps exactly its three links when the version names a link's words (AC-2.13)", :aggregate_failures do
@@ -161,7 +161,7 @@ RSpec.describe "The licence line", type: :request do
     create(:user)
     get new_session_path
 
-    expect(line.text).to eq("Collector (unknown version, a9f6de7)#{tail}")
+    expect(line.text).to eq("Wyrm's Hoard (unknown version, a9f6de7)#{tail}")
   end
 
   it "appears once on the sign-in form shown again with 422 and with 429 (AC-1.6)", :aggregate_failures do

@@ -6,6 +6,6 @@ RSpec.describe WyrmsHoard::Backup::FreeSpace, :backup do
   end
 
   it "answers nil when it can't read the figure, so the check is skipped rather than guessed" do
-    expect(described_class.bytes("/no/such/place/for/collector")).to be_nil
+    expect(described_class.bytes("/no/such/place/for/wyrms_hoard")).to be_nil
   end
 end

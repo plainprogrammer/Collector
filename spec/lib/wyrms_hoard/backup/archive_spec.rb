@@ -136,16 +136,16 @@ RSpec.describe WyrmsHoard::Backup::Archive, :backup do
 
       files.each do |label, path|
         refusal = refusal_of { described_class.read(path) }
-        expect(refusal&.problem).to eq("#{path.basename} isn't a Collector backup."), label
+        expect(refusal&.problem).to eq("#{path.basename} isn't a Wyrm's Hoard backup."), label
         expect(refusal.advice).to eq("Give a wyrms-hoard-backup-….tar.gz file made by backup:create."), label
       end
     end
 
-    it "tells a Collector export file where it belongs (AC-3.3)", :aggregate_failures do
+    it "tells a Wyrm's Hoard export file where it belongs (AC-3.3)", :aggregate_failures do
       export = scratch_path("collector-export-2026-10-21.json").tap { it.write(JSON.generate("format" => "collector-export", "format_version" => 2, "locations" => [], "lots" => [])) }
       refusal = refusal_of { described_class.read(export) }
 
-      expect(refusal.problem).to eq("#{export.basename} is a Collector export file, not a backup.")
+      expect(refusal.problem).to eq("#{export.basename} is a Wyrm's Hoard export file, not a backup.")
       expect(refusal.advice).to include("Import collection")
     end
 
@@ -197,7 +197,7 @@ RSpec.describe WyrmsHoard::Backup::Archive, :backup do
       cut = scratch("cut").join("cut.tar.gz").tap { it.binwrite(archive2.binread[0...-100]) }
       altered = raw_archive([ "manifest.json", manifest2.to_json ], [ "primary.sqlite3", payload ], [ "prices.sqlite3", prices_payload.dup.tap { it.setbyte(10, it.getbyte(10) ^ 1) } ], name: "changed.tar.gz")
 
-      expect(refusal_of { described_class.read(without) }.problem).to eq("missing.tar.gz isn't a Collector backup.")
+      expect(refusal_of { described_class.read(without) }.problem).to eq("missing.tar.gz isn't a Wyrm's Hoard backup.")
       expect(refusal_of { described_class.read(cut) }.problem).to include("is incomplete")
       expect(refusal_of { described_class.read(altered) }.problem).to include("doesn't match its checksum")
     end

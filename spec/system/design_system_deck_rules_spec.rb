@@ -198,15 +198,7 @@ RSpec.describe "Design system: deck rules, navigation and pickers", type: :syste
 
     def header_fits?(found) = found["lines"] == 1 && found["inside"] && found["beforeAccount"] && found["accountInside"] && !found["scrolls"]
 
-    # Which logo the header draws: whether the wordmark and the mark are displayed (decision 19).
-    def logo
-      evaluate(<<~JS)
-        const shown = (selector) => getComputedStyle(document.querySelector(selector)).display !== "none"
-        return { wordmark: shown(".c-appbar__wordmark"), mark: shown(".c-appbar__mark") }
-      JS
-    end
-
-    [ 640, 719 ].each do |width|
+    [ 640, 761 ].each do |width|
       it "fits five links before the account menu, with the mark for the wordmark, at #{width}px (AC-1.3)", :aggregate_failures do
         open_in_narrow_frame(collection_path, width:, ready: ".c-appbar__nav", height: 1200)
         within_narrow_frame do
@@ -218,8 +210,8 @@ RSpec.describe "Design system: deck rules, navigation and pickers", type: :syste
       end
     end
 
-    it "fits five links with the wordmark at 720px, where the swap ends (AC-1.5)", :aggregate_failures do
-      open_in_narrow_frame(collection_path, width: 720, ready: ".c-appbar__nav", height: 1200)
+    it "fits five links with the text wordmark at 762px, where the swap ends (AC-1.5)", :aggregate_failures do
+      open_in_narrow_frame(collection_path, width: 762, ready: ".c-appbar__nav", height: 1200)
       within_narrow_frame do
         found = header_fit
         expect(found["links"]).to eq(5)
@@ -228,15 +220,21 @@ RSpec.describe "Design system: deck rules, navigation and pickers", type: :syste
       end
     end
 
-    # The header has five links now, so the count rule (the mark stands in only while the nav holds five or more) is tested by
-    # taking one real link away: with four the wordmark returns at 640px.
-    it "keeps the wordmark for four links at 640px (AC-1.6)", :aggregate_failures do
+    # Spec 092 decision 14: the swap no longer depends on the number of links. With the text wordmark even four links don't fit at
+    # 640px, so the mark stands alone from 640px whatever the nav holds; this takes one real link away to prove it.
+    it "shows the mark alone for four links at 640px (AC-1.6, superseded by spec 092 AC-6.3)", :aggregate_failures do
       open_in_narrow_frame(collection_path, width: 640, ready: ".c-appbar__nav", height: 1200)
       within_narrow_frame do
         page.execute_script("document.querySelector('.c-appbar__nav a[href=\"#{locations_path}\"]').remove()")
         expect(header_fit["links"]).to eq(4)
-        expect(logo).to eq("wordmark" => true, "mark" => false)
+        expect(logo).to eq("wordmark" => false, "mark" => true)
       end
+    end
+
+    it "draws the name as text, never as an image of the old name (spec 092 AC-6.2)", :aggregate_failures do
+      visit collection_path
+      expect(page).to have_css(".c-appbar__name", text: "Wyrm's Hoard")
+      expect(page).to have_no_css('img[src*="wordmark"]')
     end
 
     it "shows the app's five links in the order of AC-4.1 and leaves the page without a sideways scroll at 360px and 1280px", :aggregate_failures do

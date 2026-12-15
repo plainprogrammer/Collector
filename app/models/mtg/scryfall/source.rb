@@ -33,7 +33,7 @@ class MTG::Scryfall::Source
   # Policy asks for, word for word with the app as its title; then where the data comes from.
   def self.content_notice
     [ Catalog::ContentNotice::Line.new(
-        text: "Collector is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. " \
+        text: "Wyrm's Hoard is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. " \
           "Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.",
         links: { "Fan Content Policy" => "https://company.wizards.com/en/legal/fancontentpolicy" }),
       Catalog::ContentNotice::Line.new(text: "Card data and images provided by Scryfall.", links: { "Scryfall" => "https://scryfall.com" }) ]
