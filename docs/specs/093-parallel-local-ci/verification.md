@@ -1,6 +1,6 @@
 # Verification: spec 093, RSpec in parallel workers
 
-Local half, recorded 2026-12-14 on the maintainer's 8-core Mac, branch `093-parallel-local-ci` at `98a01d0c`. Every command ran through `script/worktree/with_mise`. The GitHub half is marked TODO and waits for the maintainer (no push, pull request or workflow trigger has been made).
+Local half, recorded 2026-12-14 on the maintainer's 8-core Mac, branch `093-parallel-local-ci` at `98a01d0c`. Every command ran through `script/worktree/with_mise`. The GitHub half, recorded 2026-12-15 on pull request [#473](https://github.com/plainprogrammer/wyrmshoard/pull/473), is at the end.
 
 **Conditions.** Load was high and uneven the whole time: other sessions share the machine (a `bin/ci` and a `bin/rspec` from another checkout were seen running at times). The load average (1 minute, as `uptime` printed it when the run started) is recorded with every timed run. No two of the runs below overlapped each other.
 
@@ -29,7 +29,18 @@ Local half, recorded 2026-12-14 on the maintainer's 8-core Mac, branch `093-para
 
 (The wrapper measures wall time around the whole command; Rails prints its own figure a few seconds lower, e.g. After 1 printed 5m3.33s against 303.64 s.)
 
-**Judged by the Goals' rule.** Target: median under 5 min. **Missed**: 5m22s (5m31s with the earlier green run). It is faster: the median fell from 11m18s to 5m22s, 52 % less, 355 s saved. The rule says the branch merges if it is faster at all, with the numbers recorded here and a follow-up issue for the gap. Reaching 5 min needs the slow specs (Non-Goals) or a lighter load; the After runs started at load 9.5 to 17.7, higher than the Before runs (6.8 to 14.4), so the comparison is conservative. TODO (maintainer): open the follow-up issue for the 22 s gap.
+**Judged by the Goals' rule.** Target: median under 5 min. **Missed**: 5m22s (5m31s with the earlier green run). It is faster: the median fell from 11m18s to 5m22s, 52 % less, 355 s saved. The rule says the branch merges if it is faster at all, with the numbers recorded here and a follow-up issue for the gap. Reaching 5 min needs the slow specs (Non-Goals) or a lighter load; the After runs started at load 9.5 to 17.7, higher than the Before runs (6.8 to 14.4), so the comparison is conservative.
+
+**After the second main merge, at an ordinary load (2026-12-15).** Three more green runs of plain `bin/ci`, 5,400 or 5,401 examples, 4 workers, by Rails' own figure:
+
+| Commit | Time | Load at start (1 min) |
+|---|---|---|
+| `821c29c8` | 4m14.74s (254.74 s) | 2.45 |
+| `ecfcd3e2` | 4m08.59s (248.59 s) | 2.80 |
+| `a875739c` | 4m08.39s (248.39 s) | not recorded (2.16 a few minutes before) |
+| **Median** | **248.59 s (4m09s)** | |
+
+The target of 5 min is **met** at this load and missed at 9.5 to 17.7. No "before" run was made at this load, so these show the target, not the saving. The 22 s gap was the load's, so a follow-up issue isn't needed for it.
 
 ## AC-6.3: worker counts, `bin/ci rspec` once each
 
@@ -232,11 +243,72 @@ db/migrate/20261214200000_t10_temporary_noop.rb
 
 `shasum db/schema.rb` is identical before and after; the migration was removed and `git status --porcelain` is empty. (A first attempt with a timestamp in 2999 failed earlier, with `InvalidMigrationTimestampError`, and is not counted. Note that the failing database step does not stop `bin/ci` from running the RSpec step: Rails' `CI.run` goes on after a failed step, and the run still ends red.)
 
-## TODO: evidence that needs GitHub (maintainer)
+# GitHub half
 
-- **TODO AC-3.4:** temporary `push` trigger on `.github/workflows/serial.yml` for this branch, one run, its link and duration, the trigger removed in a second commit.
-- **TODO AC-6.2:** three green `main` runs and three green runs of this branch's pull request, each measured from `run_started_at` to the `ci` job's `completed_at`; every time and both medians; judged by the Goals' rule (at least 60 s faster).
-- **TODO AC-4.3:** a pull-request shard log with a cold Selenium driver cache showing 4 workers, one block per worker and no driver start failure.
-- **TODO AC-5.3:** the `rspec` job's install step with a warm package cache: libvips and ImageMagick from the cached archives, no `apt-get update`, `vips --version` and the ImageMagick command both exit 0.
-- **TODO AC-5.5:** cache restore and install durations for three warm and three cold runs, and whether decision 8's stop rule keeps the cache.
-- **TODO AC-5.6:** `script/ci/record_runtime_log` as the branch's last code commit, run at a load average under 4, with the load average noted here and every `*_spec.rb` having a line (`find spec -name '*_spec.rb'` against the log). Not done here by ruling.
+Times come from the Actions API (`run_started_at`, jobs' and steps' `started_at` and `completed_at`), by run and attempt. Everything is on `ubuntu` runners with 4 shards.
+
+## AC-6.2: GitHub before and after
+
+From a run's `run_started_at` to its `ci` job's `completed_at`.
+
+| `main` before this spec | Time |
+|---|---|
+| 49415648073 | 296 s |
+| 49407291909 | 317 s |
+| 49398098317 | 306 s |
+| **Median** | **306 s** |
+
+| Pull request run | Commit | Result | Time |
+|---|---|---|---|
+| 49431509080, attempt 1 | `a92ca78e` | green, cold package cache | 250 s |
+| attempt 2 | | green, warm | 286 s |
+| attempt 3 | | green, warm | 262 s |
+| attempt 4 | | green, warm | 209 s |
+| attempt 5 | | green, cold | 220 s |
+| attempt 6 | | red (`scanner_measurement_spec.rb:85`, fixed in `14ab2b6a`), cold | 212 s, not counted |
+| 49438281113, attempt 1 | `3d29a2b1` | green, warm | 237 s |
+| attempt 2 | | red (`query_counts_spec.rb:103`, fixed in `65ac3bcf`), warm | 227 s, not counted |
+| attempt 3 | | red (`menu_tab_bar_clearance_spec.rb:420`, fixed in `a6fb405b`), warm | 201 s, not counted |
+| 49656480916 | `821c29c8` | green, warm | 205 s |
+| 49659318733 | `ecfcd3e2` | green, warm | 208 s |
+| **Median of the last three green runs** (237, 205, 208), the ones with the package install as merged | | | **208 s** |
+| Median of all eight green runs | | | 228.5 s |
+
+**Judged by the Goals' rule.** Target: at least 60 s faster. **Met**: 98 s faster by the last three runs (32 %), 77.5 s by all eight.
+
+## AC-5.5: the package cache and its stop rule
+
+Cache restore plus install, in seconds per shard (shards 1 to 4), and each run's mean. Cold runs started with no cache entry. The warm runs are those after `4c00c8d0`, which made a hit install without downloading; the two red runs count here, since the steps ran before the examples.
+
+| Run | Shards 1, 2, 3, 4 | Mean |
+|---|---|---|
+| Cold: 49431509080 attempt 1 | 33, 10, 23, 9 | 18.75 |
+| Cold: attempt 5 | 33, 10, 9, 9 | 15.25 |
+| Cold: attempt 6 | 16, 9, 18, 24 | 16.75 |
+| **Cold median** | | **16.75** |
+| Warm: 49438281113 attempt 1 | 10, 7, 8, 7 | 8 |
+| Warm: attempt 2 | 6, 6, 6, 6 | 6 |
+| Warm: attempt 3 | 5, 10, 9, 19 | 10.75 |
+| Warm: 49656480916 | 6, 7, 37, 14 | 16 |
+| Warm: 49659318733 | 7, 7, 5, 7 | 6.5 |
+| **Warm median (all five)** | | **8** |
+
+Warm is 8.75 s shorter, over the rule's 4 s, so **the cache stays**. Single shards vary a lot: 49656480916's shard 3 took 35 s to install with 0 B to download. Before `4c00c8d0` a hit still fetched every package, and the warm median was 10.25 s (attempts 2 to 4).
+
+**The key.** All of these runs shared the key `apt-Linux---libvips-imagemagick`, with no runner image in it: `env.ImageOS` is empty in a workflow expression. `6e3fe473` reads both variables in a shell step, without which a new runner image would have kept the old image's packages.
+
+## AC-5.3: the install with a warm cache
+
+All eight shards of 49656480916 and 49659318733 logged `Cache restored from key`, then `Need to get 0 B/6915 kB of archives`, and ran no `apt-get update`. In the same jobs `bin/setup` ran its two checks and printed no hint for either: `magick -version` exited 0, and `ruby-vips` loaded libvips. `vips --version` itself wasn't run, because the `libvips` package installs the library without the `vips` command; loading the library is the check `bin/setup` makes.
+
+## AC-4.3: a shard's log with a cold driver cache
+
+Shard 2 of 49431509080, attempt 1 (<https://github.com/plainprogrammer/wyrmshoard/actions/runs/49431509080>): `Workers: 4 (PARALLEL_TEST_PROCESSORS)`, then one summary line and one output block per worker (371, 219, 449 and 444 examples, 0 failures), and no example failing on starting the browser driver.
+
+## AC-3.4: the weekly workflow's one run
+
+Run 49430293153 (<https://github.com/plainprogrammer/wyrmshoard/actions/runs/49430293153>), 2026-12-15 00:34:30Z to 00:47:04Z, 12m34s, 5,333 examples in one process. The temporary `push` trigger was on a throwaway branch, `093-serial-probe`, since deleted, so `serial.yml` on this branch never had it. The run was red on one example, `spec/serial_workflow_spec.rb`'s guard on the workflow's triggers, which caught the temporary trigger as it should.
+
+## AC-5.6: the run-time log
+
+`01b790e3`, the branch's last code commit when recorded, from a serial run on 2026-12-15 22:23Z to 22:33Z at load 3.76 falling to 2.16: 5,401 examples, 0 failures, 1 pending, 401 files. Against `find spec -name '*_spec.rb'` (409 files) no line is stale, and eight files have none: the `*_timing_spec.rb` files, whose examples are all `:timing` and run in no CI group (`rails_helper.rb` excludes them unless `SCANNER_TIMING` is set).
