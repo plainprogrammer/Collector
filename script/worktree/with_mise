@@ -16,7 +16,7 @@
 # `bundle` ran on /usr/bin's Ruby 2.6 even through mise. Before `mise exec`, drop mise's own install and shim
 # directories from the PATH, so it puts the right ones first.
 #
-# COLLECTOR_MISE_SEARCH: colon-separated directories to look in after the PATH (default below; tests set it).
+# WYRMS_HOARD_MISE_SEARCH: colon-separated directories to look in after the PATH (default below; tests set it).
 # --optional: with no mise anywhere, run COMMAND as it is (CI runners and containers have no mise, and their
 # Ruby is already the right one). Without it, no mise is an error (exit 127): Orca's setup must not
 # fall back to the system Ruby.
@@ -27,7 +27,7 @@ if [ "$1" = "--optional" ]; then
   shift
 fi
 
-search="${COLLECTOR_MISE_SEARCH:-$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/home/linuxbrew/.linuxbrew/bin:$HOME/.cargo/bin}"
+search="${WYRMS_HOARD_MISE_SEARCH:-$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/home/linuxbrew/.linuxbrew/bin:$HOME/.cargo/bin}"
 
 mise=$(command -v mise 2>/dev/null)
 case "$mise" in /*) ;; *) mise="" ;; esac # a shell function or alias isn't a binary
@@ -63,6 +63,6 @@ elif $optional; then
   exec "$@"
 else
   echo "mise not found on the PATH or in: $search" >&2
-  echo "Install mise (https://mise.jdx.dev) or set COLLECTOR_MISE_SEARCH to the directory that has it." >&2
+  echo "Install mise (https://mise.jdx.dev) or set WYRMS_HOARD_MISE_SEARCH to the directory that has it." >&2
   exit 127
 fi

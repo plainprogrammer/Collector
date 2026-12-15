@@ -178,6 +178,6 @@ RSpec.describe "The licence line", type: :request do
   end
 
   it "reads the facts with no query (AC-2.10)" do
-    expect(count_queries { Collector::BuildFacts.current.licence_parts }).to eq(0)
+    expect(count_queries { WyrmsHoard::BuildFacts.current.licence_parts }).to eq(0)
   end
 end

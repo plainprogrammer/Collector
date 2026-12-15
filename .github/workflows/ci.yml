@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 env:
-  IMAGE: ghcr.io/plainprogrammer/collector
+  IMAGE: ghcr.io/plainprogrammer/wyrmshoard
 
 jobs:
   checks:
@@ -174,31 +174,31 @@ jobs:
           context: .
           platforms: ${{ matrix.platform }}
           load: true
-          tags: collector:smoke
+          tags: wyrms-hoard:smoke
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            COLLECTOR_VERSION=${{ steps.meta.outputs.version || format('pr-{0}', github.event.pull_request.number) }}
-            COLLECTOR_REVISION=${{ github.sha }}
-            COLLECTOR_SOURCE_URL=${{ github.server_url }}/${{ github.repository }}/tree/${{ github.sha }}
+            WYRMS_HOARD_VERSION=${{ steps.meta.outputs.version || format('pr-{0}', github.event.pull_request.number) }}
+            WYRMS_HOARD_REVISION=${{ github.sha }}
+            WYRMS_HOARD_SOURCE_URL=${{ github.server_url }}/${{ github.repository }}/tree/${{ github.sha }}
           provenance: false
           sbom: false
           cache-from: type=gha,scope=${{ steps.platform.outputs.pair }}
           cache-to: type=gha,mode=max,scope=${{ steps.platform.outputs.pair }}
 
       - name: Smoke test
-        run: bin/image-smoke collector:smoke
+        run: bin/image-smoke wyrms-hoard:smoke
 
       # Backs up a running container and restores the file into a second one under another secret, the ways the README
       # documents (spec 030, AC-5.2, AC-5.3).
       - name: Backup smoke test
-        run: bin/backup-smoke collector:smoke
+        run: bin/backup-smoke wyrms-hoard:smoke
 
       # Boots the previous release's published image, seeds it, starts this build on the same volume and compares the two
       # databases and what the app serves (spec 031). It runs before the image is pushed, so a release tag that can't upgrade
       # the last release publishes nothing.
       - name: Upgrade smoke test
         timeout-minutes: 12
-        run: bin/upgrade-smoke auto collector:smoke --platform ${{ matrix.platform }}
+        run: bin/upgrade-smoke auto wyrms-hoard:smoke --platform ${{ matrix.platform }}
 
       # The login comes last: only the push needs the token, so no other action or test runs with it on disk (issue #132).
       - name: Log in to GHCR
@@ -219,9 +219,9 @@ jobs:
           platforms: ${{ matrix.platform }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            COLLECTOR_VERSION=${{ steps.meta.outputs.version || format('pr-{0}', github.event.pull_request.number) }}
-            COLLECTOR_REVISION=${{ github.sha }}
-            COLLECTOR_SOURCE_URL=${{ github.server_url }}/${{ github.repository }}/tree/${{ github.sha }}
+            WYRMS_HOARD_VERSION=${{ steps.meta.outputs.version || format('pr-{0}', github.event.pull_request.number) }}
+            WYRMS_HOARD_REVISION=${{ github.sha }}
+            WYRMS_HOARD_SOURCE_URL=${{ github.server_url }}/${{ github.repository }}/tree/${{ github.sha }}
           provenance: false
           sbom: false
           cache-from: type=gha,scope=${{ steps.platform.outputs.pair }}

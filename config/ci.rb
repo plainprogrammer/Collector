@@ -3,14 +3,14 @@
 require "fileutils"
 require "json"
 require "shellwords"
-require_relative "../lib/collector/ci_groups"
-require_relative "../lib/collector/ci_lock"
-require_relative "../lib/collector/ci_shard"
-require_relative "../lib/collector/ci_workers"
+require_relative "../lib/wyrms_hoard/ci_groups"
+require_relative "../lib/wyrms_hoard/ci_lock"
+require_relative "../lib/wyrms_hoard/ci_shard"
+require_relative "../lib/wyrms_hoard/ci_workers"
 
 begin
-  selection = Collector::CiGroups.parse(ARGV)
-rescue Collector::CiGroups::Unknown => error
+  selection = WyrmsHoard::CiGroups.parse(ARGV)
+rescue WyrmsHoard::CiGroups::Unknown => error
   abort error.message
 end
 
@@ -23,8 +23,8 @@ parallel = %i[all rspec fast].include?(group)
 workers = 1
 if parallel
   begin
-    count = Collector::CiWorkers.count(env: ENV, processors: Collector::CiWorkers.available_processors)
-  rescue Collector::CiWorkers::Invalid => error
+    count = WyrmsHoard::CiWorkers.count(env: ENV, processors: WyrmsHoard::CiWorkers.available_processors)
+  rescue WyrmsHoard::CiWorkers::Invalid => error
     abort error.message
   end
   workers = count.workers
@@ -33,8 +33,8 @@ end
 if run_rspec
   # Held for the life of this process, which owns the lock through the open file (spec 093 decision 4).
   CI_LOCK = begin
-    Collector::CiLock.acquire!(path: "tmp/ci.lock", group: selection.index ? "rspec #{selection.index}/#{selection.total}" : group)
-  rescue Collector::CiLock::Held => error
+    WyrmsHoard::CiLock.acquire!(path: "tmp/ci.lock", group: selection.index ? "rspec #{selection.index}/#{selection.total}" : group)
+  rescue WyrmsHoard::CiLock::Held => error
     abort error.message
   end
 
@@ -43,21 +43,21 @@ if run_rspec
 end
 
 if parallel
-  shard = Collector::CiShard.new(index: selection.index, total: selection.total) if selection.index
+  shard = WyrmsHoard::CiShard.new(index: selection.index, total: selection.total) if selection.index
   files = if shard
     shard.files
   else
     all = Dir.glob("spec/**/*_spec.rb").sort
-    group == :fast ? Collector::CiWorkers.fast_files(all) : all
+    group == :fast ? WyrmsHoard::CiWorkers.fast_files(all) : all
   end
-  worker_groups = Collector::CiWorkers.groups(files, workers: workers)
+  worker_groups = WyrmsHoard::CiWorkers.groups(files, workers: workers)
   FileUtils.mkdir_p("tmp")
   File.write("tmp/ci_groups.json", JSON.generate(worker_groups))
 
   if shard
     puts "Shard #{selection.index}/#{selection.total}: #{files.size} files, grouped by #{shard.grouping}, seed #{seed}"
-    puts "Balance may be worse: no run-time log at #{Collector::CiShard::RUNTIME_LOG}" if shard.grouping == :filesize
-    puts "Replay: #{Collector::CiShard.replay_command(files:, seed:)}"
+    puts "Balance may be worse: no run-time log at #{WyrmsHoard::CiShard::RUNTIME_LOG}" if shard.grouping == :filesize
+    puts "Replay: #{WyrmsHoard::CiShard.replay_command(files:, seed:)}"
   end
   puts "Workers: #{workers} (#{count.source})"
   puts "Seed: #{seed}"

@@ -413,9 +413,9 @@ RSpec.describe YardRatchet::Check, :git_sandbox, type: :model do # rubocop:disab
   end
 
   describe "namespaces" do
-    # The base's own file opens `module Collector` with no comment, as the files in lib/collector/ do: were the namespace
+    # The base's own file opens `module WyrmsHoard` with no comment, as the files in lib/wyrms_hoard/ do: were the namespace
     # judged, a comment on the base's definition would hide it (AC-1.13).
-    def other = "module Collector\n  # Other.\n  class Other\n  end\nend\n"
+    def other = "module WyrmsHoard\n  # Other.\n  class Other\n  end\nend\n"
 
     it "changes a class defined in two files when the only comment is deleted, though the other definition is unchanged (decision 4)" do
       base_with("lib/dup_a.rb" => "# Dup.\nclass Dup\nend\n", "lib/dup_b.rb" => "class Dup\n  # B.\n  def b = 1\nend\n")
@@ -507,19 +507,19 @@ RSpec.describe YardRatchet::Check, :git_sandbox, type: :model do # rubocop:disab
     end
 
     it "doesn't judge a namespace a new file reopens (AC-1.13)", :aggregate_failures do
-      base_with("lib/collector/other.rb" => other)
-      write("lib/collector/thing.rb", "module Collector\n  # Does a thing.\n  class Thing\n  end\nend\n")
+      base_with("lib/wyrms_hoard/other.rb" => other)
+      write("lib/wyrms_hoard/thing.rb", "module WyrmsHoard\n  # Does a thing.\n  class Thing\n  end\nend\n")
 
       expect(check).to be_ok
     end
 
     it "doesn't count a comment above the outer wrapper for the class the file defines (AC-1.13)", :aggregate_failures do
-      base_with("lib/collector/other.rb" => other)
-      write("lib/collector/thing.rb", "# Thing's header.\nmodule Collector\n  class Thing\n  end\nend\n")
+      base_with("lib/wyrms_hoard/other.rb" => other)
+      write("lib/wyrms_hoard/thing.rb", "# Thing's header.\nmodule WyrmsHoard\n  class Thing\n  end\nend\n")
 
       lines = offences(check)
 
-      expect(lines).to contain_exactly(a_string_starting_with("lib/collector/thing.rb:3: Collector::Thing has no comment (added)"))
+      expect(lines).to contain_exactly(a_string_starting_with("lib/wyrms_hoard/thing.rb:3: WyrmsHoard::Thing has no comment (added)"))
     end
   end
 

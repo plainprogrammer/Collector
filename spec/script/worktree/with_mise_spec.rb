@@ -33,7 +33,7 @@ RSpec.describe "script/worktree/with_mise", type: :model do # rubocop:disable RS
 
   it "finds mise in a search directory when the PATH lacks it (#268)", :aggregate_failures do
     fake_mise(File.join(dir, "brew"))
-    out, _err, status = run_script("echo", "hi", env: { "COLLECTOR_MISE_SEARCH" => "#{dir}/nope:#{dir}/brew" })
+    out, _err, status = run_script("echo", "hi", env: { "WYRMS_HOARD_MISE_SEARCH" => "#{dir}/nope:#{dir}/brew" })
     expect([ status.success?, out.strip, mise_args ]).to eq([ true, "hi", "exec -- echo hi" ])
   end
 
@@ -44,19 +44,19 @@ RSpec.describe "script/worktree/with_mise", type: :model do # rubocop:disable RS
   end
 
   it "fails with a message naming the search directories when mise is nowhere", :aggregate_failures do
-    _out, err, status = run_script("true", env: { "COLLECTOR_MISE_SEARCH" => "#{dir}/nope" })
+    _out, err, status = run_script("true", env: { "WYRMS_HOARD_MISE_SEARCH" => "#{dir}/nope" })
     expect(status.exitstatus).to eq(127)
     expect(err).to include("mise not found", "#{dir}/nope")
   end
 
   it "runs the command as it is with --optional when mise is nowhere", :aggregate_failures do
-    out, _err, status = run_script("--optional", "echo", "hi", env: { "COLLECTOR_MISE_SEARCH" => "#{dir}/nope" })
+    out, _err, status = run_script("--optional", "echo", "hi", env: { "WYRMS_HOARD_MISE_SEARCH" => "#{dir}/nope" })
     expect([ status.success?, out.strip, mise_args ]).to eq([ true, "hi", nil ])
   end
 
   it "passes the command's exit status through" do
     fake_mise(File.join(dir, "brew"))
-    _out, _err, status = run_script("sh", "-c", "exit 3", env: { "COLLECTOR_MISE_SEARCH" => "#{dir}/brew" })
+    _out, _err, status = run_script("sh", "-c", "exit 3", env: { "WYRMS_HOARD_MISE_SEARCH" => "#{dir}/brew" })
     expect(status.exitstatus).to eq(3)
   end
 
@@ -75,20 +75,20 @@ RSpec.describe "script/worktree/with_mise", type: :model do # rubocop:disable RS
     it "drops mise's own install and shim directories so mise puts them first", :aggregate_failures do
       fake
       path = [ "/usr/bin", "#{data}/installs/ruby/4.0.7/bin", "/bin", "#{data}/shims", "#{data}/installs-not/bin" ].join(":")
-      run_script("true", env: { "PATH" => path, "COLLECTOR_MISE_SEARCH" => "#{dir}/brew" })
+      run_script("true", env: { "PATH" => path, "WYRMS_HOARD_MISE_SEARCH" => "#{dir}/brew" })
       expect(path_seen).to eq([ "/usr/bin", "/bin", "#{data}/installs-not/bin" ])
     end
 
     it "follows MISE_DATA_DIR" do
       fake
       path = [ "/usr/bin", "#{dir}/data/installs/ruby/4.0.7/bin", "#{data}/shims" ].join(":")
-      run_script("true", env: { "PATH" => path, "MISE_DATA_DIR" => "#{dir}/data", "COLLECTOR_MISE_SEARCH" => "#{dir}/brew" })
+      run_script("true", env: { "PATH" => path, "MISE_DATA_DIR" => "#{dir}/data", "WYRMS_HOARD_MISE_SEARCH" => "#{dir}/brew" })
       expect(path_seen).to eq([ "/usr/bin", "#{data}/shims" ])
     end
 
     it "leaves the PATH alone when it runs the command without mise (--optional)" do
       path = [ "/usr/bin", "#{data}/shims", "/bin" ].join(":")
-      out, _err, _status = run_script("--optional", "sh", "-c", "echo $PATH", env: { "PATH" => path, "COLLECTOR_MISE_SEARCH" => "#{dir}/nope" })
+      out, _err, _status = run_script("--optional", "sh", "-c", "echo $PATH", env: { "PATH" => path, "WYRMS_HOARD_MISE_SEARCH" => "#{dir}/nope" })
       expect(out.strip).to eq(path)
     end
   end

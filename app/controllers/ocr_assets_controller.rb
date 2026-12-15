@@ -9,7 +9,7 @@ class OcrAssetsController < ApplicationController
   skip_forgery_protection
 
   def show
-    engine = ::Collector::OcrEngine # bare Collector would find ActionController::MimeResponds::Collector
+    engine = WyrmsHoard::OcrEngine
     path = engine.path_for(params[:path]) if params[:version] == engine::VERSION
     return head(:not_found) unless path && File.file?(path)
 

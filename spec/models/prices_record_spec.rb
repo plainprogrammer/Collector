@@ -9,14 +9,14 @@ RSpec.describe PricesRecord, type: :model do
 
   it "is abstract and connects to its own test prices database, which the primary test database is not (AC-1.5)", :aggregate_failures do
     expect(described_class).to be_abstract_class
-    expect(connection.pool.db_config.database).to eq("storage/test#{Collector::TestWorker.suffix}_prices.sqlite3")
+    expect(connection.pool.db_config.database).to eq("storage/test#{WyrmsHoard::TestWorker.suffix}_prices.sqlite3")
     expect(ActiveRecord::Base.lease_connection.table_exists?("current_prices")).to be(false)
     expect(connection.tables).to include("price_sources", "price_series", "current_prices", "price_changes", "price_refresh_runs")
   end
 
   it "runs each example inside a transaction on the prices database too, so its rows roll back (AC-1.5)", :aggregate_failures do
     source!
-    outside = SQLite3::Database.new(Rails.root.join("storage/test#{Collector::TestWorker.suffix}_prices.sqlite3").to_s, readonly: true)
+    outside = SQLite3::Database.new(Rails.root.join("storage/test#{WyrmsHoard::TestWorker.suffix}_prices.sqlite3").to_s, readonly: true)
     expect(connection.transaction_open?).to be(true)
     expect(connection.select_value("SELECT count(*) FROM price_sources")).to eq(1)
     expect(outside.get_first_value("SELECT count(*) FROM price_sources")).to eq(0) # uncommitted, so not in the file

@@ -3,10 +3,10 @@
 # your test database is "scratch space" for the test suite and is wiped
 # and recreated between test runs. Don't rely on the data there!
 
-require_relative "../../lib/collector/test_worker"
+require_relative "../../lib/wyrms_hoard/test_worker"
 
 # One suffix per RSpec worker (spec 093 decision 4); raises, and so stops boot, on a bad TEST_ENV_NUMBER.
-worker_suffix = Collector::TestWorker.suffix
+worker_suffix = WyrmsHoard::TestWorker.suffix
 
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.

@@ -45,7 +45,7 @@ module YardRatchet
     def initialize(root) = @root = root.to_s
 
     # The merge base of HEAD and origin/main, whatever HEAD is: a branch, or the detached merge commit GitHub checks
-    # out for a pull request or a tag (decision 5). Unlike Collector::PushScope, a detached HEAD isn't refused.
+    # out for a pull request or a tag (decision 5). Unlike WyrmsHoard::PushScope, a detached HEAD isn't refused.
     #
     # @return [String] the merge base's commit id.
     # @raise [Unseen] when the repository is shallow, origin/main is missing or HEAD shares no history with it.

@@ -43,7 +43,7 @@ RSpec.describe "Upgrade proof files" do
     let(:ruby) { steps.find { it["uses"].to_s.start_with?("ruby/setup-ruby") } }
 
     it "runs bin/upgrade-smoke for each architecture after the backup smoke test and before the push, on every event (AC-7.1)", :aggregate_failures do
-      expect(proof["run"]).to eq("bin/upgrade-smoke auto collector:smoke --platform ${{ matrix.platform }}")
+      expect(proof["run"]).to eq("bin/upgrade-smoke auto wyrms-hoard:smoke --platform ${{ matrix.platform }}")
       expect(names.index(proof["name"])).to be_between(names.index("Backup smoke test"), names.index("push")).exclusive
       expect(proof).not_to have_key("if")
       expect(image_job.dig("strategy", "matrix", "include").size).to eq(2)

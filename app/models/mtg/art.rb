@@ -1,7 +1,7 @@
 # Art matching (spec 011): the instance's opt-in setting and where its global files live. Off unless
-# COLLECTOR_MTG_ART_MATCHING is 1, true, yes or on (AC-1.2); every art behaviour asks .enabled? (FR-1).
+# WYRMS_HOARD_MTG_ART_MATCHING is 1, true, yes or on (AC-1.2); every art behaviour asks .enabled? (FR-1).
 module MTG::Art
-  ENV_NAME = "COLLECTOR_MTG_ART_MATCHING"
+  ENV_NAME = "WYRMS_HOARD_MTG_ART_MATCHING"
   TRUE_VALUES = %w[1 true yes on].freeze
 
   def self.enabled_in?(env) = TRUE_VALUES.include?(env.fetch(ENV_NAME, "").to_s.strip.downcase)

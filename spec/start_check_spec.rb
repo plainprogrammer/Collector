@@ -1,6 +1,6 @@
 require "rails_helper"
 require "rake"
-require Rails.root.join("lib/collector/start_check").to_s
+require Rails.root.join("lib/wyrms_hoard/start_check").to_s
 
 # The container's start check at process level (spec 086): the task has no :environment prerequisite and nothing on the
 # application's boot path reaches it (decisions 1, 3 and 5; AC-2.6).
@@ -35,13 +35,13 @@ RSpec.describe "the start check", :backup, type: :task do
     let(:volume) { scratch("volume") }
     let(:prices) { volume.join("production_prices.sqlite3") }
     let(:primary) { volume.join("production.sqlite3") }
-    let(:refusal_lines) { Collector::StartCheck.refusal(databases: databases_for(volume)) }
+    let(:refusal_lines) { WyrmsHoard::StartCheck.refusal(databases: databases_for(volume)) }
     # The child of a killed restore has no Rails, so every path and version list is an argument (as restore_spec's).
     let(:killed_child) do
       <<~'RUBY'
         files = { "primary" => "production.sqlite3", "cache" => "production_cache.sqlite3", "queue" => "production_queue.sqlite3", "cable" => "production_cable.sqlite3", "prices" => "production_prices.sqlite3" }
-        databases = Collector::Backup::Databases.new(files.transform_values { |name| Pathname(ARGV[1]).join(name) })
-        Collector::Backup::Restore.new(file: ARGV[0], databases: databases, release_versions: JSON.parse(ARGV[2]), release_prices_versions: JSON.parse(ARGV[3]), checkpoint: STOP_HERE).call
+        databases = WyrmsHoard::Backup::Databases.new(files.transform_values { |name| Pathname(ARGV[1]).join(name) })
+        WyrmsHoard::Backup::Restore.new(file: ARGV[0], databases: databases, release_versions: JSON.parse(ARGV[2]), release_prices_versions: JSON.parse(ARGV[3]), checkpoint: STOP_HERE).call
       RUBY
     end
 
@@ -59,7 +59,7 @@ RSpec.describe "the start check", :backup, type: :task do
     def kill_a_restore
       seed = seed_instance
       seed_prices(entry_ids: seed.entries.map(&:id))
-      create_backup.tap { run_killed_at(:prices_placed, killed_child, it, volume, release_versions.to_json, Collector::Backup.release_schema_versions(Rails.root, "db/prices_migrate").to_json) }
+      create_backup.tap { run_killed_at(:prices_placed, killed_child, it, volume, release_versions.to_json, WyrmsHoard::Backup.release_schema_versions(Rails.root, "db/prices_migrate").to_json) }
     end
 
     it "refuses a volume with a prices file and no primary before db:prepare: status 1, the message on standard error, nothing changed", :aggregate_failures do

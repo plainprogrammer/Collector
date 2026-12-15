@@ -67,8 +67,8 @@ RSpec.describe MTG::Scryfall::Source, type: :model do
       expect(source.languages).to eq([ "en" ])
     end
 
-    context "when COLLECTOR_MTG_LANGUAGES is set" do
-      let(:env) { { "COLLECTOR_MTG_LANGUAGES" => " JA, de " } }
+    context "when WYRMS_HOARD_MTG_LANGUAGES is set" do
+      let(:env) { { "WYRMS_HOARD_MTG_LANGUAGES" => " JA, de " } }
 
       it "adds the configured languages, lower-cased and sorted" do
         expect(source.languages).to eq(%w[de en ja])
@@ -76,7 +76,7 @@ RSpec.describe MTG::Scryfall::Source, type: :model do
     end
 
     context "when a code is not a Scryfall language" do
-      let(:env) { { "COLLECTOR_MTG_LANGUAGES" => "ja,xx" } }
+      let(:env) { { "WYRMS_HOARD_MTG_LANGUAGES" => "ja,xx" } }
 
       it "raises a configuration error naming the code" do
         expect { source.languages }.to raise_error(Catalog::Sources::ConfigurationError, /xx/)

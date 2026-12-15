@@ -70,9 +70,9 @@ RSpec.describe "The CI definition", type: :config do # rubocop:disable RSpec/Des
     let(:runner) { "CI = Class.new { def self.run(&b) = new.instance_eval(&b); def step(name, *) = puts(\"STEP \#{name}\") }; load \"config/ci.rb\"" }
 
     before do
-      FileUtils.mkdir_p([ File.join(dir, "config"), File.join(dir, "lib/collector"), File.join(dir, "tmp") ])
+      FileUtils.mkdir_p([ File.join(dir, "config"), File.join(dir, "lib/wyrms_hoard"), File.join(dir, "tmp") ])
       FileUtils.cp(Rails.root.join("config/ci.rb"), File.join(dir, "config"))
-      %w[ci_groups ci_lock ci_shard ci_workers].each { FileUtils.cp(Rails.root.join("lib/collector/#{it}.rb"), File.join(dir, "lib/collector")) }
+      %w[ci_groups ci_lock ci_shard ci_workers].each { FileUtils.cp(Rails.root.join("lib/wyrms_hoard/#{it}.rb"), File.join(dir, "lib/wyrms_hoard")) }
     end
 
     after { FileUtils.remove_entry(dir) }
@@ -98,8 +98,8 @@ RSpec.describe "The CI definition", type: :config do # rubocop:disable RSpec/Des
     end
 
     it "stops a run whose checkout's lock is held, naming the holder" do
-      require_relative "../../lib/collector/ci_lock"
-      lock = Collector::CiLock.acquire!(path: File.join(dir, "tmp/ci.lock"), group: :rspec)
+      require_relative "../../lib/wyrms_hoard/ci_lock"
+      lock = WyrmsHoard::CiLock.acquire!(path: File.join(dir, "tmp/ci.lock"), group: :rspec)
 
       out, err, status = run_ci("fast")
       expect(status.exitstatus).not_to eq(0)

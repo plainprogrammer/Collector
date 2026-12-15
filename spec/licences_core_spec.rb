@@ -5,8 +5,8 @@ require "rails_helper"
 # policy, its check, the rake task and the policy file: what a licence check judges is a name and a set of SPDX ids, never a collectible.
 RSpec.describe "The third-party licences page's files" do
   let(:files) do
-    %w[lib/collector/third_party_licences.rb lib/collector/third_party_licences/audit.rb config/third_party_licences.yml
-       lib/collector/third_party_licences/policy.rb lib/collector/third_party_licences/check.rb lib/tasks/licences.rake
+    %w[lib/wyrms_hoard/third_party_licences.rb lib/wyrms_hoard/third_party_licences/audit.rb config/third_party_licences.yml
+       lib/wyrms_hoard/third_party_licences/policy.rb lib/wyrms_hoard/third_party_licences/check.rb lib/tasks/licences.rake
        config/licence_policy.yml
        app/controllers/licences_controller.rb app/views/licences/show.html.erb app/views/licences/_component.html.erb]
       .map { |path| Rails.root.join(path) } + Rails.root.glob("config/third_party_licences/*.txt")

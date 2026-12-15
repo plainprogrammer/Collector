@@ -39,7 +39,7 @@ RSpec.describe ".claude/hooks/session-start.sh", type: :model do # rubocop:disab
 
   def run_hook(env = {})
     Open3.capture3({ "PATH" => base_path, "HOME" => dir, "CLAUDE_PROJECT_DIR" => project,
-                     "CLAUDE_ENV_FILE" => env_file, "COLLECTOR_MISE_SEARCH" => File.join(dir, "brew") }.merge(env),
+                     "CLAUDE_ENV_FILE" => env_file, "WYRMS_HOARD_MISE_SEARCH" => File.join(dir, "brew") }.merge(env),
                    "bash", hook)
   end
 

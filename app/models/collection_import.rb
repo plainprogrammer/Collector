@@ -271,7 +271,7 @@ class CollectionImport
     # A well-formed code this instance can't show is refused as a whole; any of the 20 is brought in (spec 038 decision 7).
     def currency_refusal
       code = @data["currency"]
-      return if Collector::Currency::SYMBOLS.key?(code)
+      return if WyrmsHoard::Currency::SYMBOLS.key?(code)
 
       refuse("unsupported_currency", "/currency", "Collector can't show prices in #{code}.")
     end

@@ -74,20 +74,20 @@
 /bin/ghcr-cleanup
 /bin/backup-smoke
 /bin/upgrade-smoke
-/lib/collector/ghcr_cleanup.rb
+/lib/wyrms_hoard/ghcr_cleanup.rb
 
 # The CI tooling: bin/ci and its groups and shards run only on a checkout and in CI (spec 035); nothing in the image
 # runs them.
 /bin/ci
 /config/ci.rb
-/lib/collector/ci_groups.rb
-/lib/collector/ci_lock.rb
-/lib/collector/ci_shard.rb
-/lib/collector/ci_worker_databases.rb
-/lib/collector/ci_workers.rb
-/lib/collector/test_worker.rb
-/lib/collector/ci_worker_run.rb
-/lib/collector/push_scope.rb
+/lib/wyrms_hoard/ci_groups.rb
+/lib/wyrms_hoard/ci_lock.rb
+/lib/wyrms_hoard/ci_shard.rb
+/lib/wyrms_hoard/ci_worker_databases.rb
+/lib/wyrms_hoard/ci_workers.rb
+/lib/wyrms_hoard/test_worker.rb
+/lib/wyrms_hoard/ci_worker_run.rb
+/lib/wyrms_hoard/push_scope.rb
 
 # The API documentation: the generated site, its cache, its options and its binstub run only on a checkout and in CI
 # (spec 054). The extension that fixes the site's links is in /script, which is already left out. `yard` itself is in the

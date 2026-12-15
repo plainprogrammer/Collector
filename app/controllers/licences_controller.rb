@@ -7,7 +7,6 @@ class LicencesController < ApplicationController
   before_action :resume_session # allow_unauthenticated_access alone never resumes a session; the header needs to know who is here
 
   def show
-    # `::Collector`, because inside a controller a bare `Collector` is ActionController::MimeResponds::Collector.
-    @sections = ::Collector::ThirdPartyLicences.current.sections
+    @sections = WyrmsHoard::ThirdPartyLicences.current.sections
   end
 end

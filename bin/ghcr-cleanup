@@ -1,14 +1,14 @@
 #!/usr/bin/env ruby
-# Deletes untagged ghcr.io/plainprogrammer/collector versions that no tag needs, once their orphan unit is more
+# Deletes untagged ghcr.io/plainprogrammer/wyrmshoard versions that no tag needs, once their orphan unit is more
 # than 7 days old (spec 013, docs/releasing.md). A dry run unless --delete. Reads the token from GH_TOKEN, else
 # GITHUB_TOKEN:
 #
 #   GH_TOKEN="$(gh auth token)" bin/ghcr-cleanup   # dry run
 #   bin/ghcr-cleanup --delete                       # what the weekly workflow runs
-require_relative "../lib/collector/ghcr_cleanup"
+require_relative "../lib/wyrms_hoard/ghcr_cleanup"
 
 $stdout.sync = true # keep the deletions before a failure message in the Actions log
-cleanup = Collector::GhcrCleanup
+cleanup = WyrmsHoard::GhcrCleanup
 abort "usage: bin/ghcr-cleanup [--delete]" unless (ARGV - [ "--delete" ]).empty?
 
 begin

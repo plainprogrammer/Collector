@@ -48,7 +48,7 @@ RSpec.describe "The export format's document" do
   end
 
   it "lists the currencies the application supports (AC-4.3)" do
-    expect(ExportFormatRules.section("Currency").scan(/`([A-Z]{3})`/).flatten).to eq(Collector::Currency::SYMBOLS.keys)
+    expect(ExportFormatRules.section("Currency").scan(/`([A-Z]{3})`/).flatten).to eq(WyrmsHoard::Currency::SYMBOLS.keys)
   end
 
   it "names no collectible outside its section for collectible types (FR-6)", :aggregate_failures do

@@ -17,7 +17,7 @@ RSpec.describe MTG::Art::Operation, :solid_queue, type: :model do
       loaded
 
       expect(operation).to have_attributes(state: :off, start_label: nil, startable?: false,
-        summary: "Art matching is off. Set COLLECTOR_MTG_ART_MATCHING=true to turn it on.")
+        summary: "Art matching is off. Set WYRMS_HOARD_MTG_ART_MATCHING=true to turn it on.")
       expect(operation.start).to be(false)
     end
 

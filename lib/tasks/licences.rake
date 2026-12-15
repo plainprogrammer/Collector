@@ -3,9 +3,9 @@
 namespace :licences do
   desc "Fail when a dependency is under a licence config/licence_policy.yml doesn't allow (spec 091); optional policy path"
   task :check, [ :policy ] => :environment do |_task, args|
-    policy_path = Rails.root.join(args[:policy].presence || Collector::ThirdPartyLicences::Policy::PATH)
+    policy_path = Rails.root.join(args[:policy].presence || WyrmsHoard::ThirdPartyLicences::Policy::PATH)
     begin
-      check = Collector::ThirdPartyLicences::Check.for_repository(policy_path:)
+      check = WyrmsHoard::ThirdPartyLicences::Check.for_repository(policy_path:)
       problems = check.problems
     rescue SystemCallError, Psych::Exception => error
       warn "Licences: can't read #{policy_path} or the licence manifest: #{error.message}"

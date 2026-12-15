@@ -34,7 +34,7 @@ RSpec.describe "the tasks need no secret (spec 030 decision 4, research.md 1)", 
 
     expect(status.exitstatus).to eq(1)
     expect(out).to be_empty
-    expect(err.lines(chomp: true)).to eq([ "No file was given.", %(Run: bin/rails "backup:restore[/path/to/collector-backup.tar.gz]".) ])
+    expect(err.lines(chomp: true)).to eq([ "No file was given.", %(Run: bin/rails "backup:restore[/path/to/wyrms-hoard-backup.tar.gz]".) ])
     expect(storage_files).to eq(before)
   end
 

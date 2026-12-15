@@ -24,7 +24,11 @@ module ScannersHelper
     "#{index + 1} of #{pluralize(selection.total, noun)}"
   end
 
-  def ocr_engine_path = "/ocr/#{::Collector::OcrEngine::VERSION}"
+  # The URL path under which the page loads the OCR engine's files, versioned by the engine's version (`WyrmsHoard::OcrEngine::VERSION`).
+  #
+  # @return [String]
+  # @see file:scanner.md
+  def ocr_engine_path = "/ocr/#{WyrmsHoard::OcrEngine::VERSION}"
 
   def scanner_finish(printing, finish) = finish && Catalog.collecting_for(printing.collectible_type).finish_label(finish)
 

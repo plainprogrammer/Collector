@@ -9,7 +9,7 @@ require "base64"
 require "json"
 require "pathname"
 require "selenium-webdriver"
-require_relative "../../lib/collector/dev_port"
+require_relative "../../lib/wyrms_hoard/dev_port"
 
 CORPUS = Pathname(File.expand_path(ENV.fetch("CARD_SCANNER_CORPUS", "~/card-scanner-corpus")))
 RUNS = %w[dev-hand-3 held-hand].freeze
@@ -34,7 +34,7 @@ JS
 records = RUNS.flat_map { |run| CORPUS.join("runs/phase2", run).glob("*/detect.json").map { JSON.parse(it.read) } }
 abort "Expected 99 spike records, found #{records.size}." unless records.size == 99
 
-base = ENV.fetch("SCANNER_URL") { "http://127.0.0.1:#{Collector::DevPort.resolve(root: File.expand_path("../..", __dir__))}" }
+base = ENV.fetch("SCANNER_URL") { "http://127.0.0.1:#{WyrmsHoard::DevPort.resolve(root: File.expand_path("../..", __dir__))}" }
 email = ENV.fetch("SCANNER_EMAIL") { abort "Set SCANNER_EMAIL and SCANNER_PASSWORD to a local user." }
 password = ENV.fetch("SCANNER_PASSWORD") { abort "Set SCANNER_EMAIL and SCANNER_PASSWORD to a local user." }
 options = Selenium::WebDriver::Firefox::Options.new(args: [ "-headless" ], accept_insecure_certs: true)

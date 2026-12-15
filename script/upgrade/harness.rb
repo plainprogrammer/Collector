@@ -23,7 +23,23 @@ module Upgrade
     Options = Struct.new(:previous_version, :previous_ref, :timeout, :boot_attempts, :platform, :repository, keyword_init: true)
     Instance = Struct.new(:name, :port, :volume)
 
-    REPOSITORY = "ghcr.io/plainprogrammer/collector".freeze
+    # Releases up to 0.3.0 were published under the old name, at the old package; every later release is published at the new
+    # one (spec 092 decision 13, ADR 0033 decision 4). This is the one place in the code that names the old image.
+    OLD_REPOSITORY = "ghcr.io/plainprogrammer/collector".freeze
+    REPOSITORY = "ghcr.io/plainprogrammer/wyrmshoard".freeze
+    LAST_RELEASE_AT_OLD_REPOSITORY = Gem::Version.new("0.3.0")
+
+    # The package that holds a release's image.
+    #
+    # @param version [String] the release's number, such as "0.3.0"
+    # @param override [String, nil] UPGRADE_IMAGE_REPOSITORY, which wins for any version
+    # @return [String] the image's repository, without a tag
+    def self.repository_for(version, override: nil)
+      return override if override
+
+      Gem::Version.new(version) <= LAST_RELEASE_AT_OLD_REPOSITORY ? OLD_REPOSITORY : REPOSITORY
+    end
+
     PULL_ATTEMPTS = 3
     PERMANENT_PULL_FAILURE = /manifest unknown|not found|no matching manifest|unauthorized|denied|requested access|invalid reference|403 Forbidden/i
     # Solid Queue logs "Started <kind>" once each process has trapped signals (#177). One line of each kind is enough while
@@ -51,7 +67,7 @@ module Upgrade
 
     def self.parse(argv, env: ENV)
       options = Options.new(timeout: 600, boot_attempts: Integer(env.fetch("SMOKE_BOOT_ATTEMPTS", 60)),
-        repository: env.fetch("UPGRADE_IMAGE_REPOSITORY", REPOSITORY))
+        repository: env["UPGRADE_IMAGE_REPOSITORY"])
       rest = OptionParser.new do |parser|
         parser.on("--previous-version VERSION") { options.previous_version = it }
         parser.on("--previous-ref REF") { options.previous_ref = it }
@@ -139,7 +155,7 @@ module Upgrade
           @out.puts "no previous release; nothing to upgrade from"
           return
         end
-        { release: true, tag: version.tag, version: version.number, ref: version.tag, image: "#{@options.repository}:#{version.number}", pull: true }
+        { release: true, tag: version.tag, version: version.number, ref: version.tag, image: "#{Harness.repository_for(version.number, override: @options.repository)}:#{version.number}", pull: true }
       end
 
       def ref_plan
@@ -461,7 +477,8 @@ module Upgrade
       # Takes the backup while the previous instance runs, into the directory mounted at /backups (decision 7).
       def take_backup(instance)
         result = @engine.task(instance.name, "backup:create[/backups]")
-        unless result.ok? && result.out.include?("Backup written: /backups/collector-backup-")
+        # Either prefix, because a previous build given by ref has no version (spec 092 decision 13).
+        unless result.ok? && result.out.match?(%r{Backup written: /backups/(?:wyrms-hoard|collector)-backup-})
           raise Failure, "backup:create failed on #{@plan[:tag]}:\n#{(result.out + result.err).strip}"
         end
 

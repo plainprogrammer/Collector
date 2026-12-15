@@ -24,8 +24,8 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
-  # Set COLLECTOR_HTTPS=true when the instance is served over HTTPS (directly or behind a TLS proxy).
-  https = ENV["COLLECTOR_HTTPS"] == "true"
+  # Set WYRMS_HOARD_HTTPS=true when the instance is served over HTTPS (directly or behind a TLS proxy).
+  https = ENV["WYRMS_HOARD_HTTPS"] == "true"
   config.assume_ssl = https
   config.force_ssl = https
   config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }

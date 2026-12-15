@@ -124,7 +124,7 @@ RSpec.describe "Add to deck", type: :system do
     end
 
     it "keeps the new rule under its own heading, scoped to the pick list, with no colour or font literal (AC-6.4)", :aggregate_failures do
-      css = Rails.root.join("app/assets/stylesheets/collector/additions.css").read
+      css = Rails.root.join("app/assets/stylesheets/wyrms_hoard/additions.css").read
       block = css[/\/\* -+ Add to deck's radio rows \(spec 071\).*?(?=\n\/\* -{5,}|\z)/m]
       expect(block).to be_present
       expect(block).to include("@media (pointer: coarse) { .c-decks .c-pick .c-check { min-height:var(--touch-floor); } }")

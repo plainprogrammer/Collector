@@ -61,7 +61,7 @@ RSpec.describe "User administration", type: :request do
     end
 
     it "shows and takes no currency, starting a new account at the default (spec 038 AC-2.3, AC-3.1)", :aggregate_failures do
-      allow(Rails.configuration.x).to receive(:default_currency).and_return(Collector::Currency.fetch!("EUR"))
+      allow(Rails.configuration.x).to receive(:default_currency).and_return(WyrmsHoard::Currency.fetch!("EUR"))
       get admin_users_path
       expect(Nokogiri::HTML5(response.body).at_css("main").text).not_to match(/currency|USD|EUR/i)
       post admin_users_path, params: { user: { name: "Bo", email_address: "bo@example.test", password: "another long secret", currency: "JPY" } }

@@ -39,7 +39,7 @@ RSpec.describe Upgrade::Engine do
       engine.runner("c", "puts 1")
       engine.tasks("c")
       engine.task("c", "backup:create[/backups]")
-      engine.restore(image: "img:1", volume: "v", directory: "/tmp/b", file: "collector-backup-1.tar.gz")
+      engine.restore(image: "img:1", volume: "v", directory: "/tmp/b", file: "wyrms-hoard-backup-1.tar.gz")
       engine.copy_database(volume: "v", image: "img:1", into: "/tmp/out")
       engine.list_directory("img:1", "/tmp/b")
       engine.own("img:1", "/tmp/b")
@@ -67,9 +67,9 @@ RSpec.describe Upgrade::Engine do
   end
 
   it "restores with the dummy secret from a read-only directory, as the README documents (AC-6.1)" do
-    engine.restore(image: "img:1", volume: "v", directory: "/tmp/b", file: "collector-backup-1.tar.gz")
+    engine.restore(image: "img:1", volume: "v", directory: "/tmp/b", file: "wyrms-hoard-backup-1.tar.gz")
     expect(calls.last).to eq(%w[docker run --rm -u 1000 --platform linux/arm64 -v v:/rails/storage -v /tmp/b:/backups:ro
-      -e SECRET_KEY_BASE_DUMMY=1 img:1 bin/rails backup:restore[/backups/collector-backup-1.tar.gz]])
+      -e SECRET_KEY_BASE_DUMMY=1 img:1 bin/rails backup:restore[/backups/wyrms-hoard-backup-1.tar.gz]])
   end
 
   it "copies out the main database file and any -wal and -shm, not the other databases (AC-2.4)", :aggregate_failures do
