@@ -6,9 +6,11 @@ module WyrmsHoard
   # worker's output as one block in worker order, and a one-process replay for each worker that didn't pass.
   # Development tooling, required by path; not autoloaded.
   #
-  # Each worker runs in its own process group, so a signal to the group reaches its children (a browser, a server)
-  # and no worker process outlives {#call}. Output goes to `tmp/ci_worker_K.log` under the working directory and is
-  # printed only after the workers end, so no two workers' lines interleave.
+  # Each worker runs in its own process group, so a signal to the group reaches its children (a browser, a server).
+  # No worker process outlives the run, however it ends: {#call} stops them when it is signalled or when the process
+  # that started it dies, and a guard process kills them when the runner itself is killed (AC-1.10). Output goes to
+  # `tmp/ci_worker_K.log` under the working directory and is printed only after the workers end, so no two workers'
+  # lines interleave.
   class CiWorkerRun
     # How long a worker gets to exit after TERM before its group is killed (seconds).
     GRACE = 5
@@ -25,7 +27,8 @@ module WyrmsHoard
       @groups, @seed, @out, @command, @env = groups, seed, out, command, env
     end
 
-    # Runs the workers to the end, or until an interrupt or termination signal, and stops every one before returning.
+    # Runs the workers to the end, or until an interrupt or termination signal or the death of the process that started
+    # this one (a bin/ci killed alone), and stops every one before returning.
     # Worker K gets `TEST_ENV_NUMBER` `""` for K = 1 and `"K"` otherwise, whatever the parent's
     # `PARALLEL_TEST_FIRST_IS_1` says (spec 093 decision 4).
     #
@@ -33,15 +36,18 @@ module WyrmsHoard
     def call
       FileUtils.mkdir_p("tmp")
       @interrupted = false
+      @parent = Process.ppid
       previous = %w[INT TERM].to_h { |sig| [ sig, Signal.trap(sig) { @interrupted = true } ] }
       @results = {}
       @starts = {}
       @pids = {}
       begin
+        start_guard
         @groups.each_index { |i| spawn_worker(i + 1) }
         wait_for_workers
       ensure
         stop_unfinished
+        stop_guard
         previous.each { |sig, handler| Signal.trap(sig, handler) }
       end
       report
@@ -52,21 +58,55 @@ module WyrmsHoard
 
     def log_path(number) = "tmp/ci_worker_#{number}.log"
 
+    # Starts a process that outlives this one being killed, even with its whole process group, and then kills every
+    # worker group it was told of and not told to forget. It is forked, so it also keeps bin/ci's lock until they are
+    # gone. A group is forgotten once its worker is reaped, since its number may then be another process's.
+    def start_guard
+      reader, @guard = IO.pipe
+      @guard_pid = fork do
+        Process.setpgid(0, 0)
+        @guard.close
+        groups = []
+        reader.each_line { |line| line.start_with?("+") ? groups << line.to_i : groups.delete(-line.to_i) }
+        groups.each { |pid| kill_group("KILL", pid) }
+      ensure
+        exit!(0) # skips the at_exit hooks this process inherited
+      end
+      reader.close
+    end
+
+    def stop_guard
+      return unless @guard_pid
+
+      @guard.close
+      Process.wait(@guard_pid)
+    end
+
     def spawn_worker(number)
       env = @env.merge("TEST_ENV_NUMBER" => number == 1 ? "" : number.to_s)
       args = @command + [ "--seed", @seed.to_s, "--profile", "10", *@groups[number - 1] ]
       @starts[number] = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-      @pids[number] = Process.spawn(env, *args, in: File::NULL, out: log_path(number), err: [ :child, :out ], pgroup: true)
+      @pids[number] = Process.spawn(env, *args, in: File::NULL, out: log_path(number), err: [ :child, :out ],
+        pgroup: true, close_others: true) # close_others: a browser left behind must not hold bin/ci's lock
+      @guard.puts "+#{@pids[number]}"
+    end
+
+    # Takes an ended worker off the list, and stops what it left running in its group.
+    def reaped(number)
+      pid = @pids.delete(number)
+      kill_group("KILL", pid)
+      @guard.puts "-#{pid}"
     end
 
     # Polls rather than blocking in wait, so a trapped signal is noticed within a tick.
     def wait_for_workers
       until @interrupted || @pids.empty?
+        @interrupted = true if Process.ppid != @parent
         @pids.dup.each do |number, pid|
           _, status = Process.wait2(pid, Process::WNOHANG)
           next unless status
 
-          @pids.delete(number)
+          reaped(number)
           finish(number, status)
         end
         sleep 0.05
@@ -105,11 +145,13 @@ module WyrmsHoard
     end
 
     def signal_groups(signal)
-      @pids.each_value do |pid|
-        Process.kill(signal, -pid)
-      rescue Errno::ESRCH, Errno::EPERM
-        nil
-      end
+      @pids.each_value { |pid| kill_group(signal, pid) }
+    end
+
+    def kill_group(signal, pid)
+      Process.kill(signal, -pid)
+    rescue Errno::ESRCH, Errno::EPERM
+      nil # nothing of the group is left
     end
 
     def reap_until(deadline)
@@ -118,7 +160,7 @@ module WyrmsHoard
           _, status = Process.wait2(pid, Process::WNOHANG)
           next unless status
 
-          @pids.delete(number)
+          reaped(number)
           @results[number] = [ Process.clock_gettime(Process::CLOCK_MONOTONIC) - @starts[number], status ]
         end
         sleep 0.05

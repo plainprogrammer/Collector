@@ -59,7 +59,7 @@ RSpec.describe "The CI definition", type: :config do # rubocop:disable RSpec/Des
 
     expect(database).not_to be_nil
     expect(rspec).to be > database
-    expect(lines[database - 1]).to eq("if run_rspec")
+    expect(lines[(database - 3)..(database - 1)]).to match([ "if run_rspec", /\A#/, "CI_LOCK.share_with_children" ])
     expect(lines).to include("run_rspec = group != :checks")
     expect(lines.index("if run_checks")).to be < database
   end
@@ -108,6 +108,14 @@ RSpec.describe "The CI definition", type: :config do # rubocop:disable RSpec/Des
     ensure
       lock&.release
     end
+  end
+
+  # The lock is shared from the database step on and not before: setup may start a daemon that would hold it for good.
+  it "shares the lock with the database and RSpec steps, not with setup (spec 093, the implementation review's I1)" do
+    lines = Rails.root.join("config/ci.rb").readlines(chomp: true).map(&:strip)
+    share = lines.index("CI_LOCK.share_with_children")
+
+    expect(share).to be_between(lines.rindex("if run_rspec"), lines.index { it.start_with?('step "Tests: prepare worker databases"') })
   end
 
   it "runs the old-name check in bin/ci checks, directly after the licence check and not with the RSpec group (spec 092 AC-7.8)", :aggregate_failures do

@@ -116,6 +116,68 @@ RSpec.describe WyrmsHoard::CiWorkerRun, type: :lib do
   end
   # rubocop:enable RSpec/ExampleLength
 
+  describe "processes left behind (AC-1.10, the implementation review's I1)" do
+    let(:left_behind) { [] }
+
+    def alive?(pid)
+      Process.kill(0, pid)
+      true
+    rescue Errno::ESRCH
+      false
+    end
+
+    def wait_until(seconds)
+      deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + seconds
+      sleep 0.05 until yield || Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+      yield
+    end
+
+    # Starts a stand-in for bin/ci that runs the runner as its child, as a CI step does, with two sleeping workers.
+    # Returns the stand-in's pid, also its process group, and the workers' pids.
+    def start_ci_with_sleeping_workers
+      groups = %w[s1 s2].map do |name|
+        [ spec_file("#{name}_spec.rb", "it('sleeps') { File.write('#{name}.pid', Process.pid); sleep 60 }") ]
+      end
+      File.write("runner.rb", <<~RUBY)
+        require #{Rails.root.join("lib/wyrms_hoard/ci_worker_run").to_s.inspect}
+        WyrmsHoard::CiWorkerRun.new(groups: #{groups.inspect}, seed: 1, command: #{rspec_command.inspect}).call
+      RUBY
+      ci = Process.spawn(RbConfig.ruby, "-e", "system(#{RbConfig.ruby.inspect}, 'runner.rb')", pgroup: true, out: File::NULL, err: File::NULL)
+      files = %w[s1.pid s2.pid]
+      wait_until(30) { files.all? { |f| File.exist?(f) && !File.zero?(f) } }
+      left_behind.concat(files.map { |f| Integer(File.read(f)) })
+      [ ci, left_behind ]
+    end
+
+    after do
+      left_behind.each { |pid| Process.kill("KILL", pid) if alive?(pid) }
+    end
+
+    it "stops the workers when only the process that started the runner dies", :aggregate_failures do
+      ci, workers = start_ci_with_sleeping_workers
+      Process.kill("TERM", ci)
+      Process.wait(ci)
+
+      expect(wait_until(10) { workers.none? { |pid| alive?(pid) } }).to be(true)
+    end
+
+    it "stops the workers when the runner is killed with its whole process group" do
+      ci, workers = start_ci_with_sleeping_workers
+      Process.kill("KILL", -ci)
+      Process.wait(ci)
+
+      expect(wait_until(10) { workers.none? { |pid| alive?(pid) } }).to be(true)
+    end
+
+    it "stops what a finished worker left running" do
+      spec_file("child_spec.rb", "it('leaves a child') { File.write('child.pid', Process.spawn('sleep 60')) }")
+      run_workers([ [ "child_spec.rb" ] ]).call
+      left_behind << Integer(File.read("child.pid"))
+
+      expect(wait_until(5) { !alive?(left_behind.first) }).to be(true)
+    end
+  end
+
   it "keeps each worker's lines contiguous (AC-1.9)", :aggregate_failures do
     body = "it('noisy') { 200.times { |i| $stdout.puts \"OUT %<n>s #{'%d'} \" % i; $stderr.puts \"ERR %<n>s #{'%d'} \" % i } }"
     groups = [ 1, 2 ].map { |n| [ spec_file("n#{n}_spec.rb", body.gsub("%<n>s", "w#{n}")) ] }

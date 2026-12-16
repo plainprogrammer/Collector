@@ -31,7 +31,8 @@ if parallel
 end
 
 if run_rspec
-  # Held for the life of this process, which owns the lock through the open file (spec 093 decision 4).
+  # Held for the life of this process, which owns the lock through the open file, and shared below with the steps that
+  # use the databases (spec 093 decision 4).
   CI_LOCK = begin
     WyrmsHoard::CiLock.acquire!(path: "tmp/ci.lock", group: selection.index ? "rspec #{selection.index}/#{selection.total}" : group)
   rescue WyrmsHoard::CiLock::Held => error
@@ -82,6 +83,8 @@ CI.run do
   end
 
   if run_rspec
+    # Not before setup, which may start a daemon that would hold the lock for good.
+    CI_LOCK.share_with_children
     step "Tests: prepare worker databases", "script/ci/prepare_worker_databases #{workers}"
     if group == :serial
       step "Tests: RSpec", "bin/rspec --seed #{seed} --profile 10"
