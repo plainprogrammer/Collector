@@ -4,6 +4,25 @@ Local half, recorded 2026-12-14 on the maintainer's 8-core Mac, branch `093-para
 
 **Conditions.** Load was high and uneven the whole time: other sessions share the machine (a `bin/ci` and a `bin/rspec` from another checkout were seen running at times). The load average (1 minute, as `uptime` printed it when the run started) is recorded with every timed run. No two of the runs below overlapped each other.
 
+## Implementation review
+
+SPEC-ALIGNED WITH FINDINGS
+
+`sdd-review`, read-only, on Opus 5.5, 2026-12-16, over `git diff 4f489d1f..f8a339c3`. No critical finding, one important, ten minor. The reviewer ran the branch's own specs (194 examples) and the full suite (5,401 examples), all green, and mapped every criterion to a test or to evidence below.
+
+- **I1, important, fixed in `ffb16978`:** workers outlived a killed `bin/ci` with its lock already free, so the next run purged the databases under them. See AC-1.10 below. **M1** (a finished worker's children could survive) is fixed by the same change.
+- **M9, corrected here:** the AC-6.2 result left out the head run. See AC-6.2 below.
+- **Deferred, all minor:**
+  - M2: the workers' own logs, `log/test2.log` to `test4.log`, are never cleared (about 390 MB in this checkout).
+  - M3: a comment in `script/ci/prepare_worker_databases` says the schema loads only when it changed; Rails reloads it every time.
+  - M4: `bin/ci rspec serial` inherits an exported `TEST_ENV_NUMBER`.
+  - M5: an empty or invalid `SEED` stops `bin/ci` with a backtrace instead of a message.
+  - M6: on a package cache miss, a runner image that already ships both packages would fail the shard's copy step.
+  - M7: `README.md`'s test instructions mention no groups or workers.
+  - M8: two line references and one repository link in the area doc are out of date.
+  - M10: `script/ci/parallel_rspec`, `script/ci/prepare_worker_databases` and `config/ci.rb`'s parallel wiring have no automated example; only real runs exercise them.
+- **Branch coverage:** the project has no coverage tool. Counted by hand at `f8a339c3`, examples cover 62 of 89 changed branches (70 %); most of the rest are M10's.
+
 ## AC-6.1: local before and after
 
 "Before" is plain `bin/ci` (serial) on a temporary worktree of `origin/main` (`0217e5c9`; run 1 was measured earlier at `b262662b`, equivalent). "After" is plain `bin/ci` on this branch (4 workers, 5,333 examples).
@@ -147,6 +166,13 @@ Worker 4: CI=true bin/rspec --seed 56476 --profile 10 spec/admin_catalog_core_sp
 - After 12 s: no process left in the group, and no `bin/rspec` process whose cwd is this checkout (checked with `pgrep -f bin/rspec` plus `lsof` cwd).
 - The output shows `--- Worker 1 (97 files) ---` to `--- Worker 4 (104 files) ---` (each block with what the worker had printed so far) and then `Failed workers:` with the replay for all four workers (none had finished).
 - Exit status of `bin/ci` after the TERM to the group: `143`.
+
+That run signalled the whole group, which reaches the script. The implementation review found that a TERM to `bin/ci` alone, or a KILL to its group, left the workers running with the lock free (I1). After `ffb16978`, on 2026-12-16, the real `bin/ci fast` was killed both ways while its four workers ran, and every process that had been under it was polled:
+
+```
+TERM to bin/ci alone:  lock free after 0.3 s, no process left then
+KILL to its group:     lock free after 0.2 s, no process left then
+```
 
 ## AC-1.11: worker databases are replaced from the schema
 
@@ -313,4 +339,4 @@ Run 49430293153 (<https://github.com/plainprogrammer/wyrmshoard/actions/runs/494
 
 ## AC-5.6: the run-time log
 
-`01b790e3`, the branch's last code commit when recorded, from a serial run on 2026-12-15 22:23Z to 22:33Z at load 3.76 falling to 2.16: 5,401 examples, 0 failures, 1 pending, 401 files. Against `find spec -name '*_spec.rb'` (409 files) no line is stale, and eight files have none: the `*_timing_spec.rb` files, whose examples are all `:timing` and run in no CI group (`rails_helper.rb` excludes them unless `SCANNER_TIMING` is set).
+`1ffa7993`, the branch's last code commit, from a serial run on 2026-12-16 16:36Z to 16:47Z at load 3.09 at the start and 4.98 at the end: 5,406 examples, 0 failures, 1 pending, 401 files. Against `find spec -name '*_spec.rb'` (409 files) no line is stale, and eight files have none: the `*_timing_spec.rb` files, whose examples are all `:timing` and run in no CI group (`rails_helper.rb` excludes them unless `SCANNER_TIMING` is set).

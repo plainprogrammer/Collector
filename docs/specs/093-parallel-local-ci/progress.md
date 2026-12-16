@@ -43,3 +43,17 @@ Finding: menu_tab_bar_clearance_spec:420 failed on warm attempt 3 (shard 3, seed
 Ruling: the run-time log stays at 3d29a2b1 below the merge and these fixes, not moved to the top — AC-5.6 needs the log to match the files, and neither fix adds or removes a spec file; moving it means rewriting pushed history under a merge — cost if wrong: one re-record
 Finding: the package cache key named no runner image (env.ImageOS and env.ImageVersion are empty in a workflow expression), so a new image would have kept the old packages; found in run 49659318733's logs, fixed in 6e3fe473 (a shell step reads both) — noted
 Ruling: the run-time log is re-recorded in 01b790e3 as the last code commit, at load 3.76, which withdraws the two rulings that kept it at 3d29a2b1 and accepted load 5.1 to 6.3 — AC-5.6 asks for the last code commit and a line for every file, and the merge had added two files and removed one — cost if wrong: none, it meets the AC as written but for the eight timing-only files
+Phase: execute — complete — 2026-12-16
+Phase: review — started — 2026-12-16
+Fix: I1 — workers outlived a killed bin/ci with its lock free; the runner stops when its parent dies, a guard process kills the workers when the runner is killed, and bin/ci shares the lock with the database and RSpec steps (ffb16978) — 5 examples failed first, 39 examples 0 failures after; the real bin/ci fast killed both ways left nothing after 0.3 s
+Fix: M1 — a finished worker's leftover children are killed, fixed with I1 because the guard needs the same step when a worker is reaped — its example failed first, passes after
+Finding: GitHub's shard 4 took 240 and 215 s in both runs after 01b790e3 (134 and 151 s before it): that log's split put both touch-floor specs and 113 s of browser examples on it, and they run slower on GitHub than the Mac's log says; re-recorded in 1ffa7993, which separates them — noted
+Ruling: the run-time log is re-recorded in 1ffa7993 as the last code commit, replacing 01b790e3 — the review's fix came after 01b790e3, and AC-5.6 asks for the last code commit — cost if wrong: one re-record
+Finding: M2: workers' logs test2.log to test4.log are never cleared, about 390 MB in this checkout — deferred
+Finding: M3: a comment in script/ci/prepare_worker_databases says the schema loads only when it changed; Rails reloads it every time — deferred
+Finding: M4: bin/ci rspec serial inherits an exported TEST_ENV_NUMBER — deferred
+Finding: M5: an empty or invalid SEED stops bin/ci with a backtrace instead of a message — deferred
+Finding: M6: on a package cache miss, a runner image that already ships both packages would fail the shard's copy — deferred
+Finding: M7: README.md's test instructions mention no groups or workers — deferred
+Finding: M8: two line references and one repository link in the area doc are out of date — deferred
+Finding: M10: the scripts and config/ci.rb's parallel wiring have no automated example — deferred
