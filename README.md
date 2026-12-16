@@ -114,7 +114,8 @@ measurement mode, `SCANNER_EMAIL=… GROUND_TRUTH=… bin/rails scanner:sitting_
 ## Testing and CI
 
 ```sh
-bin/rspec                                       # full suite
+bin/ci                                          # everything CI checks, with the suite in parallel workers
+bin/ci fast                                     # every spec but the system specs, for development loops
 bin/rspec spec/requests/health_check_spec.rb:5  # a single file or example
 ```
 
@@ -125,14 +126,21 @@ block all real HTTP from specs (cassettes live in `spec/cassettes`).
 `bin/ci` is the single CI definition (`config/ci.rb`). It runs every step and exits non-zero,
 naming the steps that failed:
 
-1. Setup (`bin/setup --skip-server`)
-2. Style: `bin/rubocop` (rubocop-rails-omakase + rubocop-rspec)
-3. Security: `bin/brakeman`
-4. Security: `bin/bundler-audit`
-5. Security: `bin/importmap audit`
-6. Tests: `bin/rspec`
+1. Setup (`bin/setup --skip-server --ci`)
+2. Upgrade: released migrations are unchanged
+3. Style: `bin/rubocop` (rubocop-rails-omakase + rubocop-rspec)
+4. Docs: `bin/yard doc`, and a comment on new and changed public code
+5. Security: `bin/brakeman`, `bin/bundler-audit` and `bin/importmap audit`
+6. Licences: `bin/rails licences:check`
+7. Names: the project's old name stays out
+8. Tests: the worker databases, then RSpec in parallel workers
 
-GitHub Actions (`.github/workflows/ci.yml`) runs `bin/ci` first, so local and hosted CI are the same; it then
+The workers number half your processors, from 1 to 4; `PARALLEL_TEST_PROCESSORS` (1 to 16) sets another number. A
+failed worker prints a command that replays it. `bin/ci checks` runs everything but the tests, `bin/ci rspec` only
+the tests, and `bin/ci rspec serial` the tests in one process. Don't run `bin/rspec` beside a `bin/ci` in the same
+checkout: they share a database. The rules are in `docs/architecture/release-and-deploy.md`.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the same `bin/ci` groups first, the tests split over four jobs; it then
 builds the container image for amd64 and arm64 and, on `main` and release tags, publishes it (see
 [Self-hosting](#self-hosting) and `docs/releasing.md`). Dependabot keeps gems and GitHub Actions up to date.
 
