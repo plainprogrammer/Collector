@@ -12,16 +12,17 @@ SPEC-ALIGNED WITH FINDINGS
 
 - **I1, important, fixed in `ffb16978`:** workers outlived a killed `bin/ci` with its lock already free, so the next run purged the databases under them. See AC-1.10 below. **M1** (a finished worker's children could survive) is fixed by the same change.
 - **M9, corrected here:** the AC-6.2 result left out the head run. See AC-6.2 below.
-- **Deferred, all minor:**
-  - M2: the workers' own logs, `log/test2.log` to `test4.log`, are never cleared (about 390 MB in this checkout).
-  - M3: a comment in `script/ci/prepare_worker_databases` says the schema loads only when it changed; Rails reloads it every time.
-  - M4: `bin/ci rspec serial` inherits an exported `TEST_ENV_NUMBER`.
-  - M5: an empty or invalid `SEED` stops `bin/ci` with a backtrace instead of a message.
-  - M6: on a package cache miss, a runner image that already ships both packages would fail the shard's copy step.
-  - M7: `README.md`'s test instructions mention no groups or workers.
-  - M8: two line references and one repository link in the area doc are out of date.
-  - M10: `script/ci/parallel_rspec`, `script/ci/prepare_worker_databases` and `config/ci.rb`'s parallel wiring have no automated example; only real runs exercise them.
-- **Branch coverage:** the project has no coverage tool. Counted by hand at `f8a339c3`, examples cover 62 of 89 changed branches (70 %); most of the rest are M10's.
+- **The other eight minor findings, fixed in `ce6103d6` and `a4f55134`** at the maintainer's request:
+  - M2: `bin/setup` removes the workers' own logs, which had reached about 390 MB in this checkout.
+  - M3: the comment in `script/ci/prepare_worker_databases` says that Rails reloads the schema every time.
+  - M4: the RSpec groups run as worker 1 whatever `TEST_ENV_NUMBER` they inherit.
+  - M5: an empty `SEED` counts as unset, and an invalid one stops `bin/ci` with one line.
+  - M6: a package cache miss passes when apt had nothing to download.
+  - M7: `README.md` describes the groups, the workers and the steps as they are.
+  - M8: the area doc's `ci.yml` and `config/ci.rb` line references, about 30 of which had shifted, each checked against its claim; issue #469's link.
+  - M10: examples run both scripts and `config/ci.rb`'s parallel groups. Breaking `fast`, the shard's files and the worker count on purpose each failed one.
+  - M2, M4, M5 and M6 had a failing example first.
+- **Branch coverage:** the project has no coverage tool, so it is counted by hand. The reviewer found 62 of 89 changed branches covered at `f8a339c3` (70 %). After the fixes it is 95 of 100 by the implementer's own count, not a second review. Not covered: `bin/setup`'s two command loops, a worker whose log file is missing, the lock holder owned by another user, and a runner stopped before its guard started.
 
 ## AC-6.1: local before and after
 
@@ -298,10 +299,14 @@ From a run's `run_started_at` to its `ci` job's `completed_at`.
 | 49656480916 | `821c29c8` | green, warm | 205 s |
 | 49659318733 | `ecfcd3e2` | green, warm | 208 s |
 | 49665179779 | `a875739c` | green, cold (the first run with the corrected key) | 288 s |
-| **Median of the last three green runs** (205, 208, 288) | | | **208 s** |
-| Median of all nine green runs | | | 237 s |
+| 49666230084 | `f8a339c3` | green, warm (the first to reuse the corrected key) | 248 s |
+| 49851693398 | `8fa36af9` | green, with the run-time log of `1ffa7993` | 216 s |
+| **Median of the last three green runs** (288, 248, 216) | | | **248 s** |
+| Median of all eleven green runs | | | 237 s |
 
-**Judged by the Goals' rule.** Target: at least 60 s faster. **Met**: 98 s faster by the last three runs (32 %), 69 s by all nine (23 %). Runs vary, from 205 to 288 s. The slowest, 49665179779, waited for shard 4, whose tests took 247 s against 108 to 148 s in the others. The run-time log predicts an even split (147, 148, 148 and 150 s of examples) and the shard's four workers ended within 38 s of each other, so a slow runner is the likely cause, not the split.
+**Judged by the Goals' rule.** Target: at least 60 s faster. **Borderline**: 69 s faster by all eleven runs (23 %), 58 s by the last three (19 %). Every run was faster than `main`'s fastest (296 s), so it ships either way.
+
+**Shard 4 and the run-time log.** The 288 and 248 s runs both waited for shard 4, whose slowest worker took 240 and 215 s, against 134 and 151 s in the two runs before. They are the two runs with the log of `01b790e3`, whose split put both touch-floor specs and 113 s of browser examples on that shard; those run slower on GitHub than on the Mac that recorded the log, so a split that is even by the log (147 to 150 s) was not even there. With `1ffa7993`'s log the slowest shard job took 205 s and the run 216 s. A new recording can bring this back: compare the shard times after one.
 
 ## AC-5.5: the package cache and its stop rule
 
@@ -339,4 +344,4 @@ Run 49430293153 (<https://github.com/plainprogrammer/wyrmshoard/actions/runs/494
 
 ## AC-5.6: the run-time log
 
-`1ffa7993`, the branch's last code commit, from a serial run on 2026-12-16 16:36Z to 16:47Z at load 3.09 at the start and 4.98 at the end: 5,406 examples, 0 failures, 1 pending, 401 files. Against `find spec -name '*_spec.rb'` (409 files) no line is stale, and eight files have none: the `*_timing_spec.rb` files, whose examples are all `:timing` and run in no CI group (`rails_helper.rb` excludes them unless `SCANNER_TIMING` is set).
+`b5c4867c`, the branch's last code commit. It is `1ffa7993`'s serial recording (2026-12-16 16:36Z to 16:47Z, load 3.09 at the start and 4.98 at the end, 5,406 examples, 0 failures, 1 pending) with the seven spec files that the review's fixes added or changed timed on their own and merged in (21:21Z, load 2.64, 72 examples, 0 failures). Two full recordings after those fixes were thrown away, because the laptop slept during both. 403 files; against `find spec -name '*_spec.rb'` (411 files) no line is stale, and eight files have none: the `*_timing_spec.rb` files, whose examples are all `:timing` and run in no CI group (`rails_helper.rb` excludes them unless `SCANNER_TIMING` is set).

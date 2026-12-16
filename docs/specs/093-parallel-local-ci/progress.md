@@ -57,3 +57,5 @@ Finding: M6: on a package cache miss, a runner image that already ships both pac
 Finding: M7: README.md's test instructions mention no groups or workers — deferred
 Finding: M8: two line references and one repository link in the area doc are out of date — deferred
 Finding: M10: the scripts and config/ci.rb's parallel wiring have no automated example — deferred
+Ruling: the eight deferred minor findings (M2 to M8, M10) are fixed on this branch, not deferred — the maintainer asked for it — cost if wrong: none
+Ruling: the run-time log of b5c4867c is 1ffa7993's serial recording with only the seven added or changed spec files re-timed and merged in, not one serial run — the laptop slept through two full recordings, and the kept split took 216 s on GitHub — cost if wrong: one full re-recording
