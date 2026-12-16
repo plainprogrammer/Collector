@@ -12,7 +12,7 @@ spec/collection_export_core_spec.rb:0.0017750000115484
 spec/collection_import_core_spec.rb:0.006649999879300594
 spec/collection_places_core_spec.rb:0.004686999833211303
 spec/config/active_storage_variant_transformer_spec.rb:0.021536000072956085
-spec/config/ci_definition_spec.rb:2.764949999982491
+spec/config/ci_definition_spec.rb:4.567752000177279
 spec/config/prices_database_spec.rb:0.0032790000550448895
 spec/config/recurring_spec.rb:0.006221000105142593
 spec/config/request_body_limit_spec.rb:0.002962999977171421
@@ -54,11 +54,11 @@ spec/lib/wyrms_hoard/backup/run_spec.rb:0.001259000040590763
 spec/lib/wyrms_hoard/backup/snapshot_spec.rb:0.10073900013230741
 spec/lib/wyrms_hoard/build_facts_spec.rb:0.010322000132873654
 spec/lib/wyrms_hoard/ci_groups_spec.rb:0.006653999909758568
-spec/lib/wyrms_hoard/ci_lock_spec.rb:0.1470300001092255
+spec/lib/wyrms_hoard/ci_lock_spec.rb:0.09678300004452467
 spec/lib/wyrms_hoard/ci_shard_spec.rb:0.1715960002038628
 spec/lib/wyrms_hoard/ci_worker_databases_spec.rb:0.014063999988138676
-spec/lib/wyrms_hoard/ci_worker_run_spec.rb:4.582725000102073
-spec/lib/wyrms_hoard/ci_workers_spec.rb:0.04819400003179908
+spec/lib/wyrms_hoard/ci_worker_run_spec.rb:5.175865999888629
+spec/lib/wyrms_hoard/ci_workers_spec.rb:0.053016999969258904
 spec/lib/wyrms_hoard/currency_spec.rb:0.0019420001190155745
 spec/lib/wyrms_hoard/dev_certificate_spec.rb:0.4651639999356121
 spec/lib/wyrms_hoard/dev_port_spec.rb:0.006934999953955412
@@ -75,7 +75,7 @@ spec/lib/wyrms_hoard/scanner_findings/ranking_spec.rb:0.02890000003390014
 spec/lib/wyrms_hoard/scanner_findings/report_spec.rb:0.30092199984937906
 spec/lib/wyrms_hoard/scanner_findings/sitting_report_spec.rb:0.0598539998754859
 spec/lib/wyrms_hoard/scanner_findings_spec.rb:0.04120400012470782
-spec/lib/wyrms_hoard/setup_steps_spec.rb:0.003495000069960952
+spec/lib/wyrms_hoard/setup_steps_spec.rb:0.04131800006143749
 spec/lib/wyrms_hoard/start_check_spec.rb:1.1846320000477135
 spec/lib/wyrms_hoard/test_worker_spec.rb:0.0012540000025182962
 spec/lib/wyrms_hoard/third_party_licences/audit_spec.rb:0.1054369998164475
@@ -304,6 +304,8 @@ spec/requests/shell_spec.rb:0.18539399979636073
 spec/requests/zone_place_label_spec.rb:0.18958900007419288
 spec/routing/routes_spec.rb:0.009824000066146255
 spec/scanner_sitting_core_spec.rb:0.007514999946579337
+spec/script/ci/parallel_rspec_spec.rb:1.3524279999546707
+spec/script/ci/prepare_worker_databases_spec.rb:0.7233130000531673
 spec/script/old_name/check_spec.rb:0.5654229999054223
 spec/script/upgrade/compare_spec.rb:1.0709090000018477
 spec/script/upgrade/engine_spec.rb:0.010084000183269382
