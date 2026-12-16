@@ -31,6 +31,15 @@ if parallel
 end
 
 if run_rspec
+  # Every RSpec run prints the 10 slowest examples (spec 035 decision 8) and fixes its seed, so a failure replays exactly.
+  # An empty SEED counts as unset, as an empty PARALLEL_TEST_PROCESSORS does.
+  seed = ENV["SEED"].to_s
+  seed = rand(1..65_535).to_s if seed.empty?
+  abort "SEED must be a whole number, got #{seed.inspect}" unless seed.match?(/\A\d+\z/)
+
+  # This process and its steps are worker 1, whose databases the database step prepares; the runner numbers the others.
+  ENV["TEST_ENV_NUMBER"] = ""
+
   # Held for the life of this process, which owns the lock through the open file, and shared below with the steps that
   # use the databases (spec 093 decision 4).
   CI_LOCK = begin
@@ -38,9 +47,6 @@ if run_rspec
   rescue WyrmsHoard::CiLock::Held => error
     abort error.message
   end
-
-  # Every RSpec run prints the 10 slowest examples (spec 035 decision 8) and fixes its seed, so a failure replays exactly.
-  seed = Integer(ENV.fetch("SEED") { rand(1..65_535) })
 end
 
 if parallel

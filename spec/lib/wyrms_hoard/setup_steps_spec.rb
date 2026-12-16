@@ -37,13 +37,28 @@ end
 
   describe ".clear_commands" do
     it "clears everything without --ci" do
-      expect(described_class.clear_commands([ "--skip-server" ])).to eq([ "bin/rails log:clear tmp:clear" ])
+      expect(described_class.clear_commands([ "--skip-server" ])).to eq([ "bin/rails log:clear tmp:clear", "rm -f log/test[0-9]*.log*" ])
     end
 
     it "leaves tmp/cache alone with --ci", :aggregate_failures do
       commands = described_class.clear_commands([ "--skip-server", "--ci" ])
-      expect(commands).to eq([ "bin/rails log:clear tmp:sockets:clear tmp:screenshots:clear" ])
+      expect(commands).to eq([ "bin/rails log:clear tmp:sockets:clear tmp:screenshots:clear", "rm -f log/test[0-9]*.log*" ])
       expect(commands.join(" ")).not_to match(/tmp:clear|tmp:cache:clear/)
+    end
+
+    # Rails' log:clear knows only log/<environment>.log, so the workers' logs grew to about 400 MB in a checkout.
+    it "removes the workers' logs, rotated ones too, and no other log (the implementation review's M2)", :aggregate_failures do
+      Dir.mktmpdir do |dir|
+        Dir.chdir(dir) do
+          FileUtils.mkdir_p("log")
+          command = described_class.clear_commands([ "--ci" ]).last
+          expect(system(command)).to be(true) # nothing to remove yet
+          FileUtils.touch(%w[log/test.log log/test2.log log/test2.log.0 log/test16.log log/development.log])
+
+          expect(system(command)).to be(true)
+          expect(Dir.children("log")).to contain_exactly("test.log", "development.log")
+        end
+      end
     end
   end
 end

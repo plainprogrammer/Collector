@@ -9,6 +9,6 @@ if ! [[ "$workers" =~ ^[0-9]+$ ]] || [ "$((10#$workers))" -lt 1 ]; then
   exit 64
 fi
 workers=$((10#$workers))
-# db:test:prepare loads the schema only when it changed and dumps none; worker 1 has no TEST_ENV_NUMBER suffix.
+# db:test:prepare purges and reloads both databases every time and dumps no schema; worker 1 has no TEST_ENV_NUMBER suffix.
 TEST_ENV_NUMBER="" RAILS_ENV=test bin/rails db:test:prepare
 ruby -e 'require_relative "lib/wyrms_hoard/ci_worker_databases"; WyrmsHoard::CiWorkerDatabases.copy(workers: Integer(ARGV[0]), root: Dir.pwd)' "$workers"

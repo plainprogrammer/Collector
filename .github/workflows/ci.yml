@@ -93,7 +93,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends libvips imagemagick
           mkdir -p ~/apt-archives
-          cp /var/cache/apt/archives/*.deb ~/apt-archives/
+          # Nothing was downloaded when the runner image already ships both packages.
+          if ls /var/cache/apt/archives/*.deb > /dev/null 2>&1; then cp /var/cache/apt/archives/*.deb ~/apt-archives/; fi
 
       - name: Run bin/ci rspec
         run: bin/ci rspec ${{ matrix.shard }}/${{ strategy.job-total }}

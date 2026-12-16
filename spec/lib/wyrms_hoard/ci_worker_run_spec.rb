@@ -116,6 +116,21 @@ RSpec.describe WyrmsHoard::CiWorkerRun, type: :lib do
   end
   # rubocop:enable RSpec/ExampleLength
 
+  it "kills a worker that ignores TERM once the grace period is over (AC-1.10)", :aggregate_failures do
+    stub_const("#{described_class}::GRACE", 0.5)
+    groups = [ [ spec_file("stubborn_spec.rb", "it('stays') { trap('TERM') {}; File.write('stubborn.pid', Process.pid); sleep 0.1 while true }") ] ]
+    sender = Thread.new do
+      sleep 0.05 until File.exist?("stubborn.pid") && !File.zero?("stubborn.pid")
+      Process.kill("INT", Process.pid)
+    end
+
+    expect(run_workers(groups).call).to be(false)
+    sender.join
+    pid = Integer(File.read("stubborn.pid"))
+    expect { Process.kill(0, pid) }.to raise_error(Errno::ESRCH)
+    expect(out.string).to include("Worker 1: CI=true")
+  end
+
   describe "processes left behind (AC-1.10, the implementation review's I1)" do
     let(:left_behind) { [] }
 

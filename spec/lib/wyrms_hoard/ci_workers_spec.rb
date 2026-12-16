@@ -47,6 +47,7 @@ RSpec.describe WyrmsHoard::CiWorkers do
 
     it "keeps the logical count with no quota or no file", :aggregate_failures do
       cpu_max("max 100000\n") { |path| expect(described_class.available_processors(nprocessors: 32, cgroup_cpu_max: path)).to eq(32) }
+      cpu_max("") { |path| expect(described_class.available_processors(nprocessors: 32, cgroup_cpu_max: path)).to eq(32) }
       expect(described_class.available_processors(nprocessors: 32, cgroup_cpu_max: "/nonexistent/cpu.max")).to eq(32)
     end
   end

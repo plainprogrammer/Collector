@@ -69,6 +69,25 @@ RSpec.describe WyrmsHoard::CiLock, type: :lib do
     end
   end
 
+  it "says unknown when the holder hasn't written its line yet" do
+    Dir.mktmpdir("ci_lock") do |dir|
+      path = File.join(dir, "ci.lock")
+      File.open(path, "w") do |file|
+        file.flock(File::LOCK_EX)
+
+        expect { described_class.acquire!(path:, group: :fast) }.to raise_error(described_class::Held, /process unknown, group unknown$/)
+      end
+    end
+  end
+
+  it "can be released twice" do
+    Dir.mktmpdir("ci_lock") do |dir|
+      lock = described_class.acquire!(path: File.join(dir, "ci.lock"), group: :rspec)
+
+      expect { 2.times { lock.release } }.not_to raise_error
+    end
+  end
+
   it "is taken over when its holder was killed" do
     Dir.mktmpdir("ci_lock") do |dir|
       path = File.join(dir, "ci.lock")

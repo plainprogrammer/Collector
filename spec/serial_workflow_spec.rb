@@ -33,6 +33,20 @@ RSpec.describe "Spec 093 workflows", type: :model do
       expect(install["run"]).to include("getent hosts", "apt-get update", "libvips imagemagick", "~/apt-archives")
     end
 
+    # A runner image that ships both packages makes apt download nothing, so there is nothing to copy for the cache.
+    it "passes a miss on which apt downloaded nothing (AC-5.4, the implementation review's M6)" do
+      install = job["steps"].find { |step| step["run"].to_s.include?("apt-get install") }
+      Dir.mktmpdir do |dir|
+        archives = File.join(dir, "archives")
+        FileUtils.mkdir_p([ File.join(dir, "bin"), archives ])
+        %w[sudo getent].each { |name| File.write(File.join(dir, "bin", name), "#!/bin/sh\nexit 0\n", perm: 0o755) }
+        script = install["run"].gsub("/var/cache/apt/archives", archives)
+        env = { "HOME" => dir, "CACHE_HIT" => "false", "PATH" => "#{dir}/bin:#{ENV.fetch("PATH")}" }
+
+        expect(system(env, "bash", "-e", "-c", script, out: File::NULL, err: File::NULL)).to be(true)
+      end
+    end
+
     # The `env` context holds only what the workflow sets, so `env.ImageOS` is empty there and the key named no image (run
     # 49659318733). The runner's variables are read in a shell, which stops the job when one is missing.
     it "names the runner image in the cache key from the shell's variables, before the restore", :aggregate_failures do
