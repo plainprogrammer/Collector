@@ -12,6 +12,9 @@ module WyrmsHoard
     EXCLUDED_DIRS = %w[docs/export-format/ .claude/hooks/].freeze
     EXCLUDED_FILES = %w[.claude/settings.json .claude/settings.local.json].freeze
 
+    APP_TRIGGERS = [].freeze
+    def self.triggers_app?(paths, layout: "app/") = raise(NotImplementedError)
+
     # Variables an enclosing git hook may set; they would point git at another repository.
     GIT_ENV = { "GIT_DIR" => nil, "GIT_WORK_TREE" => nil, "GIT_INDEX_FILE" => nil, "GIT_COMMON_DIR" => nil }.freeze
     PUSH = /(^|[;&|\s])git(\s+-C\s+(?:"[^"]*"|'[^']*'|\S+))?\s+push/

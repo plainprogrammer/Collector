@@ -44,6 +44,28 @@ RSpec.describe WyrmsHoard::PushScope do
     end
   end
 
+  describe ".triggers_app?" do
+    it "matches GitHub's globs the way the workflow does in the new layout (AC-4.8)", :aggregate_failures do
+      %w[
+        app/app/models/lot.rb app/.claude/settings.json app/.gitignore .githooks/post-checkout .ruby-version
+        docs/north-star.md
+      ].each do |path|
+        expect(described_class.triggers_app?([ path ], layout: "app/")).to be(true), path
+      end
+      %w[docs/repository-layout.md site/index.html].each do |path|
+        expect(described_class.triggers_app?([ path ], layout: "app/")).to be(false), path
+      end
+    end
+
+    it "is true for every path in the old layout" do
+      expect(described_class.triggers_app?([ "site/index.html" ], layout: "")).to be(true)
+    end
+
+    it "names the app's own folder and the files the app's workflows read in APP_TRIGGERS" do
+      expect(described_class::APP_TRIGGERS).to include("app/**", ".ruby-version", ".githooks/**")
+    end
+  end
+
   describe ".push?" do
     it "detects a push with a git -C path, quoted or not", :aggregate_failures do
       [
