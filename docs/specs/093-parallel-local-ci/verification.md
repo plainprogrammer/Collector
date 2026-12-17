@@ -347,3 +347,11 @@ Run 49430293153 (<https://github.com/plainprogrammer/wyrmshoard/actions/runs/494
 ## AC-5.6: the run-time log
 
 `b5c4867c`, the branch's last code commit. It is `1ffa7993`'s serial recording (2026-12-16 16:36Z to 16:47Z, load 3.09 at the start and 4.98 at the end, 5,406 examples, 0 failures, 1 pending) with the seven spec files that the review's fixes added or changed timed on their own and merged in (21:21Z, load 2.64, 72 examples, 0 failures). Two full recordings after those fixes were thrown away, because the laptop slept during both. 403 files; against `find spec -name '*_spec.rb'` (411 files) no line is stale, and eight files have none: the `*_timing_spec.rb` files, whose examples are all `:timing` and run in no CI group (`rails_helper.rb` excludes them unless `SCANNER_TIMING` is set).
+
+## Distillation (spec 027 D6)
+
+`distill-feature`, state 2, on 2026-12-16, before pull request [#473](https://github.com/plainprogrammer/wyrmshoard/pull/473)'s merge:
+
+- **Release and deploy** already held the feature's rules, written during the build and the review's fixes. It gains the rule to compare GitHub's shard times after a new run-time log, and a Distillation log row.
+- **Index:** row 093 is Frozen, and its plan's retirement is owed after the merge. Spec 035's row already named what 093 supersedes. The spec carries its `**Frozen:**` line.
+- **Not done:** no area doc was created and no ADR was proposed. `CLAUDE.md` describes the groups as they are and points to the area doc.
