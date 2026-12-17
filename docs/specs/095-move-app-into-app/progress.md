@@ -14,3 +14,4 @@ Task T4: complete — commits c16c9b15..2c01916a — tests: session_start_spec 1
 Task T3: complete — commits 2c01916a..7e60a9c9 — tests: ci_definition_spec 32 examples, 0 failures (4 red against the old hook)
 Task T5: complete — commits 7e60a9c9..27a1d493 — tests: pre_commit_spec 4 examples, 0 failures (1 red before the edit)
 Wave 1: check — files disjoint: yes; deps earlier-wave: yes
+Handoff: execute — done: T0 to T6 (code that works in both layouts, pushed) — next: T7 (Gate C, the move) by the supervising worker, then a session started in app/ takes T8 onward — open: Gate C, who starts the session in app/, plan's Hand-over section is the whole brief
