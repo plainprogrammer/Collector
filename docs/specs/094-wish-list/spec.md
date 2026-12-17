@@ -234,10 +234,10 @@ None are open. The maintainer ruled decisions 1 to 6 on 2026-12-17, each as reco
 
 Each is one outcome and one pull request. Issue 2 runs first. After it, 3, 4 (once #369 merges), 5 and 7 can run in parallel; 6 waits for #368.
 
-1. **Design system: the wish list.** The section in navigation, the wish row, the tag, the add form and Got it, at phone and wide widths in both themes.
-2. **Keep a wish list.** Depends on 1. The table, add from the card and printings pages, the Wishlist page, edit, remove, merge, the card page's line, the tenancy and core guards. Story 1.
-3. **Wishes in the export and import.** Depends on 2. Format version 5 and its ADR. Story 4.
-4. **Prices on the wish list.** Depends on 2 and #369. Story 2.
-5. **Got it.** Depends on 2. Story 3.
-6. **Tracked history covers wishes.** Depends on 2 and #368. Story 5.
-7. **Add by number to the wish list.** Depends on 2. Story 6.
+1. **Design system: the wish list** ([#488](https://github.com/plainprogrammer/wyrmshoard/issues/488)). The section in navigation, the wish row, the tag, the add form and Got it, at phone and wide widths in both themes.
+2. **Keep a wish list** ([#489](https://github.com/plainprogrammer/wyrmshoard/issues/489)). Depends on 1. The table, add from the card and printings pages, the Wishlist page, edit, remove, merge, the card page's line, the tenancy and core guards. Story 1.
+3. **Wishes in the export and import** ([#490](https://github.com/plainprogrammer/wyrmshoard/issues/490)). Depends on 2. Format version 5 and its ADR. Story 4.
+4. **Prices on the wish list** ([#491](https://github.com/plainprogrammer/wyrmshoard/issues/491)). Depends on 2 and #369. Story 2.
+5. **Got it** ([#492](https://github.com/plainprogrammer/wyrmshoard/issues/492)). Depends on 2. Story 3.
+6. **Tracked history covers wishes** ([#493](https://github.com/plainprogrammer/wyrmshoard/issues/493)). Depends on 2 and #368. Story 5.
+7. **Add by number to the wish list** ([#494](https://github.com/plainprogrammer/wyrmshoard/issues/494)). Depends on 2. Story 6.
