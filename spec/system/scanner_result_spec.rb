@@ -64,6 +64,9 @@ RSpec.describe "A result in the pane", type: :system do
         measured = guide_and_rule
         expect(measured["drawn"]).to eq(measured["rule"])
         expect(measured["rule"]).to all(be > 0)
+        # The reader writes its ready line once the OCR engine has loaded, which can come after the feed shows; under
+        # parallel load it overwrote the line below with two lines of text (spec 093). Wait for the engine first.
+        expect(page).to have_css(".c-scan__main[aria-busy='false']", wait: 30)
         page.execute_script("document.getElementById('scanner_status_text').textContent = 'Reading the card…'") # one line at every width
         expect(page).to have_css(".c-scan__line--status:not([hidden])")
         expect(status_clear_of_guide).to include("shown" => true, "clear" => true, "lines" => 1)

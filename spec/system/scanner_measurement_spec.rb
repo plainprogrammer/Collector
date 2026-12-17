@@ -44,7 +44,8 @@ RSpec.describe "Scanner measurement mode", type: :system do
   def choose_shipped_framing
     find("#measurement_run_button").click
     click_on "Shipped framing"
-    expect(page).to have_css("#measurement_run_button", text: "· shipped")
+    # The switch is a full-page PATCH and reload (turbo: false), which can pass Capybara's 2 s default on a busy worker.
+    expect(page).to have_css("#measurement_run_button", text: "· shipped", wait: 10)
   end
 
   # The drawn guide's box in the stage and the rule's for the framing the page draws, as the page's own geometry module computes it.

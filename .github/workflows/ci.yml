@@ -38,6 +38,8 @@ jobs:
   rspec:
     name: RSpec (${{ matrix.shard }}/${{ strategy.job-total }})
     runs-on: ubuntu-latest
+    env:
+      PARALLEL_TEST_PROCESSORS: "4"
     strategy:
       fail-fast: false
       matrix:
@@ -53,11 +55,34 @@ jobs:
         with:
           bundler-cache: true
 
+      # A workflow's `env` context doesn't hold the runner's own variables, so the cache key gets the image from a shell.
+      - name: Name the runner image
+        id: runner-image
+        run: echo "name=${ImageOS:?}-${ImageVersion:?}" >> "$GITHUB_OUTPUT"
+
+      # The downloaded .deb files are cached per runner image (spec 093 decision 8), so a hit installs without the mirror.
+      - name: Restore the libvips and ImageMagick packages
+        id: apt-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/apt-archives
+          key: apt-${{ runner.os }}-${{ steps.runner-image.outputs.name }}-libvips-imagemagick
+
       - name: Install libvips (Active Storage variants, ADR 0013) and ImageMagick (art matching's decoder, ADR 0012)
-        # When the runner's resolver can't resolve Ubuntu's mirrors, apt retries for about 13 minutes and every shard
-        # fails before running an example (#306). Check the mirror first, fall back to public resolvers if it doesn't
-        # resolve, and fail in seconds with a clear error if that doesn't help either. A working resolver is left alone.
+        # A cache hit puts the cached packages in apt's archive directory, where they count as downloaded, and installs by
+        # name with the runner's own package lists (given the .deb paths instead, apt fetched them all from the mirror
+        # again); if that fails, or on a miss, install from the mirror. When the
+        # runner's resolver can't resolve Ubuntu's mirrors, apt retries for about 13 minutes and every shard fails before
+        # running an example (#306). Check the mirror first, fall back to public resolvers if it doesn't resolve, and fail
+        # in seconds with a clear error if that doesn't help either. A working resolver is left alone.
+        env:
+          CACHE_HIT: ${{ steps.apt-cache.outputs.cache-hit }}
         run: |
+          if [ "$CACHE_HIT" = true ] && ls ~/apt-archives/*.deb > /dev/null 2>&1 \
+            && sudo cp ~/apt-archives/*.deb /var/cache/apt/archives/ \
+            && sudo apt-get install -y --no-install-recommends libvips imagemagick; then
+            exit 0
+          fi
           mirror=azure.archive.ubuntu.com
           if ! getent hosts "$mirror" > /dev/null; then
             echo "::warning::$mirror does not resolve with the runner's resolver; using 1.1.1.1 and 8.8.8.8 (#306)"
@@ -67,6 +92,9 @@ jobs:
           fi
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends libvips imagemagick
+          mkdir -p ~/apt-archives
+          # Nothing was downloaded when the runner image already ships both packages.
+          if ls /var/cache/apt/archives/*.deb > /dev/null 2>&1; then cp /var/cache/apt/archives/*.deb ~/apt-archives/; fi
 
       - name: Run bin/ci rspec
         run: bin/ci rspec ${{ matrix.shard }}/${{ strategy.job-total }}

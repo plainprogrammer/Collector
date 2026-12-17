@@ -1,7 +1,9 @@
+require Rails.root.join("lib/wyrms_hoard/test_worker").to_s
+
 Capybara.enable_aria_label = true
 
 # Where the suite's Firefox saves downloads (spec 022); emptied before each example that reads it.
-DOWNLOADS = Rails.root.join("tmp/downloads")
+DOWNLOADS = Rails.root.join("tmp/downloads#{WyrmsHoard::TestWorker.suffix}")
 
 # Rails asks Selenium Manager for Firefox's binary only while building the first driver of a process; it then sets
 # the driver path, so later drivers find no binary. The default driver's session is reused, but a driver registered

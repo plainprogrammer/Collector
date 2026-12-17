@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Prepares worker 1's test databases once, then copies them to workers 2..W (spec 093 decision 4).
+# Usage: script/ci/prepare_worker_databases W
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+workers="${1:-}"
+if ! [[ "$workers" =~ ^[0-9]+$ ]] || [ "$((10#$workers))" -lt 1 ]; then
+  echo "usage: $0 W (a whole number, 1 or more)" >&2
+  exit 64
+fi
+workers=$((10#$workers))
+# db:test:prepare purges and reloads both databases every time and dumps no schema; worker 1 has no TEST_ENV_NUMBER suffix.
+TEST_ENV_NUMBER="" RAILS_ENV=test bin/rails db:test:prepare
+ruby -e 'require_relative "lib/wyrms_hoard/ci_worker_databases"; WyrmsHoard::CiWorkerDatabases.copy(workers: Integer(ARGV[0]), root: Dir.pwd)' "$workers"

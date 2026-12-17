@@ -37,10 +37,10 @@ development:
 test:
   primary:
     <<: *default
-    database: storage/test.sqlite3
+    database: storage/test<%= ENV["TEST_ENV_NUMBER"] %>.sqlite3
   prices:
     <<: *default
-    database: storage/test_prices.sqlite3
+    database: storage/test<%= ENV["TEST_ENV_NUMBER"] %>_prices.sqlite3
     migrations_paths: db/prices_migrate
     schema_format: sql
 

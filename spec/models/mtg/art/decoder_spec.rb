@@ -2,7 +2,8 @@ require "rails_helper"
 
 RSpec.describe MTG::Art::Decoder, type: :model do
   it "decodes a PNG to its exact pixels with ImageMagick (ADR 0012)", :aggregate_failures do
-    path = Rails.root.join("tmp/decoder-spec.png")
+    dir = Pathname(Dir.mktmpdir("decoder-spec"))
+    path = dir.join("decoder-spec.png")
     path.binwrite(png_bytes(3, 2) { |x, y| [ x * 10, y * 20, 255 - x ] })
 
     image = described_class.decode(path)
@@ -10,7 +11,7 @@ RSpec.describe MTG::Art::Decoder, type: :model do
     expect([ image.width, image.height ]).to eq([ 3, 2 ])
     expect(image.rgb(2, 1)).to eq([ 20, 20, 253 ])
   ensure
-    path&.delete if path&.exist?
+    FileUtils.rm_rf(dir) if dir
   end
 
   it "parses binary 8-bit P6 and refuses anything else", :aggregate_failures do
@@ -19,10 +20,11 @@ RSpec.describe MTG::Art::Decoder, type: :model do
   end
 
   it "raises its own error for a file ImageMagick can't read" do
-    path = Rails.root.join("tmp/decoder-spec.jpg")
+    dir = Pathname(Dir.mktmpdir("decoder-spec"))
+    path = dir.join("decoder-spec.jpg")
     path.binwrite("not an image")
     expect { described_class.decode(path) }.to raise_error(described_class::Error)
   ensure
-    path&.delete if path&.exist?
+    FileUtils.rm_rf(dir) if dir
   end
 end

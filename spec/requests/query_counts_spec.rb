@@ -100,14 +100,20 @@ RSpec.describe "Page query counts", type: :request do
     expect(queries_for(catalog_entries_path(q: "bolt"))).to eq(few)
   end
 
+  # Every printing is in one set. The card overview lists lots by set code, compared as text, and `Lot::FreeCopies` in id
+  # order; when both orders agree, its preload of the printings is a query-cache hit. The factory's codes ("s99", "s100")
+  # stop agreeing with id order where they cross a digit boundary, which depends on how many sets the specs before this one
+  # made, and cost one query in the second run only. In one set the overview falls back to the numeric collector number,
+  # which follows creation order.
   it "keeps the card page's queries independent of the number of lots" do
-    entry = printing(identity:)
+    set = create(:catalog_set)
+    entry = printing(identity:, set:)
     # The first lot is of another printing: a lone lot of the page's own printing lets Rails reuse the
     # already-loaded set, which saves one query without saying anything about scaling.
-    own(printing(identity:))
+    own(printing(identity:, set:))
     few = queries_for(catalog_entry_path(entry))
     7.times { |n| own(entry, price_paid_cents: 100 * (n + 1)) }
-    7.times { own(printing(identity:), finish: "foil", condition: "near_mint") }
+    7.times { own(printing(identity:, set:), finish: "foil", condition: "near_mint") }
     expect(queries_for(catalog_entry_path(entry))).to eq(few)
   end
 

@@ -8,14 +8,15 @@ RSpec.describe "Art fingerprint on the scanner page", type: :system do
 
   it "makes the same six fingerprints as the build on a lossless picture (spec 011 AC-8.3)" do
     png = noisy_png
-    path = Rails.root.join("tmp/art-agreement-spec.png")
+    dir = Pathname(Dir.mktmpdir("art-agreement-spec"))
+    path = dir.join("art-agreement-spec.png")
     path.binwrite(png)
     image = MTG::Art::Decoder.decode(path)
     expected = MTG::Art::Settings.fingerprint.fetch("offsets").map { MTG::Art::Fingerprint.of(image, it).unpack1("H*") }
 
     expect(browser_fingerprints(png)).to eq(expected)
   ensure
-    path&.delete if path&.exist?
+    FileUtils.rm_rf(dir) if dir
   end
 
   it "crops the guide rect at the frame's own pixels, rounded outward and kept inside the frame (spec 011 AC-5.3)" do

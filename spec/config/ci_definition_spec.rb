@@ -19,15 +19,15 @@ RSpec.describe "The CI definition", type: :config do # rubocop:disable RSpec/Des
     expect(yard).not_to be_nil
     expect(yard).to be > lines.index('step "Style: Ruby", "bin/rubocop"')
     expect(yard).to be < lines.index { it.start_with?('step "Security: Brakeman') }
-    expect(yard).to be > lines.index("unless selection.group == :rspec")
-    expect(yard).to be < lines.each_index.find { |i| i > lines.index("unless selection.group == :rspec") && lines[i] == "end" }
+    expect(yard).to be > lines.index("if run_checks")
+    expect(yard).to be < lines.each_index.find { |i| i > lines.index("if run_checks") && lines[i] == "end" }
   end
 
   it "runs the comment ratchet in bin/ci checks, directly after the YARD step and not with the RSpec group (spec 056 AC-4.1)", :aggregate_failures do
     lines = Rails.root.join("config/ci.rb").readlines(chomp: true).map(&:strip)
     yard = lines.index('step "Docs: YARD builds without warnings", "bin/yard doc --no-cache"')
     ratchet = lines.index('step "Docs: new and changed public code has a comment", "ruby script/yard/comment_ratchet.rb"')
-    guarded = lines.index("unless selection.group == :rspec")
+    guarded = lines.index("if run_checks")
 
     expect(ratchet).not_to be_nil
     expect(ratchet).to eq(yard + 1)
@@ -39,18 +39,176 @@ RSpec.describe "The CI definition", type: :config do # rubocop:disable RSpec/Des
     lines = Rails.root.join("config/ci.rb").readlines(chomp: true).map(&:strip)
     audit = lines.index('step "Security: Importmap vulnerability audit", "bin/importmap audit"')
     licences = lines.index('step "Licences: dependencies are under allowed licences", "bin/rails licences:check"')
-    guarded = lines.index("unless selection.group == :rspec")
+    guarded = lines.index("if run_checks")
 
     expect(licences).not_to be_nil
     expect(licences).to eq(audit + 1)
     expect(licences).to be < lines.each_index.find { |i| i > guarded && lines[i] == "end" }
   end
 
+  it "runs setup with --ci (spec 093 AC-5.1)" do
+    lines = Rails.root.join("config/ci.rb").readlines(chomp: true).map(&:strip)
+
+    expect(lines).to include('step "Setup", "bin/setup --skip-server --ci"')
+  end
+
+  it "prepares the worker databases right before the RSpec step, and neither runs in bin/ci checks (spec 093 AC-1.1)", :aggregate_failures do
+    lines = Rails.root.join("config/ci.rb").readlines(chomp: true).map(&:strip)
+    database = lines.index { it.start_with?('step "Tests: prepare worker databases"') }
+    rspec = lines.index { it.start_with?('step "Tests: RSpec"') }
+
+    expect(database).not_to be_nil
+    expect(rspec).to be > database
+    expect(lines[(database - 3)..(database - 1)]).to match([ "if run_rspec", /\A#/, "CI_LOCK.share_with_children" ])
+    expect(lines).to include("run_rspec = group != :checks")
+    expect(lines.index("if run_checks")).to be < database
+  end
+
+  # Runs the real config/ci.rb in a copy of its tooling, with CI.run stubbed to print its steps (spec 093 AC-1.5, AC-1.12).
+  describe "the group's refusals before any step", :aggregate_failures do
+    let(:dir) { Dir.mktmpdir("ci_definition") }
+    let(:runner) { "CI = Class.new { def self.run(&b) = new.instance_eval(&b); def step(name, *command) = puts(\"STEP \#{name}: \#{command.join(\" \")} [\#{ENV[\"TEST_ENV_NUMBER\"].inspect}]\") }; load \"config/ci.rb\"" }
+
+    before do
+      FileUtils.mkdir_p([ File.join(dir, "config"), File.join(dir, "lib/wyrms_hoard"), File.join(dir, "tmp") ])
+      FileUtils.cp(Rails.root.join("config/ci.rb"), File.join(dir, "config"))
+      %w[ci_groups ci_lock ci_shard ci_workers].each { FileUtils.cp(Rails.root.join("lib/wyrms_hoard/#{it}.rb"), File.join(dir, "lib/wyrms_hoard")) }
+    end
+
+    after { FileUtils.remove_entry(dir) }
+
+    def run_ci(*args, env: {})
+      Open3.capture3({ "PARALLEL_TEST_PROCESSORS" => nil, "SEED" => nil }.merge(env), RbConfig.ruby, "-e", runner, "--", *args, chdir: dir)
+    end
+
+    it "stops worker groups on an invalid PARALLEL_TEST_PROCESSORS, naming the range, and ignores it for checks and serial" do
+      out, err, status = run_ci("fast", env: { "PARALLEL_TEST_PROCESSORS" => "0" })
+      expect(status.exitstatus).not_to eq(0)
+      expect(err).to include("1 to 16")
+      expect(out).not_to include("STEP")
+
+      %w[checks].each do |group|
+        out, _err, status = run_ci(group, env: { "PARALLEL_TEST_PROCESSORS" => "0" })
+        expect(status.exitstatus).to eq(0)
+        expect(out).to include("STEP Setup")
+      end
+      out, _err, status = run_ci("rspec", "serial", env: { "PARALLEL_TEST_PROCESSORS" => "0" })
+      expect(status.exitstatus).to eq(0)
+      expect(out).to include("STEP Tests: RSpec", "Seed: ")
+    end
+
+    it "stops an RSpec group on a SEED that isn't a whole number, with one line, and ignores it for checks (the implementation review's M5)" do
+      %w[abc -1 1.5].each do |seed|
+        out, err, status = run_ci("rspec", "serial", env: { "SEED" => seed })
+        expect(status.exitstatus).not_to eq(0)
+        expect(err).to eq("SEED must be a whole number, got #{seed.inspect}\n")
+        expect(out).not_to include("STEP")
+      end
+      expect(run_ci("checks", env: { "SEED" => "abc" }).last.exitstatus).to eq(0)
+    end
+
+    it "uses the SEED it is given, and draws one when it is empty (the implementation review's M5)" do
+      expect(run_ci("rspec", "serial", env: { "SEED" => "4242" }).first).to include("Seed: 4242\n", "bin/rspec --seed 4242 --profile 10")
+      expect(run_ci("rspec", "serial", env: { "SEED" => "" }).first).to match(/^Seed: [1-9]\d*$/)
+    end
+
+    it "runs the serial suite as worker 1 whatever TEST_ENV_NUMBER it inherits (AC-3.1, the implementation review's M4)" do
+      out, _err, _status = run_ci("rspec", "serial", env: { "TEST_ENV_NUMBER" => "2" })
+
+      expect(out[/^STEP Tests: RSpec.*$/]).to end_with('[""]')
+    end
+
+    it "stops on a group it doesn't know, before any step" do
+      out, err, status = run_ci("rspec", "5/4")
+      expect(status.exitstatus).not_to eq(0)
+      expect(err).not_to be_empty
+      expect(out).not_to include("STEP")
+    end
+
+    it "stops a run whose checkout's lock is held, naming the holder" do
+      require_relative "../../lib/wyrms_hoard/ci_lock"
+      lock = WyrmsHoard::CiLock.acquire!(path: File.join(dir, "tmp/ci.lock"), group: :rspec)
+
+      out, err, status = run_ci("fast")
+      expect(status.exitstatus).not_to eq(0)
+      expect(err).to include("process #{Process.pid}", "group rspec")
+      expect(out).not_to include("STEP")
+    ensure
+      lock&.release
+    end
+  end
+
+  # The wiring of the groups that run workers, read from a sandbox's steps and groups file (the implementation review's M10).
+  describe "the groups that run workers", :aggregate_failures do
+    let(:dir) { Dir.mktmpdir("ci_definition") }
+    let(:runner) { "CI = Class.new { def self.run(&b) = new.instance_eval(&b); def step(name, *command) = puts(\"STEP \#{name}: \#{command.join(\" \")}\") }; load \"config/ci.rb\"" }
+    let(:quick) { %w[spec/a_spec.rb spec/models/b_spec.rb spec/models/c_spec.rb spec/requests/d_spec.rb] }
+    let(:system_specs) { %w[spec/system/e_spec.rb spec/system/f_spec.rb] }
+
+    before do
+      FileUtils.mkdir_p(%w[config lib/wyrms_hoard tmp spec/models spec/requests spec/system].map { File.join(dir, it) })
+      FileUtils.cp(Rails.root.join("config/ci.rb"), File.join(dir, "config"))
+      %w[ci_groups ci_lock ci_shard ci_workers].each { FileUtils.cp(Rails.root.join("lib/wyrms_hoard/#{it}.rb"), File.join(dir, "lib/wyrms_hoard")) }
+      (quick + system_specs).each { File.write(File.join(dir, it), "# #{it}\n") }
+    end
+
+    after { FileUtils.remove_entry(dir) }
+
+    # Runs bin/ci's definition with two workers and seed 7; returns its output and the groups it wrote.
+    def run_groups(*args)
+      env = { "PARALLEL_TEST_PROCESSORS" => "2", "SEED" => "7" }
+      out, err, status = Open3.capture3(env, RbConfig.ruby, "-e", runner, "--", *args, chdir: dir)
+      expect(status.exitstatus).to eq(0), err
+      [ out, JSON.parse(File.read(File.join(dir, "tmp/ci_groups.json"))) ]
+    end
+
+    it "gives plain bin/ci and bin/ci rspec every file, over W workers, and passes on W, the seed and the groups (AC-1.1, AC-1.2)" do
+      [ [], %w[rspec] ].each do |args|
+        out, groups = run_groups(*args)
+
+        expect(groups.size).to eq(2)
+        expect(groups.flatten).to match_array(quick + system_specs)
+        expect(out).to include("Workers: 2 (PARALLEL_TEST_PROCESSORS)", "Seed: 7", "Worker 1: 3 files", "Worker 2: 3 files")
+        expect(out).to include("STEP Tests: prepare worker databases: script/ci/prepare_worker_databases 2\n" \
+                               "STEP Tests: RSpec: script/ci/parallel_rspec 7 tmp/ci_groups.json\n")
+        expect(out.include?("STEP Style: Ruby")).to be(args.empty?)
+      end
+    end
+
+    it "gives bin/ci fast every file but the system specs, and no checks (AC-2.1)" do
+      out, groups = run_groups("fast")
+
+      expect(groups.flatten).to match_array(quick)
+      expect(out).to include("STEP Tests: RSpec: script/ci/parallel_rspec 7 tmp/ci_groups.json")
+      expect(out).not_to include("STEP Style: Ruby")
+    end
+
+    it "gives the shards every file once between them, names the shard in the lock and prints its replay (AC-4.1)" do
+      shards = [ 1, 2 ].map do |n|
+        out, groups = run_groups("rspec", "#{n}/2")
+        expect(File.read(File.join(dir, "tmp/ci.lock"))).to end_with(" rspec #{n}/2\n")
+        expect(out).to include("Shard #{n}/2: 3 files, grouped by filesize, seed 7", "Balance may be worse: no run-time log",
+          "Replay: CI=true bin/rspec --seed 7")
+        groups.flatten
+      end
+
+      expect(shards.flatten).to match_array(quick + system_specs)
+    end
+  end
+
+  # The lock is shared from the database step on and not before: setup may start a daemon that would hold it for good.
+  it "shares the lock with the database and RSpec steps, not with setup (spec 093, the implementation review's I1)" do
+    lines = Rails.root.join("config/ci.rb").readlines(chomp: true).map(&:strip)
+    share = lines.index("CI_LOCK.share_with_children")
+
+    expect(share).to be_between(lines.rindex("if run_rspec"), lines.index { it.start_with?('step "Tests: prepare worker databases"') })
+  end
+
   it "runs the old-name check in bin/ci checks, directly after the licence check and not with the RSpec group (spec 092 AC-7.8)", :aggregate_failures do
     lines = Rails.root.join("config/ci.rb").readlines(chomp: true).map(&:strip)
     licences = lines.index('step "Licences: dependencies are under allowed licences", "bin/rails licences:check"')
     check = lines.index('step "Names: the old name stays out", "ruby script/old_name/check.rb"')
-    guarded = lines.index("unless selection.group == :rspec")
+    guarded = lines.index("if run_checks")
 
     expect(check).to eq(licences + 1)
     expect(check).to be < lines.each_index.find { |i| i > guarded && lines[i] == "end" }
