@@ -1,7 +1,7 @@
 # Feature 095: The Rails App Moves into `app/`, and Every Path Follows
 
 **Type:** architectural
-**Status:** Draft
+**Status:** Approved (by the coordinator under the maintainer's delegation, 2026-12-17, v0.3.0)
 **Version:** 0.3.0
 **Created:** 2026-12-17
 **Last Updated:** 2026-12-17
