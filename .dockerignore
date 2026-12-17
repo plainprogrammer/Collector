@@ -88,6 +88,7 @@
 /lib/wyrms_hoard/test_worker.rb
 /lib/wyrms_hoard/ci_worker_run.rb
 /lib/wyrms_hoard/push_scope.rb
+/lib/wyrms_hoard/repository_layout.rb
 
 # The API documentation: the generated site, its cache, its options and its binstub run only on a checkout and in CI
 # (spec 054). The extension that fixes the site's links is in /script, which is already left out. `yard` itself is in the

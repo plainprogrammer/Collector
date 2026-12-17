@@ -11,4 +11,18 @@ RSpec.describe GitSandbox, :git_sandbox do
   it "switches off automatic maintenance in sandbox repositories" do
     expect(git!(new_repo(File.join(dir, "main")), "config", "--get", "maintenance.auto")).to eq("false\n")
   end
+
+  describe "#new_repo with app: true" do
+    it "places .worktreeinclude at the root and the app under app/ (spec 095 decision 11)", :aggregate_failures do
+      repo = new_repo(File.join(dir, "main"), app: true, extra_files: { "docs/a.md" => "x\n" })
+
+      expect(File.directory?(File.join(repo, "app/tmp"))).to be(true)
+      expect(File.file?(File.join(repo, "app/.gitignore"))).to be(true)
+      expect(File.file?(File.join(repo, "docs/a.md"))).to be(true)
+      expect(File.read(File.join(repo, ".worktreeinclude")).lines.map(&:chomp))
+        .to eq(%w[app/config/master.key app/tmp/local_secret.txt])
+      expect(File.exist?(File.join(repo, ".gitignore"))).to be(false)
+      expect(git!(repo, "ls-files").lines.map(&:chomp)).to include(".worktreeinclude", "app/.gitignore", "app/tmp/.keep")
+    end
+  end
 end

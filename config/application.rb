@@ -30,12 +30,13 @@ module WyrmsHoard
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     # wyrms_hoard/backup is the operator's backup and restore (spec 030): required by path before the app boots, never autoloaded.
     # wyrms_hoard/ci_groups, wyrms_hoard/ci_shard and wyrms_hoard/push_scope are bin/ci's and the pre-push hook's development
-    # tooling (spec 035): required by path, never autoloaded.
+    # tooling (spec 035), and wyrms_hoard/repository_layout the layout helper they share (spec 095): required by path,
+    # never autoloaded.
     # wyrms_hoard/ci_workers, ci_lock, ci_worker_run and ci_worker_databases are bin/ci's parallel workers (spec 093);
     # wyrms_hoard/test_worker is read by config/environments/test.rb before the app loads, and wyrms_hoard/setup_steps by
     # bin/setup (spec 093): all required by path, never autoloaded.
     # wyrms_hoard/start_check is the container's start check (spec 086): required by path from lib/tasks/start.rake, never autoloaded.
-    config.autoload_lib(ignore: %w[assets tasks wyrms_hoard/backup.rb wyrms_hoard/backup wyrms_hoard/ci_groups.rb wyrms_hoard/ci_shard.rb wyrms_hoard/push_scope.rb wyrms_hoard/ci_workers.rb wyrms_hoard/ci_lock.rb wyrms_hoard/ci_worker_run.rb wyrms_hoard/ci_worker_databases.rb wyrms_hoard/test_worker.rb wyrms_hoard/setup_steps.rb wyrms_hoard/start_check.rb])
+    config.autoload_lib(ignore: %w[assets tasks wyrms_hoard/backup.rb wyrms_hoard/backup wyrms_hoard/ci_groups.rb wyrms_hoard/ci_shard.rb wyrms_hoard/push_scope.rb wyrms_hoard/repository_layout.rb wyrms_hoard/ci_workers.rb wyrms_hoard/ci_lock.rb wyrms_hoard/ci_worker_run.rb wyrms_hoard/ci_worker_databases.rb wyrms_hoard/test_worker.rb wyrms_hoard/setup_steps.rb wyrms_hoard/start_check.rb])
 
     # Configuration for the application, engines, and railties goes here.
     #

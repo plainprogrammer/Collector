@@ -22,13 +22,21 @@ module GitSandbox
     out
   end
 
-  # A main checkout with a .gitignore and .worktreeinclude for the two secrets.
-  def new_repo(dir, extra_files: {})
-    FileUtils.mkdir_p(File.join(dir, "tmp"))
+  # A main checkout with a .gitignore and .worktreeinclude for the two secrets. With +app: true+ the checkout has the
+  # new layout (spec 095, ADR 0034): the default files go under +dir/app/+ and +.worktreeinclude+ stays at +dir+, with
+  # repository-relative entries.
+  #
+  # @param dir [String] the directory to create the repository in
+  # @param extra_files [Hash{String => String}] more files, or replacements; keys are repository-relative
+  # @param app [Boolean] whether the default files are the app's, in +app/+
+  # @return [String] +dir+
+  def new_repo(dir, extra_files: {}, app: false)
+    prefix = app ? "app/" : ""
+    FileUtils.mkdir_p(File.join(dir, "#{prefix}tmp"))
     files = {
-      ".gitignore" => "/config/*.key\n/tmp/*\n!/tmp/.keep\n",
-      ".worktreeinclude" => "config/master.key\ntmp/local_secret.txt\n",
-      "tmp/.keep" => ""
+      "#{prefix}.gitignore" => "/config/*.key\n/tmp/*\n!/tmp/.keep\n",
+      ".worktreeinclude" => "#{prefix}config/master.key\n#{prefix}tmp/local_secret.txt\n",
+      "#{prefix}tmp/.keep" => ""
     }.merge(extra_files)
     files.each do |path, body|
       FileUtils.mkdir_p(File.dirname(File.join(dir, path)))

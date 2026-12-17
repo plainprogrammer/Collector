@@ -29,7 +29,8 @@ RSpec.describe "Image publishing files" do
     end
 
     it "keeps the CI tooling out of the image, and the image smoke test checks it (spec 035 Global constraints)", :aggregate_failures do
-      tooling = %w[bin/ci config/ci.rb lib/wyrms_hoard/ci_groups.rb lib/wyrms_hoard/ci_shard.rb lib/wyrms_hoard/push_scope.rb]
+      tooling = %w[bin/ci config/ci.rb lib/wyrms_hoard/ci_groups.rb lib/wyrms_hoard/ci_shard.rb lib/wyrms_hoard/push_scope.rb
+                  lib/wyrms_hoard/repository_layout.rb]
       absent = Rails.root.join("bin/image-smoke").read[/for path in (.+); do/, 1].split
 
       expect(rules).to include(*tooling.map { "/#{it}" })
