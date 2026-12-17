@@ -9,11 +9,11 @@ How this repository is organized, and where each kind of work lives. Written 17 
 How to tell the two apart: in the tree below, a path with no tag exists today at that path. A tag names the issue that creates it (this document and ADR 0034 are made by the pull request that records the decision, so they carry none):
 
 - A tag in the path column (`[#480]`, `[#481]`, `[#483]`) marks a path that issue makes: for #480, today's path with `app/` in front, a renamed workflow, or a new file such as `.git-blame-ignore-revs`.
-- A tag at the end of a comment marks a change that issue makes to a path that exists today.
+- A tag inside a comment marks a change that issue makes to a path that exists today; it sits next to the clause it marks.
 - `[maintainer]` is a step the maintainer takes by hand, outside any pull request.
 - `[later]` is a folder that doesn't exist until its work starts.
 
-A path under a tagged folder carries that folder's tag. Until #480 has merged, the paths in the rest of this repository's documents are today's paths; [#482](https://github.com/plainprogrammer/wyrmshoard/issues/482) updates them once the move has happened, and the root `docs/roadmap.md` and `docs/north-star.md` link into folders that move (`specs/`, `adr/`, `superpowers/`), so their links need the same sweep.
+A path under a tagged folder carries that folder's tag. Until #480 has merged, the paths in the rest of this repository's documents are today's paths; [#482](https://github.com/plainprogrammer/wyrmshoard/issues/482) updates them once the move has happened, and the root `docs/roadmap.md` and `docs/north-star.md` link into folders that move (`specs/`, `adr/`, `superpowers/`, `design-system/`, `export-format/`) and to `.claude/memory/`, so their links need the same sweep, which goes beyond the folders under `app/` that #482's body names.
 
 ## Intent
 
@@ -54,7 +54,7 @@ wyrmshoard/
 ├── NOTICE               [#481]  the licence map (pending #401; "Licences")
 ├── .ruby-version                the Ruby every Ruby side uses; stays here
 ├── .gitignore                   today: the app's, with patterns anchored to the root, which move with the app [#480]; [#481] makes the root's own, with /deploy/
-├── .dockerignore        [#481]  lists deploy/ for any build whose context is the root; the app's own is app/.dockerignore
+├── .dockerignore                today: the app's, which moves to app/.dockerignore [#480]; [#481] makes the root's own, listing deploy/ for any build whose context is the root
 ├── .git-blame-ignore-revs [#480]  the SHA of the pure-move commit
 ├── .worktreeinclude             gitignored files copied into a new worktree; entries sit under app/ [#480]
 ├── orca.yaml                    Orca's worktree setup; runs the app's setup from app/ [#480]
@@ -103,7 +103,7 @@ Only what more than one side uses:
 - The Git hooks in `.githooks/`: Git's hook path is one setting per repository.
 - `docs/` for the north star, the roadmap and this document.
 - Short agent instructions, the README, the licence and its map.
-- The files a tool reads only from the repository root: `.gitignore`, `.dockerignore`, `orca.yaml`, `.worktreeinclude` and `.git-blame-ignore-revs`.
+- The files a tool reads only from the repository root: `orca.yaml`, `.worktreeinclude` and `.git-blame-ignore-revs`. The root `.gitignore` and `.dockerignore` cover root paths such as `deploy/`; the app has its own of each.
 
 Anything else belongs in the side that uses it. A file at the root that only one side reads, and that a tool could read from the side's folder, is in the wrong place.
 
@@ -184,8 +184,8 @@ Once the main checkout has its files in place, a new worktree needs none of this
 
 Questions this document names and doesn't answer, because they are about the move's mechanics:
 
-- How the `Dockerfile` and the app's `Gemfile` meet a `.ruby-version` that is outside the build context.
+- How the readers of the root `.ruby-version` find it from `app/`: the `Dockerfile` (it is outside the build context), `ruby/setup-ruby` in the workflows (it resolves the Ruby version and the bundle from its own `working-directory` input, which a `defaults.run` setting doesn't reach), and `.claude/hooks/session-start.sh`, which exits quietly when the session's folder has no `.ruby-version` (#289).
 - How the image keeps the licence text (see "Licences").
 - That a push of a tag `vX.Y.Z` still runs the app workflow's release jobs once the workflow has a path filter: it has to be shown, not assumed.
-- Links from the app's area docs and ADRs to the root `north-star.md` and `roadmap.md` (today `../north-star.md` and `../roadmap.md`, in ADRs 0016 to 0019, the ADR index, `prices.md` and `tenancy-and-accounts.md`). After the move they leave YARD's root, and `script/yard/links.rb` fails the build on a link that does. #480 decides whether they become absolute links or the script learns the repository root.
+- Links from the app's area docs and ADRs to the root `north-star.md` and `roadmap.md` (today `../north-star.md` and `../roadmap.md`, in ADRs 0016 to 0019, `prices.md` and `tenancy-and-accounts.md`). After the move they leave YARD's root, and `script/yard/links.rb` fails the build on a link that does; the ADR index's link to the roadmap breaks only on GitHub, since YARD doesn't read the index. #480 decides whether they become absolute links or the script learns the repository root.
 - Code that assumes the repository root is the app: `WyrmsHoard::WorktreeSetup` reads `.worktreeinclude` from the Rails root, and `.githooks/post-checkout` looks for `bin/setup` at the worktree root. Both need to find the root file and the app's setup.
