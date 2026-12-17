@@ -1,0 +1,17 @@
+# Transitional (spec 095): replaced by #481's root .gitignore. Anchored at the root so an existing checkout's
+# leftovers and secrets stay ignored there after the app moves into app/ (the app's own .gitignore is app/.gitignore).
+/config/*.key
+/.env*
+/storage/
+/tmp/
+/log/
+/vendor/ocr/
+/public/assets/
+/doc/
+/.yardoc/
+/.bundle/
+/coverage/
+/.superpowers/
+/.sdd/
+/.claude/settings.local.json
+/.claude/worktrees/
