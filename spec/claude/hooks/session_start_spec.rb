@@ -113,6 +113,55 @@ RSpec.describe ".claude/hooks/session-start.sh", type: :model do # rubocop:disab
       expect(path).to eq("#{dir}/mise-ruby/bin:#{base_path}")
     end
 
+    # Spec 095 decision 6: the app lives in app/ and the one .ruby-version at the repository root.
+    context "when the project folder is app/ of a repository whose root holds .ruby-version" do
+      let(:project) { File.join(repo, "app") }
+
+      def repo = File.join(dir, "repo")
+
+      before do
+        FileUtils.mkdir_p(File.join(repo, ".git"))
+        FileUtils.mv(File.join(project, ".ruby-version"), File.join(repo, ".ruby-version"))
+      end
+
+      it "finds .ruby-version in the repository root", :aggregate_failures do
+        fake_mise(File.join(dir, "mise-ruby/bin"))
+        _out, err, status = run_hook
+        ruby, = ruby_after_sourcing
+
+        expect(status.success?).to be(true), err
+        expect(ruby).to eq("#{dir}/mise-ruby/bin/ruby")
+      end
+
+      it "finds it when .git is a file, as in a linked worktree", :aggregate_failures do
+        FileUtils.rm_rf(File.join(repo, ".git"))
+        File.write(File.join(repo, ".git"), "gitdir: /elsewhere\n")
+        fake_mise(File.join(dir, "mise-ruby/bin"))
+        _out, err, status = run_hook
+
+        expect(status.success?).to be(true), err
+        expect(env_file_text).to include("mise-ruby")
+      end
+
+      it "uses the nearest .ruby-version", :aggregate_failures do
+        File.write(File.join(project, ".ruby-version"), "ruby-3.4.1\n")
+        fake_mise(File.join(dir, "mise-ruby/bin"), version: "4.0.7")
+        _out, err, status = run_hook
+
+        expect(status.success?).to be(true), err
+        expect(env_file_text).to eq("") # app/'s file wants 3.4.1, the fake Ruby answers 4.0.7
+      end
+
+      it "does not look above the repository root", :aggregate_failures do
+        FileUtils.mv(File.join(repo, ".ruby-version"), File.join(dir, ".ruby-version"))
+        fake_mise(File.join(dir, "mise-ruby/bin"))
+        _out, err, status = run_hook
+
+        expect(status.success?).to be(true), err
+        expect(env_file_text).to eq("")
+      end
+    end
+
     it "writes nothing when mise is nowhere (CI runners and containers)", :aggregate_failures do
       _out, err, status = run_hook
       expect(status.success?).to be(true), err

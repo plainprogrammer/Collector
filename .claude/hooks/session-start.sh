@@ -9,11 +9,26 @@
 # "Could not find 'bundler'" (#268's setup fix and #270's hook fix don't reach the model's own commands).
 set -euo pipefail
 
+# Prints the path of the nearest .ruby-version: the current folder's, else each parent's, stopping at the
+# first folder that holds .git (a file in a linked worktree, a folder otherwise), which is the repository
+# root. Prints nothing when there is none. Spec 095 decision 6: the one .ruby-version lives at the
+# repository root and the session's folder is its app/, so a bare `[ -f .ruby-version ]` finds nothing
+# once the app moves; the lookup must not leave the repository, whose parent folders may hold another's.
+find_ruby_version() {
+  local d="$PWD"
+  while :; do
+    if [ -f "$d/.ruby-version" ]; then printf '%s\n' "$d/.ruby-version"; return 0; fi
+    if [ -e "$d/.git" ] || [ "$d" = "/" ]; then return 0; fi
+    d="$(dirname "$d")"
+  done
+}
+
 if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
   # A local session must never fail here: every step that can go wrong exits 0 and leaves the PATH alone.
   cd "${CLAUDE_PROJECT_DIR:-.}" 2>/dev/null || exit 0
-  [ -n "${CLAUDE_ENV_FILE:-}" ] && [ -x script/worktree/with_mise ] && [ -f .ruby-version ] || exit 0
-  wanted="$(tr -d '[:space:]' < .ruby-version | sed 's/^ruby-//')"
+  ruby_version_file="$(find_ruby_version)"
+  [ -n "${CLAUDE_ENV_FILE:-}" ] && [ -x script/worktree/with_mise ] && [ -n "$ruby_version_file" ] || exit 0
+  wanted="$(tr -d '[:space:]' < "$ruby_version_file" | sed 's/^ruby-//')"
   # Ask script/worktree/with_mise (which knows where mise lives, and drops mise's directories from the PATH
   # so it can put them first) which `ruby` it resolves, and its version, in one call. With --optional, no mise
   # means the session's own ruby, so CI runners, containers and any machine without mise get no change. The
@@ -39,7 +54,12 @@ fi
 
 cd "${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel)}"
 
-RUBY_VERSION="$(tr -d '[:space:]' < .ruby-version | sed 's/^ruby-//')"
+ruby_version_file="$(find_ruby_version)"
+if [ -z "$ruby_version_file" ]; then
+  echo "No .ruby-version in $PWD or a parent folder up to the repository root; the cloud session can't pick a Ruby." >&2
+  exit 1
+fi
+RUBY_VERSION="$(tr -d '[:space:]' < "$ruby_version_file" | sed 's/^ruby-//')"
 export RBENV_ROOT="${RBENV_ROOT:-/opt/rbenv}"
 export PATH="$RBENV_ROOT/shims:$RBENV_ROOT/bin:$PATH"
 
@@ -64,7 +84,7 @@ if [ ! -x "$RBENV_ROOT/versions/$RUBY_VERSION/bin/ruby" ]; then
     "$RBENV_ROOT/plugins/ruby-build/bin/ruby-build" "$build_definition" "$RBENV_ROOT/versions/$RUBY_VERSION"
 fi
 # .ruby-version names the version "ruby-4.0.10", which is the directory name rbenv looks for.
-pinned="$(tr -d '[:space:]' < .ruby-version)"
+pinned="$(tr -d '[:space:]' < "$ruby_version_file")"
 [ "$pinned" = "$RUBY_VERSION" ] || ln -sfn "$RBENV_ROOT/versions/$RUBY_VERSION" "$RBENV_ROOT/versions/$pinned"
 rbenv rehash
 
