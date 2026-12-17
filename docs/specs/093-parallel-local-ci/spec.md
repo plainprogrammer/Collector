@@ -8,6 +8,7 @@
 **Branch:** `093-parallel-local-ci`
 **Issue:** [#469](https://github.com/plainprogrammer/wyrmshoard/issues/469)
 **Frozen:** the current rules are in [`release-and-deploy.md`](../../architecture/release-and-deploy.md) (whole spec); see the [specs index](../README.md)
+**Plan:** retired in `866668703814365e62f4001f6e024086f05c03d2`; read it with `git show 866668703814365e62f4001f6e024086f05c03d2^:docs/specs/093-parallel-local-ci/plan.md`
 
 ---
 
