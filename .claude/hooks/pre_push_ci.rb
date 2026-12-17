@@ -1,8 +1,13 @@
 #!/usr/bin/env ruby
 # The pre-push hook (spec 035 Story 3, FR-4), run by .claude/settings.json with the Bash tool call's JSON on stdin.
 # Before a push from this project's repository it runs bin/ci, or bin/ci checks for a documentation-only branch
-# pushed with a plain push form (decision 3). It exits 0 only for a command that isn't a push, a resolved checkout
-# outside this repository, or a checkout without an executable bin/ci; every error blocks the push (exit 2).
+# pushed with a plain push form (decision 3), or nothing for a branch that changed no path the app's CI reads (spec 095:
+# in the new layout a change to the repository's other sides starts no app CI, so there is no app gate). It exits 0
+# only for a command that isn't a push, a resolved checkout outside this repository, a checkout without an
+# executable bin/ci, or that nothing-to-run case; every error blocks the push (exit 2).
+#
+# It knows both layouts (spec 095 decision 11): the app's bin/ci is app/bin/ci in the new layout, run from app/, and
+# bin/ci at the repository root in the old one. A checkout with neither runs nothing (FR-4).
 
 begin
   require "json"
@@ -37,7 +42,8 @@ begin
   rescue scope::Unknown, SystemCallError => error
     [ scope.git!(project_dir, "rev-parse", "--show-toplevel").strip, "checkout unresolved: #{dir}: #{error.message}" ]
   end
-  exit 0 unless File.executable?(File.join(checkout, "bin/ci"))
+  ci_dir = [ "app", "." ].map { File.expand_path(it, checkout) }.find { File.executable?(File.join(it, "bin/ci")) }
+  exit 0 unless ci_dir
 
   args, reason =
     if unresolved
@@ -45,9 +51,13 @@ begin
     else
       scope.decide(command, directory: checkout, current_branch: scope.current_branch(checkout))
     end
-  warn "Pre-push: running #{[ "bin/ci", *args ].join(' ')} in #{checkout} (#{reason})"
-  unless system("bin/ci", *args, chdir: checkout, out: :err)
-    warn "Pre-push: bin/ci failed in #{checkout}. Fix the failing step before pushing."
+  if args.nil?
+    warn "Pre-push: skipping bin/ci (#{reason})"
+    exit 0
+  end
+  warn "Pre-push: running #{[ "bin/ci", *args ].join(' ')} in #{ci_dir} (#{reason})"
+  unless system("bin/ci", *args, chdir: ci_dir, out: :err)
+    warn "Pre-push: bin/ci failed in #{ci_dir}. Fix the failing step before pushing."
     exit 2
   end
 rescue SystemExit

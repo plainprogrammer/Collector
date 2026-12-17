@@ -360,6 +360,60 @@ RSpec.describe "The CI definition", type: :config do # rubocop:disable RSpec/Des
         expect(err).to include("running bin/ci in #{repo} (push form not eligible", "STUB bin/ci \n", "bin/ci failed in #{repo}")
         expect(status).to eq(2)
       end
+
+      # Spec 095 decision 11: after the move the app (and its bin/ci) is in app/ and the hook runs it from there.
+      context "when the app is in app/ (the new layout)" do # rubocop:disable RSpec/NestedGroups -- the sandbox project is its parent, the layout the variant
+        let(:repo) do
+          new_repo(File.join(dir, "repo"), app: true, extra_files: { "app/.gitignore" => "/bin/\n" }).tap do |path|
+            stub = File.join(path, "app/bin/ci")
+            FileUtils.mkdir_p(File.dirname(stub))
+            File.write(stub, "#!/bin/sh\necho \"STUB bin/ci $*\"\necho \"STUB pwd $(pwd -P)\"\nexit \"${STUB_EXIT:-0}\"\n")
+            File.chmod(0o755, stub)
+            git!(path, "switch", "-q", "-c", "feature")
+            git!(path, "update-ref", "refs/remotes/origin/main", "main")
+          end
+        end
+
+        def commit_file(path)
+          FileUtils.mkdir_p(File.dirname(File.join(repo, path)))
+          File.write(File.join(repo, path), "x\n")
+          git!(repo, "add", "-A")
+          git!(repo, "commit", "-q", "-m", path)
+        end
+
+        it "runs app/bin/ci from app/ for a branch that changed the app", :aggregate_failures do
+          commit_file("app/lib/x.rb")
+
+          err, status = run_hook("git push origin feature")
+          expect(err).to include("running bin/ci in #{repo}/app (", "STUB pwd #{repo}/app\n")
+          expect(status).to eq(0)
+        end
+
+        it "blocks the push when app/bin/ci fails", :aggregate_failures do
+          commit_file("app/lib/x.rb")
+
+          err, status = run_hook("git push origin feature", stub_exit: "1")
+          expect(err).to include("bin/ci failed in #{repo}/app")
+          expect(status).to eq(2)
+        end
+
+        it "runs nothing for a branch that changed only a root document the app's CI does not read", :aggregate_failures do
+          commit_file("docs/repository-layout.md")
+
+          err, status = run_hook("git push origin feature")
+          expect(err).to include("Pre-push: skipping bin/ci (no path the app's CI reads changed")
+          expect(err).not_to include("STUB")
+          expect(status).to eq(0)
+        end
+
+        it "runs only the checks for a documentation change under app/docs", :aggregate_failures do
+          commit_file("app/docs/specs/x.md")
+
+          err, status = run_hook("git push origin feature")
+          expect(err).to include("STUB bin/ci checks\n", "STUB pwd #{repo}/app\n")
+          expect(status).to eq(0)
+        end
+      end
     end
   end
 end
