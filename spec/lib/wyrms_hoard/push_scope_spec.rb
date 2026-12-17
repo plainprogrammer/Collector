@@ -5,42 +5,90 @@ require Rails.root.join("lib/wyrms_hoard/push_scope").to_s
 # The pre-push hook's fast path (spec 035 decision 3, Story 3).
 RSpec.describe WyrmsHoard::PushScope do
   describe ".documentation_only?" do
-    it "is true for documentation outside the code directories (AC-3.1)", :aggregate_failures do
-      [
-        "docs/adr/0001-x.md", "docs/specs/035-ci-shards/screenshots/a.png", "README.md",
-        ".claude/memory/x.md", ".claude/rules/y.md"
-      ].each do |path|
-        expect(described_class.documentation_only?([ path ])).to be(true), path
+    def old(paths) = described_class.documentation_only?(paths, layout: "")
+    def current(paths) = described_class.documentation_only?(paths, layout: "app/")
+
+    context "with the old layout" do
+      it "is true for documentation outside the code directories (AC-3.1)", :aggregate_failures do
+        [
+          "docs/adr/0001-x.md", "docs/specs/035-ci-shards/screenshots/a.png", "README.md",
+          ".claude/memory/x.md", ".claude/rules/y.md"
+        ].each do |path|
+          expect(old([ path ])).to be(true), path
+        end
+        expect(old([ "docs/adr/0001-x.md", "README.md" ])).to be(true)
       end
-      expect(described_class.documentation_only?([ "docs/adr/0001-x.md", "README.md" ])).to be(true)
-    end
 
-    it "is false when a path is one of the exclusions (AC-3.1)", :aggregate_failures do
-      [
-        "docs/export-format/README.md", "docs/export-format/v3.schema.json",
-        ".claude/settings.json", ".claude/settings.local.json", ".claude/hooks/notes.md", "config/ci.rb"
-      ].each do |path|
-        expect(described_class.documentation_only?([ "docs/a.md", path ])).to be(false), path
+      it "is false when a path is one of the exclusions (AC-3.1)", :aggregate_failures do
+        [
+          "docs/export-format/README.md", "docs/export-format/v3.schema.json",
+          ".claude/settings.json", ".claude/settings.local.json", ".claude/hooks/notes.md", "config/ci.rb"
+        ].each do |path|
+          expect(old([ "docs/a.md", path ])).to be(false), path
+        end
+      end
+
+      it "is false for a Markdown file under every code directory (AC-3.1)", :aggregate_failures do
+        expect(described_class::CODE_DIRS).to include("spec/")
+        described_class::CODE_DIRS.each do |dir|
+          expect(old([ "#{dir}x.md" ])).to be(false), dir
+        end
+      end
+
+      it "is false for a rename from code to Markdown, given as both names (AC-3.1)" do
+        expect(old([ "app/x.rb", "docs/x.md" ])).to be(false)
+      end
+
+      it "is false for a deleted code file (AC-3.1)" do
+        expect(old([ "lib/gone.rb", "docs/a.md" ])).to be(false)
+      end
+
+      it "is false for an empty list (AC-3.1)" do
+        expect(old([])).to be(false)
+      end
+
+      it "treats lib/x.rb as code, docs/export-format/x.md as not documentation and docs/adr/0001-x.md as documentation (AC-4.3)", :aggregate_failures do
+        expect(old([ "lib/x.rb" ])).to be(false)
+        expect(old([ "docs/export-format/x.md" ])).to be(false)
+        expect(old([ "docs/adr/0001-x.md" ])).to be(true)
       end
     end
 
-    it "is false for a Markdown file under every code directory (AC-3.1)", :aggregate_failures do
-      expect(described_class::CODE_DIRS).to include("spec/")
-      described_class::CODE_DIRS.each do |dir|
-        expect(described_class.documentation_only?([ "#{dir}x.md" ])).to be(false), dir
+    context "with the new layout" do
+      it "is true for documents under docs/ and app/docs/ and for Markdown outside the code directories (AC-4.3)", :aggregate_failures do
+        [
+          "app/docs/specs/x.md", "docs/repository-layout.md", "app/docs/adr/0001-x.md", "app/README.md",
+          "site/README.md", "app/.claude/memory/x.md", "app/.claude/rules/y.md", "app/docs/specs/a/shot.png"
+        ].each do |path|
+          expect(current([ path ])).to be(true), path
+        end
+        expect(current([ "app/docs/specs/x.md", "docs/repository-layout.md" ])).to be(true)
       end
-    end
 
-    it "is false for a rename from code to Markdown, given as both names (AC-3.1)" do
-      expect(described_class.documentation_only?([ "app/x.rb", "docs/x.md" ])).to be(false)
-    end
+      it "is false for the export format's documents, the hooks, the settings files and anything under app/app/ (AC-4.3)", :aggregate_failures do
+        %w[
+          app/docs/export-format/x.md app/.claude/hooks/x.rb app/.claude/settings.json app/.claude/settings.local.json
+          app/app/x.rb app/app/notes.md
+        ].each do |path|
+          expect(current([ "app/docs/a.md", path ])).to be(false), path
+        end
+      end
 
-    it "is false for a deleted code file (AC-3.1)" do
-      expect(described_class.documentation_only?([ "lib/gone.rb", "docs/a.md" ])).to be(false)
-    end
+      it "is false for a Markdown file under every code directory", :aggregate_failures do
+        expect(described_class::NEW_CODE_DIRS).to include("app/spec/", "app/app/")
+        described_class::NEW_CODE_DIRS.each do |dir|
+          expect(current([ "#{dir}x.md" ])).to be(false), dir
+        end
+      end
 
-    it "is false for an empty list (AC-3.1)" do
-      expect(described_class.documentation_only?([])).to be(false)
+      it "is false for an empty list and, unlike the old layout, for an unprefixed code path", :aggregate_failures do
+        expect(current([])).to be(false)
+        expect(current([ "lib/x.rb" ])).to be(false)
+      end
+
+      it "is the default layout" do
+        expect(described_class.documentation?("app/docs/export-format/x.md")).to be(false)
+      end
     end
   end
 
@@ -162,8 +210,11 @@ RSpec.describe WyrmsHoard::PushScope do
 
   context "with a sandbox repository", :git_sandbox do
     let(:dir) { File.realpath(Dir.mktmpdir("push_scope")) }
+    # The old layout, as today's examples mean it: new_repo writes neither file, and no layout is the Unknown one.
+    let(:sandbox_files) { { "Gemfile" => "", "bin/ci" => "" } }
+    let(:app_layout) { false }
     let(:repo) do
-      new_repo(File.join(dir, "repo")).tap do |path|
+      new_repo(File.join(dir, "repo"), app: app_layout, extra_files: sandbox_files).tap do |path|
         git!(dir, "init", "-q", "--bare", "origin.git")
         git!(path, "remote", "add", "origin", File.join(dir, "origin.git"))
         git!(path, "push", "-q", "origin", "main")
@@ -181,6 +232,8 @@ RSpec.describe WyrmsHoard::PushScope do
       git!(repo, "add", "-A")
       git!(repo, "commit", "-q", "-m", "change")
     end
+
+    def decide(command, **options) = described_class.decide(command, directory: repo, current_branch: "feature", **options)
 
     describe ".changed_paths" do
       it "returns the branch's paths since the merge base, unquoted (AC-3.5)" do
@@ -245,8 +298,6 @@ RSpec.describe WyrmsHoard::PushScope do
     end
 
     describe ".decide" do
-      def decide(command, **options) = described_class.decide(command, directory: repo, current_branch: "feature", **options)
-
       it "runs bin/ci checks for a documentation-only branch and an accepted form (AC-3.3)" do
         commit("docs/a.md" => "x\n", "README.md" => "y\n")
 
@@ -281,11 +332,70 @@ RSpec.describe WyrmsHoard::PushScope do
       it "runs the full bin/ci when the classifier raises (AC-3.5)", :aggregate_failures do
         commit("docs/a.md" => "x\n")
         broken = Object.new
-        def broken.documentation_only?(_paths) = raise(ArgumentError, "boom")
+        def broken.documentation_only?(_paths, layout:) = raise(ArgumentError, "boom")
 
         args, reason = decide("git push", classifier: broken)
         expect(args).to eq([])
         expect(reason).to include("ArgumentError: boom")
+      end
+
+      it "runs the full bin/ci for a branch with no changed path (it can't tell what to run)", :aggregate_failures do
+        args, reason = decide("git push")
+
+        expect(args).to eq([])
+        expect(reason).to include("no changed path")
+      end
+    end
+
+    describe ".decide when the checkout holds neither Gemfile nor bin/ci" do
+      let(:sandbox_files) { {} }
+
+      it "runs the full bin/ci, saying the layout is unknown (spec 095 decision 11)", :aggregate_failures do
+        commit("docs/a.md" => "x\n")
+
+        args, reason = decide("git push")
+        expect(args).to eq([])
+        expect(reason).to include("layout unknown")
+      end
+    end
+
+    describe ".decide when the app is in app/" do
+      let(:app_layout) { true }
+      let(:sandbox_files) { { "app/Gemfile" => "", "app/bin/ci" => "" } }
+
+      it "runs nothing for a branch that changes only a root document (AC-4.3)", :aggregate_failures do
+        commit("docs/repository-layout.md" => "x\n")
+
+        args, reason = decide("git push")
+        expect(args).to be_nil
+        expect(reason).to include("no path the app's CI reads")
+      end
+
+      it "runs bin/ci checks for a documentation change under app/docs (AC-4.3)" do
+        commit("app/docs/specs/x.md" => "x\n", "docs/repository-layout.md" => "y\n")
+
+        expect(decide("git push").first).to eq([ "checks" ])
+      end
+
+      it "runs the full bin/ci when a root workflow of the app changes (AC-4.3)", :aggregate_failures do
+        commit(".github/workflows/app.yml" => "name: App\n")
+
+        args, reason = decide("git push")
+        expect(args).to eq([])
+        expect(reason).to include("not documentation-only")
+      end
+
+      it "runs nothing when only a workflow of another part of the repository changes", :aggregate_failures do
+        commit(".github/workflows/site.yml" => "name: Site\n")
+
+        expect(decide("git push").first).to be_nil
+      end
+
+      it "runs the full bin/ci for app code and for the export format's documents (AC-4.3)", :aggregate_failures do
+        commit("app/lib/x.rb" => "1\n")
+        expect(decide("git push").first).to eq([])
+        commit("app/docs/export-format/x.md" => "x\n")
+        expect(decide("git push").first).to eq([])
       end
     end
   end
