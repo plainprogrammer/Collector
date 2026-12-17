@@ -8,12 +8,12 @@ How this repository is organized, and where each kind of work lives. Written 17 
 
 How to tell the two apart: in the tree below, a path with no tag exists today at that path. A tag names the issue that creates it (this document and ADR 0034 are made by the pull request that records the decision, so they carry none):
 
-- `[#480]` is made by the move: the path is today's, with `app/` in front, or a file #480 changes.
-- `[#481]`, `[#483]` are new files made by that issue.
+- A tag in the path column (`[#480]`, `[#481]`, `[#483]`) marks a path that issue makes: for #480, today's path with `app/` in front, a renamed workflow, or a new file such as `.git-blame-ignore-revs`.
+- A tag at the end of a comment marks a change that issue makes to a path that exists today.
 - `[maintainer]` is a step the maintainer takes by hand, outside any pull request.
 - `[later]` is a folder that doesn't exist until its work starts.
 
-A path under a tagged folder carries that folder's tag. Until #480 has merged, the paths in the rest of this repository's documents are today's paths; [#482](https://github.com/plainprogrammer/wyrmshoard/issues/482) updates them once the move has happened.
+A path under a tagged folder carries that folder's tag. Until #480 has merged, the paths in the rest of this repository's documents are today's paths; [#482](https://github.com/plainprogrammer/wyrmshoard/issues/482) updates them once the move has happened, and the root `docs/roadmap.md` and `docs/north-star.md` link into folders that move (`specs/`, `adr/`, `superpowers/`), so their links need the same sweep.
 
 ## Intent
 
@@ -21,7 +21,7 @@ The repository holds the Wyrm's Hoard project: the Rails app people self-host, t
 
 ## Goals
 
-- Each side has its own instructions, tests, workflow and Dependabot entry, and an agent working on one side doesn't load another's instructions.
+- Each side has its own workflow and Dependabot entry and its own instructions where it needs them, and an agent working on one side doesn't load another's instructions.
 - The root holds only what more than one side shares.
 - The repository keeps its identity: issues, pull requests, tags, stars and the link to the container package stay.
 - The maintainer's private ops repository can sit beside the work without any path to committing it.
@@ -38,10 +38,10 @@ The repository holds the Wyrm's Hoard project: the Rails app people self-host, t
 |---|---|---|
 | **A monorepo in place: sides in folders under a thin root** | One more folder level for the app | **Chosen.** Each agent gets its own instructions, and the repository keeps its history |
 | Rails at the root, other sides in subfolders | No move, but the other sides inherit the app's 26 KB of instructions and every root-level tool config is the app's | Rejected |
-| Separate repositories | Strongest isolation, but the issues, pull requests, tags, stars and package link stay behind | Rejected |
+| Separate repositories (the site and the shells beside this one) | Strongest isolation, but a change across sides needs pull requests in two repositories and each repeats the CI, Dependabot and agent setup; moving the app would also leave its issues, pull requests, tags, stars and package link behind | Rejected |
 | A Git submodule for `deploy/` | Puts the private repository's address and commit in the public tree | Rejected: `deploy/` is a plain ignored clone |
 
-The reasons are in ADR 0034. The name `app/` has one cost, and this is the only place that says it again: Rails paths read `app/app/models`.
+The reasons are in ADR 0034.
 
 ## Layout
 
@@ -53,7 +53,7 @@ wyrmshoard/
 ├── LICENSE                      AGPL-3.0, today at the root
 ├── NOTICE               [#481]  the licence map (pending #401; "Licences")
 ├── .ruby-version                the Ruby every Ruby side uses; stays here
-├── .gitignore                   gets /deploy/ [#481]
+├── .gitignore                   today: the app's, with patterns anchored to the root, which move with the app [#480]; [#481] makes the root's own, with /deploy/
 ├── .dockerignore        [#481]  lists deploy/ for any build whose context is the root; the app's own is app/.dockerignore
 ├── .git-blame-ignore-revs [#480]  the SHA of the pure-move commit
 ├── .worktreeinclude             gitignored files copied into a new worktree; entries sit under app/ [#480]
@@ -62,11 +62,11 @@ wyrmshoard/
 │   ├── north-star.md            the goal, the 1.0 test, the rules each spec is checked against
 │   ├── roadmap.md               the order of work
 │   ├── repository-layout.md     this document
-│   └── adr/                     the repository-level ADRs: 0034 stays here; #480 moves 0001 to 0033 out and splits the index
+│   └── adr/                     the repository-level ADRs: 0034 stays here; [#480] moves 0001 to 0033 out and splits the index
 ├── deploy/              [maintainer]  the clone of the private ops repository: ignored, never tracked
-├── .githooks/                   Git hooks, for every side (core.hooksPath is per repository); #481 adds the deploy/ guard
+├── .githooks/                   Git hooks, for every side (core.hooksPath is per repository); post-checkout runs the app's setup from app/ [#480]; [#481] adds the deploy/ guard
 ├── .github/
-│   ├── dependabot.yml           one entry per manifest ("Dependency updates"); [#480] moves its Bundler entry to /app
+│   ├── dependabot.yml           one entry per manifest ("Dependency updates"); [#480] moves its Bundler entry to /app and labels both entries; [#483] adds the site's
 │   └── workflows/
 │       ├── app.yml      [#480]  today's ci.yml: the app's CI, image and release publishing
 │       ├── serial.yml           the weekly serial run of the app's suite; works in app/ [#480]
@@ -81,6 +81,7 @@ wyrmshoard/
 │   ├── app/  config/  db/  lib/  public/  spec/  vendor/
 │   ├── bin/  script/            development, CI, release and smoke-test scripts
 │   ├── spikes/card_scanner/     loads the app, so it moves with it
+│   ├── .gitignore               the app's ignores, anchored to app/
 │   ├── .rubocop.yml  .rspec  .yardopts  .gitattributes
 │   └── docs/                    the app's documents ("Documents")
 │       ├── adr/  [#480]  the app's ADRs, 0001 to 0033, and their index
@@ -91,7 +92,7 @@ wyrmshoard/
 └── mobile/              [later] the native shells, when that work starts
 ```
 
-`.claude/` moves to `app/.claude/`, so **a session started at the repository root loads none of it.** The app's work starts in `app/`. Orca and the editors are pointed there (a step of #485, the maintainer's). Claude Code loads instruction files from the working folder up to the root, so a session started in `app/` sees the root's `AGENTS.md` and the app's `CLAUDE.md`, and a session started in `site/` sees the root's and its own, and never the app's.
+`.claude/` moves to `app/.claude/`, so **a session started at the repository root loads none of it.** The app's work starts in `app/`. Orca and the editors are pointed there (a step of #485, the maintainer's). Claude Code loads instruction files from the working folder up to the root, so a session started in `app/` sees the root's `AGENTS.md` and the app's `CLAUDE.md`, and a session started in `site/` sees the root's and the site's own, and not the app's unless it reads files there.
 
 ## What belongs at the root
 
@@ -102,9 +103,9 @@ Only what more than one side uses:
 - The Git hooks in `.githooks/`: Git's hook path is one setting per repository.
 - `docs/` for the north star, the roadmap and this document.
 - Short agent instructions, the README, the licence and its map.
-- The Orca setup (`orca.yaml`) and `.worktreeinclude`, which belong to a worktree, not to a side.
+- The files a tool reads only from the repository root: `.gitignore`, `.dockerignore`, `orca.yaml`, `.worktreeinclude` and `.git-blame-ignore-revs`.
 
-Anything else belongs in the side that uses it. A file at the root that only one side reads is in the wrong place.
+Anything else belongs in the side that uses it. A file at the root that only one side reads, and that a tool could read from the side's folder, is in the wrong place.
 
 ## Work and releases
 
@@ -123,7 +124,7 @@ Anything else belongs in the side that uses it. A file at the root that only one
 | `app/docs/architecture/` | the area docs: the current rules of each subsystem of the app |
 | `app/docs/` besides | `design-system/`, `export-format/`, `lessons/`, `superpowers/`, `screenshots/`, `git-convention.md` (the branch and commit names every side follows; it sits where the spec-driven skills read it), `releasing.md` and `backup-restore.md` |
 
-**Which ADR folder** (the maintainer's ruling, 2026-12-17): a decision about the repository's layout, the root files, shared CI or how the sides relate is repository-level and goes in the root `docs/adr/`; anything about one side goes in that side's `docs/adr/`. **One counter serves both folders**: a number is used once, whichever folder holds the ADR, so check both folders and `origin/main` before numbering. After the move the two indexes each point to the other and state the counter. The YARD build reads the app's ADRs only, so a root ADR is not a page of the app's API documentation.
+**Which ADR folder** (the maintainer's ruling, 2026-12-17): a decision about the repository's layout, the root files, shared CI or how the sides relate is repository-level and goes in the root `docs/adr/`; anything about one side goes in that side's `docs/adr/`. **One counter serves both folders**: a number is used once, whichever folder holds the ADR, so check both folders, `origin/main` and open branches before numbering. After the move the two indexes each point to the other and state the counter. The YARD build reads the app's ADRs only, so a root ADR is not a page of the app's API documentation.
 
 `git-convention.md` is in `app/docs/` because the spec-driven skills read it from the working folder, but it governs every side; the root `AGENTS.md` ([#481](https://github.com/plainprogrammer/wyrmshoard/issues/481)) says so.
 
@@ -146,17 +147,17 @@ The layout is described here and nowhere else: an area doc or `CLAUDE.md` that n
 - **Site.** `.github/workflows/site.yml` ([#483](https://github.com/plainprogrammer/wyrmshoard/issues/483)). It runs when `site/**` or the workflow changes, and builds the site.
 - **Root.** A small job ([#481](https://github.com/plainprogrammer/wyrmshoard/issues/481)) that fails on a tracked path under `deploy/` and on any gitlink.
 - **Required checks.** `main` is protected with no required status check today, so a pull request that touches no `app/` file simply has no app check, and no summary job is needed. If a path-filtered check is ever made required, an always-run summary job has to come first, or the pull requests that skip the filter would wait for a check that never reports.
-- **Hooks.** The pre-push hook runs the app's `bin/ci` only when `app/` changed.
+- **Hooks.** Claude Code's pre-push hook (`app/.claude/hooks/pre_push_ci.rb` after the move) runs the app's `bin/ci` only when `app/` changed.
 
 ## Dependency updates
 
-Version updates come from `.github/dependabot.yml`, one entry per manifest, so each Dependabot pull request touches one side and runs only that side's CI.
+Version updates come from `.github/dependabot.yml`, one entry per manifest, so each Dependabot pull request touches one manifest, which belongs to one side.
 
 | Side | Entry | After the change |
 |---|---|---|
 | `app/` | Bundler at `/app`, labelled `app` (today at `/`, with its security group) | #480 |
 | `site/` | Bundler at `/site`, labelled `site` | #483 |
-| the workflows | GitHub Actions at `/`, labelled `repo` | unchanged |
+| the workflows | GitHub Actions at `/`, labelled `repo` | #480 adds the label |
 
 The labels `app`, `repo` and `site` exist on the repository (the maintainer's ruling, 2026-12-17). `mobile/` gets an entry when it has a manifest. Ruby and the Docker base image have none: `.ruby-version` is the pin, and the `Dockerfile` follows it by hand.
 
@@ -173,6 +174,9 @@ A `git mv` carries tracked files only. After the move merges, a checkout that al
 - `storage/` (the development databases)
 - `vendor/ocr/` (the OCR engine; `bin/fetch-ocr-engine` fetches it again)
 - `log/`
+- `.claude/settings.local.json` and any `.env*` file, if the checkout has them
+
+Finish or remove the worktrees under `.claude/worktrees/` before the move: once the app's ignore rules move into `app/`, they would show as untracked at the root.
 
 Once the main checkout has its files in place, a new worktree needs none of this: `bin/setup` in `app/` copies the files `.worktreeinclude` lists from the main checkout and fetches the OCR engine. A fresh clone has never had `config/master.key`, and gets it as it does today. #480 documents the exact steps with the move.
 
@@ -183,3 +187,5 @@ Questions this document names and doesn't answer, because they are about the mov
 - How the `Dockerfile` and the app's `Gemfile` meet a `.ruby-version` that is outside the build context.
 - How the image keeps the licence text (see "Licences").
 - That a push of a tag `vX.Y.Z` still runs the app workflow's release jobs once the workflow has a path filter: it has to be shown, not assumed.
+- Links from the app's area docs and ADRs to the root `north-star.md` and `roadmap.md` (today `../north-star.md` and `../roadmap.md`, in ADRs 0016 to 0019, the ADR index, `prices.md` and `tenancy-and-accounts.md`). After the move they leave YARD's root, and `script/yard/links.rb` fails the build on a link that does. #480 decides whether they become absolute links or the script learns the repository root.
+- Code that assumes the repository root is the app: `WyrmsHoard::WorktreeSetup` reads `.worktreeinclude` from the Rails root, and `.githooks/post-checkout` looks for `bin/setup` at the worktree root. Both need to find the root file and the app's setup.
