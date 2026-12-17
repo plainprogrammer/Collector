@@ -22,6 +22,7 @@ SPEC-ALIGNED WITH FINDINGS
   - M8: the area doc's `ci.yml` and `config/ci.rb` line references, about 30 of which had shifted, each checked against its claim; issue #469's link.
   - M10: examples run both scripts and `config/ci.rb`'s parallel groups. Breaking `fast`, the shard's files and the worker count on purpose each failed one.
   - M2, M4, M5 and M6 had a failing example first.
+- **Signed off** by the maintainer on 2026-12-16: the review, its fixes and the rulings in `progress.md`.
 - **Branch coverage:** the project has no coverage tool, so it is counted by hand. The reviewer found 62 of 89 changed branches covered at `f8a339c3` (70 %). After the fixes it is 95 of 100 by the implementer's own count, not a second review. Not covered: `bin/setup`'s two command loops, a worker whose log file is missing, the lock holder owned by another user, and a runner stopped before its guard started.
 
 ## AC-6.1: local before and after
@@ -301,12 +302,13 @@ From a run's `run_started_at` to its `ci` job's `completed_at`.
 | 49665179779 | `a875739c` | green, cold (the first run with the corrected key) | 288 s |
 | 49666230084 | `f8a339c3` | green, warm (the first to reuse the corrected key) | 248 s |
 | 49851693398 | `8fa36af9` | green, with the run-time log of `1ffa7993` | 216 s |
-| **Median of the last three green runs** (288, 248, 216) | | | **248 s** |
-| Median of all eleven green runs | | | 237 s |
+| 49909257362 | `4c230a15` | green, with the run-time log of `b5c4867c` | 216 s |
+| **Median of the last three green runs** (248, 216, 216) | | | **216 s** |
+| Median of all twelve green runs | | | 228.5 s |
 
-**Judged by the Goals' rule.** Target: at least 60 s faster. **Borderline**: 69 s faster by all eleven runs (23 %), 58 s by the last three (19 %). Every run was faster than `main`'s fastest (296 s), so it ships either way.
+**Judged by the Goals' rule.** Target: at least 60 s faster. **Met**: 90 s faster by the last three runs (29 %), 77.5 s by all twelve (25 %). Every run was faster than `main`'s fastest (296 s).
 
-**Shard 4 and the run-time log.** The 288 and 248 s runs both waited for shard 4, whose slowest worker took 240 and 215 s, against 134 and 151 s in the two runs before. They are the two runs with the log of `01b790e3`, whose split put both touch-floor specs and 113 s of browser examples on that shard; those run slower on GitHub than on the Mac that recorded the log, so a split that is even by the log (147 to 150 s) was not even there. With `1ffa7993`'s log the slowest shard job took 205 s and the run 216 s. A new recording can bring this back: compare the shard times after one.
+**Shard 4 and the run-time log.** The 288 and 248 s runs both waited for shard 4, whose slowest worker took 240 and 215 s, against 134 and 151 s in the two runs before. They are the two runs with the log of `01b790e3`, whose split put both touch-floor specs and 113 s of browser examples on that shard; those run slower on GitHub than on the Mac that recorded the log, so a split that is even by the log (147 to 150 s) was not even there. With `1ffa7993`'s log the slowest shard job took 205 s and the run 216 s; with `b5c4867c`'s, which keeps that split almost whole, 201 s and 216 s. A new recording can bring this back: compare the shard times after one.
 
 ## AC-5.5: the package cache and its stop rule
 

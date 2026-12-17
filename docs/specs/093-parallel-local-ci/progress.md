@@ -59,3 +59,5 @@ Finding: M8: two line references and one repository link in the area doc are out
 Finding: M10: the scripts and config/ci.rb's parallel wiring have no automated example — deferred
 Ruling: the eight deferred minor findings (M2 to M8, M10) are fixed on this branch, not deferred — the maintainer asked for it — cost if wrong: none
 Ruling: the run-time log of b5c4867c is 1ffa7993's serial recording with only the seven added or changed spec files re-timed and merged in, not one serial run — the laptop slept through two full recordings, and the kept split took 216 s on GitHub — cost if wrong: one full re-recording
+Ruling: the review's evidence stays in verification.md, with no separate evidence.md — the project's documentation rule puts it there and no spec here has the other file — cost if wrong: the plugin's evidence check can't pass, and the file is written later
+Phase: review — complete — 2026-12-16
