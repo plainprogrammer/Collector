@@ -109,7 +109,7 @@ Anything else belongs in the side that uses it. A file at the root that only one
 
 ## Work and releases
 
-- **One side per pull request** (the maintainer's ruling, 2026-12-17). A pull request touches `app/`, `site/` or `mobile/`, not several, and a change to root files is a pull request of its own. The move itself, #480 to #483, is the exception, and a pull request may carry the document updates its own change requires.
+- **One side per pull request** (the maintainer's ruling, 2026-12-17). A pull request touches `app/`, `site/` or `mobile/`, not several, and a change to root files is a pull request of its own. The move itself, #480 to #483, is an exception, a pull request may carry the document updates its own change requires, and a pull request whose change needs both a root file and a side is another (the maintainer's ruling, 2026-12-17): a Ruby upgrade changes the root `.ruby-version`, the app's `Dockerfile` `RUBY_VERSION` and the app's `Gemfile.lock` together, and splitting it would leave `main` out of step between two merges.
 - **Releases.** Only `app/` releases. A release is a tag `vX.Y.Z`, as before; the procedure is the app's `releasing.md` ("Documents"). If a second side ever releases, a new ADR decides how its tags differ from the app's.
 - **The `edge` image** still comes from `main`, and after the move it must report the right version and source: that is the tracking issue's own done-when.
 
