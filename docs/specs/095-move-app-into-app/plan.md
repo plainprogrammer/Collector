@@ -15,7 +15,7 @@
 - Every edit of `.claude/settings.json` is a prompt for the maintainer: before it the exact old and new text goes to the coordinator, who answers "go"; the worker never answers a prompt. Never change a guarded file by another route. Edits to `config/deploy*.yml` also prompt, and none is planned.
 - A new or changed public class, module or method in `app/models/`, `app/helpers/`, `lib/` or `spec/support/` has a YARD summary (`.claude/rules/code-documentation.md`); no collectible's name in a core file's comment.
 - No always-run summary job; release tags stay `vX.Y.Z`; the root files of #481 (`AGENTS.md`, root `CLAUDE.md`/`README.md`, `NOTICE`, root `.dockerignore`, `deploy/` guard) are not touched; the root `.gitignore` is the one transitional exception (T7).
-- Writes outside the session's folder prompt (spec decision 5: a Claude Code session in `app/` asks before it edits `../…`), and `git mv`/`mkdir` are not on the allow list. An implementer subagent can't answer a prompt, so the tasks that write to the repository root (T9, T10, T11, T15, T21, T22, T23, T24) and the move (T7) are done by the supervising worker, who tells the coordinator before the first of them so the maintainer expects the prompts; everything else (`app/…`) goes to implementers.
+- Writes outside the session's folder prompt (spec decision 5: a Claude Code session in `app/` asks before it edits `../…`), and `git mv`/`mkdir` are not on the allow list. An implementer subagent can't answer a prompt, so the tasks that write to the repository root or under `.claude/` (T3 and T4 edit `.claude/hooks/*`, which Claude Code may protect with a prompt; T9, T10, T11, T15, T21, T22, T23, T24), the move (T7), the copy of `LICENSE` (T12) and the clone-and-pull procedure (T25: `git clone` and `bin/setup --skip-server` in a scratch folder, with network use) are done by the supervising worker, who tells the coordinator before the first of them so the maintainer expects the prompts; everything else (`app/…`) goes to implementers.
 - Implementers (Sonnet) get 2 to 4 consecutive tasks, test first, one commit per task; the move commit (T7) and every settings edit are made by the supervising worker, not a subagent. Reviews are read-only Opus subagents (plan review, implementation review).
 
 ## Review Focus
@@ -53,7 +53,7 @@
 # lib/wyrms_hoard/repository_layout.rb (stub: every method raises NotImplementedError)
 module WyrmsHoard
   module RepositoryLayout
-    Unknown = Class.new(StandardError)
+    Unknown = Class.new(StandardError) # a summary comment is written in T1 (the comment ratchet judges it)
     def self.of(repo, ref) = raise(NotImplementedError)        # => "app/" | ""
     def self.of_checkout(dir) = raise(NotImplementedError)     # => "app/" | ""
   end
@@ -78,14 +78,15 @@ Run `bin/rspec spec/lib/wyrms_hoard/repository_layout_spec.rb spec/repository_ro
 
 **Implements:** FR-2 | **Satisfies:** AC-4.7
 **Files:**
-- Modify: `lib/wyrms_hoard/repository_layout.rb`, `spec/support/repository_root.rb`, `config/application.rb` (`wyrms_hoard/repository_layout.rb` joins the `autoload_lib(ignore:)` list, as `push_scope.rb` is: a development file required by path), `.dockerignore` (a line `/lib/wyrms_hoard/repository_layout.rb`, beside `push_scope.rb`'s), `bin/image-smoke` (the `for path in` list gains `lib/wyrms_hoard/repository_layout.rb`), `spec/image_publishing_spec.rb` (the example that reads those lines)
+- Modify: `lib/wyrms_hoard/repository_layout.rb`, `spec/support/repository_root.rb`, `spec/support/git_sandbox.rb` (`new_repo(dir, extra_files: {}, app: false)`: with `app: true` the default files go under `dir/app/` and `.worktreeinclude` stays at `dir` with the repository-relative entries `app/config/master.key` and `app/tmp/local_secret.txt`; a caller's `extra_files` keys are repository-relative), `config/application.rb` (`wyrms_hoard/repository_layout.rb` joins the `autoload_lib(ignore:)` list, as `push_scope.rb` is: a development file required by path), `.dockerignore` (a line `/lib/wyrms_hoard/repository_layout.rb`, beside `push_scope.rb`'s), `bin/image-smoke` (the `for path in` list gains `lib/wyrms_hoard/repository_layout.rb`), `spec/image_publishing_spec.rb` (the example that reads those lines)
 
 **Interfaces:**
 - Consumes: T0's stub.
-- Produces: `RepositoryLayout.of(repo, ref) -> String` ("app/" or ""; runs `git -C repo cat-file -e "<ref>:app/Gemfile"` then `"<ref>:Gemfile"` with the `GIT_*` variables cleared, as `PushScope::GIT_ENV` does); `RepositoryLayout.of_checkout(dir) -> String` (`app/` when `dir/app/Gemfile` or `dir/app/bin/ci` is a file, `""` when `dir/Gemfile` or `dir/bin/ci` is); both raise `Unknown` with the ref or directory named. Standard library only; YARD summary and `@raise`; header comment says it is development tooling left out of the image and required by path. `RepositoryRoot.dir -> Pathname` is `Rails.root.parent` when `Rails.root.parent/.git` exists and `Rails.root/.git` does not, else `Rails.root` (it works in both layouts, so the pre-move push stays green); `RepositoryRoot.path(*parts) -> Pathname` raises `"expected <absolute path> in the repository root"` when the file or folder is missing; YARD summaries.
+- Produces: `RepositoryLayout.of(repo, ref) -> String` ("app/" or ""; runs `git -C repo cat-file -e "<ref>:app/Gemfile"` then `"<ref>:Gemfile"` with the `GIT_*` variables cleared, as `PushScope::GIT_ENV` does); `RepositoryLayout.of_checkout(dir) -> String` (`app/` when `dir/app/Gemfile` or `dir/app/bin/ci` is a file, `""` when `dir/Gemfile` or `dir/bin/ci` is); both raise `Unknown` with the ref or directory named. Standard library only; YARD summary and `@raise`, and a summary comment on `RepositoryLayout::Unknown` (YARD registers it as a class, which the comment ratchet judges); header comment says it is development tooling left out of the image and required by path. `RepositoryRoot.dir -> Pathname` is `Rails.root.parent` when `Rails.root.parent/.git` exists and `Rails.root/.git` does not, else `Rails.root` (it works in both layouts, so the pre-move push stays green); `RepositoryRoot.path(*parts) -> Pathname` raises `"expected <absolute path> in the repository root"` when the file or folder is missing; YARD summaries.
 
 **Test cases:**
 - The T0 cases, now passing (`spec/repository_root_spec.rb` included).
+- `new_repo(app: true) places .worktreeinclude at the root and the app under app/` — Given the option, then `dir/app/bin` exists, `.worktreeinclude` is at `dir`, and its entries start with `app/`.
 - `the image keeps it out` — Given `.dockerignore` and `bin/image-smoke`, then both name `lib/wyrms_hoard/repository_layout.rb` (the existing example's list grows by one).
 - `of ignores the GIT_* variables of an enclosing hook` — Given `GIT_DIR` set to another repository, when `of` runs, then it reads the repository named.
 
@@ -101,7 +102,7 @@ Run `bin/rspec spec/lib/wyrms_hoard/repository_layout_spec.rb spec/repository_ro
 
 **Interfaces:**
 - Consumes: `RepositoryLayout.of_checkout`.
-- Produces: `PushScope::APP_TRIGGERS -> Array<String>` in GitHub's syntax: `app/**`, `.ruby-version`, `LICENSE`, `orca.yaml`, `.worktreeinclude`, `.githooks/**`, `.github/dependabot.yml`, `.github/workflows/app.yml`, `.github/workflows/serial.yml`, `.github/workflows/advisory-audit.yml`, `.github/workflows/ghcr-cleanup.yml`, `docs/north-star.md`, `docs/roadmap.md`; `PushScope.triggers_app?(paths, layout:) -> Boolean` (a `dir/**` is matched as `dir/**/*` with `File::FNM_PATHNAME | File::FNM_DOTMATCH`; layout `""` is true for any non-empty list); `PushScope.documentation?(path, layout: "")` and `.documentation_only?(paths, layout: "")` (layout `"app/"`: documentation is `docs/` or `app/docs/` or a `.md` outside `NEW_CODE_DIRS` = `app/app/ app/bin/ app/config/ app/db/ app/lib/ app/script/ app/spec/ app/vendor/`, except `app/docs/export-format/`, `app/.claude/hooks/`, `app/.claude/settings.json`, `app/.claude/settings.local.json`); `.decide(command, directory:, current_branch:, classifier: PushScope) -> [Array<String>|nil, String]` (nil arguments = run nothing, the reason says why; the layout comes from `of_checkout(directory)`, an `Unknown` runs the full `bin/ci`). `push_scope.rb` requires `repository_layout` by path (the hook loads it outside Rails). The old constants `CODE_DIRS`, `EXCLUDED_DIRS`, `EXCLUDED_FILES` keep their values for the old layout. Comments updated (spec 035 decision 3 now names two layouts).
+- Produces: `PushScope::APP_TRIGGERS -> Array<String>` in GitHub's syntax: `app/**`, `.ruby-version`, `LICENSE`, `orca.yaml`, `.worktreeinclude`, `.githooks/**`, `.github/dependabot.yml`, `.github/workflows/app.yml`, `.github/workflows/serial.yml`, `.github/workflows/advisory-audit.yml`, `.github/workflows/ghcr-cleanup.yml`, `docs/north-star.md`, `docs/roadmap.md`; `PushScope.triggers_app?(paths, layout:) -> Boolean` (a `dir/**` is matched as `dir/**/*` with `File::FNM_PATHNAME | File::FNM_DOTMATCH`; layout `""` is true for any non-empty list); `PushScope.documentation?(path, layout: "app/")` and `.documentation_only?(paths, layout: "app/")` (one default, `"app/"`, for all three methods; the old layout is asked for explicitly) (layout `"app/"`: documentation is `docs/` or `app/docs/` or a `.md` outside `NEW_CODE_DIRS` = `app/app/ app/bin/ app/config/ app/db/ app/lib/ app/script/ app/spec/ app/vendor/`, except `app/docs/export-format/`, `app/.claude/hooks/`, `app/.claude/settings.json`, `app/.claude/settings.local.json`); `.decide(command, directory:, current_branch:, classifier: PushScope) -> [Array<String>|nil, String]` (nil arguments = run nothing, the reason says why; the layout comes from `of_checkout(directory)`, an `Unknown` runs the full `bin/ci`). `push_scope.rb` requires `repository_layout` by path (the hook loads it outside Rails). The old constants `CODE_DIRS`, `EXCLUDED_DIRS`, `EXCLUDED_FILES` keep their values for the old layout. Comments updated (spec 035 decision 3 now names two layouts).
 
 **Test cases:**
 - `old layout: lib/x.rb is a full run, docs/export-format/x.md is not documentation, docs/adr/0001-x.md is` — Given layout `""` examples from AC-4.3, then as stated.
@@ -110,6 +111,7 @@ Run `bin/rspec spec/lib/wyrms_hoard/repository_layout_spec.rb spec/repository_ro
 - `new layout: a documentation change under app/docs runs checks` — then `["checks"]`.
 - `new layout: a root workflow of the app runs the full bin/ci` — `.github/workflows/app.yml` changed, then `[]`.
 - `new layout: a site workflow runs nothing` — `.github/workflows/site.yml` changed, then `nil`.
+- `the existing sandbox examples gain a Gemfile and bin/ci` — Given `spec/lib/wyrms_hoard/push_scope_spec.rb`'s sandbox (built by `new_repo`, which writes neither), then its `extra_files` add an empty `Gemfile` and `bin/ci` so its layout is the old one and today's examples keep their meaning; the `Unknown` rule is never weakened to keep them green, and the example whose stand-in classifier's `documentation_only?(_paths)` takes one argument is given the new keyword.
 - `unknown layout runs the full bin/ci` — Given a sandbox with neither `Gemfile` nor `bin/ci`, then `[]` with a reason.
 
 **Implements:** FR-2 | **Satisfies:** AC-4.3, AC-4.8
@@ -215,16 +217,17 @@ Run `bin/rspec spec/lib/wyrms_hoard/repository_layout_spec.rb spec/repository_ro
 - `the staged diff is renames only` — `git diff --cached --name-status -M100% | grep -v '^R100'` prints nothing (before the commit).
 - `the commit's root holds exactly the paths decision 2 keeps` — `git ls-tree --name-only HEAD` lists `.github`, `.githooks`, `.ruby-version`, `.worktreeinclude`, `LICENSE`, `app`, `docs`, `orca.yaml` and nothing else; `git ls-tree HEAD docs/ docs/adr/` shows only `north-star.md`, `roadmap.md`, `repository-layout.md` and `adr/0034-…md` (AC-1.4; the working folder is not the test, it may hold ignored leftovers).
 - `git status --short` after the move commit prints exactly `?? .gitignore`; after the `.gitignore` commit it prints nothing (AC-6.2's first half).
-- `test -e app/storage && test -e app/tmp/local_secret.txt && test -e app/config/master.key` succeeds (existence only, nothing is read or listed from `storage/`), and `test ! -e storage && test ! -e config` holds.
+- For each of `storage`, `tmp/local_secret.txt`, `config/master.key` that existed before the move (`test -e` first): it exists under `app/` and not at the old place (existence only, nothing is read or listed from `storage/`).
+- The commit message files are outside the worktree (the scratchpad), so `git status --short` is exactly as stated.
 
-**Gate C list (sent with the question), in this order:** `git mv app app.moving`; `mkdir app`; `git mv app.moving app/app`; `mkdir -p app/docs/adr`; then `git mv` of each remaining root path into `app/`: the files, then the directories (`bin config db lib log public script spec spikes storage tmp vendor` and the hidden `.kamal`), `docs` entries one by one except `north-star.md`, `roadmap.md`, `repository-layout.md` (the three root documents) and `adr/0034-…md`, the ADRs 0001 to 0033 and the ADR index into `app/docs/adr/`, `.claude` last. The exact list is generated from `git ls-files` (never typed) and shown; it is about 60 `git mv` calls, which prompt (not on the allow list), so the maintainer is warned at Gate C. The root `.gitignore` is written unstaged beforehand with the header `# Transitional (spec 095): replaced by #481's root .gitignore. Anchored so an old checkout's leftovers and secrets stay ignored at the old root.` and the patterns of spec decision 3 (`/config/*.key`, `/.env*`, `/storage/`, `/tmp/`, `/log/`, `/vendor/ocr/`, `/public/assets/`, `/doc/`, `/.yardoc/`, `/.bundle/`, `/coverage/`, `/.superpowers/`, `/.claude/settings.local.json`, `/.claude/worktrees/`).
+**Gate C list (sent with the question), in this order:** `git mv app app.moving`; `mkdir app`; `git mv app.moving app/app`; `mkdir -p app/docs/adr`; then `git mv` of each remaining root path into `app/`: the files, then the directories (`bin config db lib log public script spec spikes storage tmp vendor` and the hidden `.kamal`), `docs` entries one by one except `north-star.md`, `roadmap.md`, `repository-layout.md` (the three root documents) and `adr/0034-…md`, the ADRs 0001 to 0033 and the ADR index into `app/docs/adr/`, `.claude` last. The exact list is generated from `git ls-files` (never typed) and shown; it is about 60 `git mv` calls, which prompt (not on the allow list), so the maintainer is warned at Gate C. The root `.gitignore` is written unstaged after the last `git mv` (so it is not moved into `app/`) and before the move commit, with the header `# Transitional (spec 095): replaced by #481's root .gitignore. Anchored so an old checkout's leftovers and secrets stay ignored at the old root.` and the patterns of spec decision 3 (`/config/*.key`, `/.env*`, `/storage/`, `/tmp/`, `/log/`, `/vendor/ocr/`, `/public/assets/`, `/doc/`, `/.yardoc/`, `/.bundle/`, `/coverage/`, `/.superpowers/`, `/.claude/settings.local.json`, `/.claude/worktrees/`).
 
 **Depends on:** T6
 **Wave:** 2
 
 ### Hand-over
 
-After T7 this session stops: no `bin/rspec`, no edit, no word "push" in a command or description (spec decision 4). The coordinator or maintainer starts a session in `app/` of this worktree for T8 onward. The first thing it does: read `docs/specs/095-move-app-into-app/progress.md` (now at `app/docs/specs/095-move-app-into-app/progress.md`) and this plan's ticked tasks; `echo $CLAUDE_PROJECT_DIR` and record it; run `bin/rspec spec/lib/wyrms_hoard/repository_layout_spec.rb` to see the helper works; run `script/worktree/with_mise --optional ruby -v` from `app/` (decision 6: mise must find the root `.ruby-version` from `app/`; record the output in `verification.md`, and if it fails stop and ask); run `bin/ci checks` once (with a slot) to see the red list of spec decision 17.
+After T7 this session stops: no `bin/rspec`, no edit, no word "push" in a command or description (spec decision 4). The coordinator or maintainer starts a session in `app/` of this worktree for T8 onward. The first thing it does: read `docs/specs/095-move-app-into-app/progress.md` (now at `app/docs/specs/095-move-app-into-app/progress.md`) and this plan's ticked tasks; `echo $CLAUDE_PROJECT_DIR` and record it; run `bin/rspec spec/lib/wyrms_hoard/repository_layout_spec.rb` to see the helper works; run `script/worktree/with_mise --optional ruby -v` from `app/` (decision 6: mise must find the root `.ruby-version` from `app/`; record the output in `verification.md`, and if it fails stop and ask); run `bin/ci checks` once (with a slot) to see the checks half of the red list of spec decision 17 (the RSpec half is seen at T20); the answer to whether Claude Code reads `.worktreeinclude` from the root or the session's folder is recorded with `CLAUDE_PROJECT_DIR`. If `CLAUDE_PROJECT_DIR` is the repository root and not `app/`, the hook commands in `.claude/settings.json` need an `app/` prefix before any other work (the pre-push hook would otherwise block every Bash call that holds the word push, and the pre-commit hook would do nothing): that settings edit is asked for first, as the coordinator and maintainer decide.
 
 ## Wave 3: Path fixes, in a session started in `app/` (groups d to j)
 
@@ -232,14 +235,14 @@ After T7 this session stops: no `bin/rspec`, no edit, no word "push" in a comman
 
 **Implements:** FR-2 | **Satisfies:** AC-4.6
 **Files:**
-- Modify: `spec/support/git_sandbox.rb` (the `new_repo` sandbox gains an `app: true` option that builds the layout under `app/`), `spec/project_config_spec.rb` (the `.claude/worktrees` ignore check reads the root's ignore file)
+- Modify: `spec/project_config_spec.rb` (the `.claude/worktrees` ignore check reads the root's ignore file)
 
 **Interfaces:**
 - Consumes: `RepositoryRoot` from T1.
-- Produces: `GitSandbox#new_repo(dir, extra_files: {}, app: false) -> String` (with `app: true` the default files go under `dir/app/`, and `.worktreeinclude` stays at `dir`; a caller's `extra_files` keys are repository-relative).
+- Consumes: `GitSandbox#new_repo(app: true)` from T1.
+- Produces: nothing new (T1 owns the option); T8 uses it for the ignore-file checks.
 
 **Test cases:**
-- `new_repo(app: true) places .worktreeinclude at the root and the app under app/` — Given the option, then `dir/app/bin` exists and `.worktreeinclude` is at `dir`.
 - `.claude/worktrees is ignored where Claude Code puts worktrees` — Given the repository, when `git check-ignore .claude/worktrees/x` runs in `RepositoryRoot.dir`, then it succeeds (the transitional root `.gitignore` carries the pattern; #481 keeps it).
 - `the existing project-config examples pass` — the ignore examples of `app/.gitignore` run from `Rails.root`.
 
@@ -302,6 +305,7 @@ After T7 this session stops: no `bin/rspec`, no edit, no word "push" in a comman
 - `advisory-audit.yml runs bin/bundler-audit check --update and bin/importmap audit in app`.
 - `ghcr-cleanup.yml dry-run and delete jobs run bin/ghcr-cleanup in app and keep their permissions`.
 - `none of the three has a paths filter`.
+- `the glob of workflow files reads the repository root's .github/workflows` — Given `spec/serial_workflow_spec.rb`'s `Dir[…/*.yml]` example (size > 1), then it globs `RepositoryRoot.path(".github/workflows")`.
 - `dependabot: bundler at /app labelled app with the security group; github-actions at / labelled repo`.
 
 **Implements:** FR-2 | **Satisfies:** AC-2.6, AC-2.7
@@ -312,7 +316,7 @@ After T7 this session stops: no `bin/rspec`, no edit, no word "push" in a comman
 
 **Implements:** FR-2 (decisions 6, 10) | **Satisfies:** AC-5.1, AC-5.2
 **Files:**
-- Create: `LICENSE` (a copy of `../LICENSE`), `spec/licence_copy_spec.rb`, `spec/ruby_version_pin_spec.rb`
+- Create: `LICENSE` (made with `cp ../LICENSE LICENSE` by the supervising worker, never retyped), `spec/licence_copy_spec.rb`, `spec/ruby_version_pin_spec.rb`
 
 **Interfaces:**
 - Consumes: `RepositoryRoot.path`.
@@ -362,7 +366,8 @@ After T7 this session stops: no `bin/rspec`, no edit, no word "push" in a comman
 - `a missing app/tmp/local_secret.txt is not a warning`.
 - `the old flat sandbox still works` — Given the old layout sandbox (`root` = the repository root), then the examples of today pass.
 - `DevPort: a linked worktree whose root is app/ gets for_worktree(repository root)` — Given a sandbox worktree with a `.git` file at its root and `root` = its `app/`, then the port equals `for_worktree(realpath(worktree))`; the main checkout, 3000.
-- `bin/setup reads the repository root through WorktreeSetup` — Given the setup steps' spec (`spec/lib/wyrms_hoard/setup_steps_spec.rb`), when `bin/setup` is run in a sandbox worktree in the new layout with `--skip-server`, then it exits 0 and the copied key is in `app/config/` (the URL line is `DevPort`'s, covered above).
+- `WorktreeSetup and DevPort work from a worktree's app/` — Given the `app: true` sandbox with a linked worktree, when `WorktreeSetup.new(root: <worktree>/app)` copies the included files and `DevPort.resolve(root: <worktree>/app)` runs, then the key is in `<worktree>/app/config/` and the port is the worktree's (the unit examples above; `bin/setup` itself is not run: it installs gems, fetches the OCR engine and prepares databases).
+- `bin/setup still hands APP_ROOT to both` — Given `bin/setup`'s text, then it passes `APP_ROOT` to `WorktreeSetup.new(root:` and `DevPort.resolve(root:` (decision 9: unchanged apart from what the classes do with it).
 
 **Implements:** FR-2 | **Satisfies:** AC-3.2, AC-3.3
 **Depends on:** T8
@@ -417,7 +422,7 @@ After T7 this session stops: no `bin/rspec`, no edit, no word "push" in a comman
 
 **Interfaces:**
 - Consumes: `RepositoryLayout.of`.
-- Produces: `Upgrade::Release#migration_files(ref, directory = "db/migrate") -> Array<String>` (app-relative names, read with `git ls-tree -r --name-only --full-tree ref -- <prefix><directory>` and the prefix stripped), `#show(ref, path) -> String` (reads `"#{ref}:#{prefix}#{path}"`), `#migration_versions`, `#all_migration_versions` through them; the guard compares `File.join(@root, path)` with `show(tag, path)` unchanged; the harness's previous-release reads use the same methods; `asset_growth.rb` lists with `--full-tree`, takes `main`'s prefix from `RepositoryLayout.of(repo, "main")` and reads `git show main:<prefix><path>`, so it works while `main` still has the old layout (test: `a base in the old layout, a head in the new: the growth is computed from the same files`).
+- Produces: `Upgrade::Release#migration_files(ref, directory = "db/migrate") -> Array<String>` (app-relative names, read with `git ls-tree -r --name-only --full-tree ref -- <prefix><directory>` and the prefix stripped), `#show(ref, path) -> String` (reads `"#{ref}:#{prefix}#{path}"`), `#migration_versions`, `#all_migration_versions` through them; the guard compares `File.join(@root, path)` with `show(tag, path)` unchanged; the harness's previous-release reads use the same methods; `asset_growth.rb` lists with `--full-tree`, takes `main`'s prefix from `RepositoryLayout.of(repo, "main")` and reads `git show main:<prefix><path>`, so it works while `main` still has the old layout (a recorded manual check: `script/scanner/asset_growth.rb` has no spec and runs when loaded, so T17 runs it once in a sandbox repository whose `main` is in the old layout and notes the output in `verification.md`).
 
 **Test cases:**
 - `a tag in the old layout, a head in the new: counts the tag's migrations (not zero)` — Given a sandbox with a tag `v0.1.0` holding `db/migrate/1_a.rb` and a head holding `app/db/migrate/1_a.rb`, when the guard runs from `app/`, then it passes and says "its 1 migrations are unchanged" (red: today it says 0).
@@ -495,7 +500,7 @@ After T7 this session stops: no `bin/rspec`, no edit, no word "push" in a comman
 
 **Interfaces:**
 - Consumes: the move commit's SHA (`git log --format=%H --diff-filter=R` of the commit named `chore(095): move the Rails app into app/`).
-- Produces: the blame file (a comment line naming the commit, then its 40-character SHA); two indexes stating "one counter serves both folders; the next free number is 0035".
+- Produces: the blame file (a comment line naming the commit, then its 40-character SHA); two indexes stating "one counter serves both folders; the next free number is 0035"; the 0034 line (and its link) moves from the app's index to the root's, and the app's index's link to `../roadmap.md` becomes `../../../docs/roadmap.md`, so `bin/yard doc` has no broken link.
 
 **Test cases:** (checks)
 - `git blame --ignore-revs-file ../.git-blame-ignore-revs app/models/lot.rb` names an author from before the move for an unchanged line.
@@ -510,7 +515,7 @@ After T7 this session stops: no `bin/rspec`, no edit, no word "push" in a comman
 
 **Implements:** FR-3 (decisions 14, 15) | **Satisfies:** AC-3.8, AC-6.3
 **Files:**
-- Modify: `CLAUDE.md` (commands from `app/`, the workflow and hook paths, where a session starts, a one-line pointer to `../docs/repository-layout.md`), `docs/architecture/release-and-deploy.md` (workflows and the path filter, the image context, the licence copy, the build facts, hooks, push gate, the guards' two layouts, the upgrade proof; each new statement with its source), `docs/releasing.md` (workflow names), `README.md` (the section "Moving an existing checkout", "Building from source" from `app/`), `../docs/repository-layout.md` (the CI paragraph's filter, "Left for #480" answered, the paths of this PR's tags), `docs/specs/README.md` (the supersession rows of 003, 035, 054, 056, 031, 092, 001 and 012, both directions, and this spec's row Plan column), `docs/export-format/README.md` only if it names a root file
+- Modify: `CLAUDE.md` (commands from `app/`, the workflow and hook paths, where a session starts, a one-line pointer to `../docs/repository-layout.md`), `docs/architecture/release-and-deploy.md` (workflows and the path filter, the image context, the licence copy, the build facts, hooks, push gate, the guards' two layouts, the upgrade proof; each new statement with its source), `docs/releasing.md` (workflow names; `bin/upgrade-smoke` and `bin/image-smoke` run from `app/`, decision 12), `README.md` (the section "Moving an existing checkout", "Building from source" from `app/`, and the note that Kamal's `builder: context` is not set because `config/deploy.yml` builds nothing here, decision 10), `../docs/repository-layout.md` (the CI paragraph's filter, "Left for #480" answered, the paths of this PR's tags), `docs/specs/README.md` (the supersession rows of 003, 035, 054, 056, 031, 092, 001 and 012, both directions, and this spec's row Plan column), `docs/export-format/README.md` only if it names a root file
 
 **Interfaces:**
 - Consumes: the finished behaviour of T8 to T21.
@@ -537,7 +542,7 @@ After T7 this session stops: no `bin/rspec`, no edit, no word "push" in a comman
 - Produces: evidence in `verification.md`. The probe workflow: `on.push.tags: ["probe-095-tag-filter"]` with `on.push.paths: ["nothing/**"]`, `permissions: {}`, one job that runs `echo probe` on `ubuntu-latest`; no checkout, no secrets, no package, no release. Commands, each a separate shell call, run by the supervising worker after T20 with a CI slot (the push gate runs the full `bin/ci` for any push that is not a plain push of the current branch; a tag push is one, so one slot covers the one push):
   1. `git switch -c probe-095-path-filter`; add the workflow; commit `chore(095): tag-filter probe (throwaway)`; `git tag probe-095-tag-filter`.
   2. `git push origin refs/tags/probe-095-tag-filter` (the tag carries its commit; the branch is never pushed).
-  3. `gh run list --workflow probe-095-tag-filter.yml --limit 3` (the run URL and conclusion into `verification.md`).
+  3. `gh run list --workflow probe-095-tag-filter.yml --limit 3` repeated every 20 seconds until a run shows (up to 3 minutes), then `gh run watch <id>`; the run URL and conclusion go into `verification.md`. If no run appears after 3 minutes, that is the result too (the filter held), recorded as such.
   4. `gh api -X DELETE repos/plainprogrammer/wyrmshoard/git/refs/tags/probe-095-tag-filter` (no second push, so no second `bin/ci`), `git tag -d probe-095-tag-filter`, `git switch 095-move-app-into-app`, `git branch -D probe-095-path-filter`, and `git ls-remote --tags origin probe-095-tag-filter` prints nothing.
 
 **Test cases:**
@@ -559,7 +564,6 @@ After T7 this session stops: no `bin/rspec`, no edit, no word "push" in a comman
 **Test cases:**
 - `permissions.ask holds Edit(./Dockerfile) and Edit(../.github/workflows/**)` — Given the parsed file, then both, besides `Edit(./config/deploy*.yml)` (red before the edit).
 - `the deny rules for the secrets are unchanged` — then every `deny` entry of the file at the move is still there.
-- If the recorded `CLAUDE_PROJECT_DIR` (hand-over) turns out to be the repository root and not `app/`, the hook commands need `cd app` or an `app/` prefix: that is one further settings edit, asked for the same way (a decision for the coordinator at that point, not planned here).
 
 **Implements:** FR-2 | **Satisfies:** AC-3.7
 **Depends on:** T22
