@@ -14,7 +14,7 @@ The application is renamed to Wyrm's Hoard and its repository to `plainprogramme
 Facts that bound the choice:
 
 - GitHub redirects a renamed repository's URLs. A container package's name is not the repository's and is not redirected: a package under the new name is a new package, and pulls of the old name keep reading the old one.
-- The image name is written in `ci.yml` (`IMAGE`), `compose.yaml`, `config/deploy.yml`, the cleanup script and its workflow (`lib/collector/ghcr_cleanup.rb`, `.github/workflows/ghcr-cleanup.yml`), the upgrade proof (`script/upgrade/harness.rb`, `REPOSITORY`) and the documentation.
+- The image name is written in `app.yml` (`IMAGE`), `compose.yaml`, `config/deploy.yml`, the cleanup script and its workflow (`lib/collector/ghcr_cleanup.rb`, `../.github/workflows/ghcr-cleanup.yml`), the upgrade proof (`script/upgrade/harness.rb`, `REPOSITORY`) and the documentation.
 - The upgrade proof boots the previous release's published image (spec 031). For release 0.4.0 the previous release is 0.3.0, which exists only under the old name.
 - The first push to a new package name creates the package. A package's visibility is its own setting, so the new one has to be checked, and made public if it isn't, before anyone can pull it without credentials (ADR 0008 did this once for the old package). The repository is public now, so the new package may be public from its first push.
 - The maintainer's is the only instance (ADR 0032, Context).
