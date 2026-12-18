@@ -92,3 +92,5 @@
 - [Mutation proof in place of failing-first](mutation-proof-when-behaviour-already-built.md) — only where an earlier task already built the behaviour; each mutation and its failure go in the commit body (coordinator, spec 085 Gate B)
 - [Re-review a changed data-loss step](rereview-changed-data-loss-steps.md) — after a plan changes a step that can lose data (a table copy, a delete), run the read-only review again on that step before its batch (spec 090 phase 6)
 - [Harness changes the model mid-run](harness-changes-the-model-mid-run.md) — a worker's main session can change model without being asked; state the model per commit at gates, answer from what the harness reports
+- [Auto-mode refusal is not an ask rule](auto-mode-refusal-is-not-an-ask-rule.md) — a refused script write to an ask-rule file must not be redone with the Edit tool without asking; "no prompt" in auto mode proves nothing about a rule matching
+- [CLAUDE_PROJECT_DIR only in hook env](claude-project-dir-only-in-hook-env.md) — empty in Bash calls by design; check a hook through its spec

@@ -36,3 +36,4 @@ Task T25: complete — commits 4d661fb5 — procedure run on a clone
 Task T26: complete — App run 50218005449 green at 1fc2f89e, three scheduled workflows dispatched green
 Task T24: complete — commits fb0a67de — tests: ask rules red first
 Review: round 1 SPEC-ALIGNED WITH NOTES at fb0a67de — fixes in the following commit, round 2 to confirm
+Handoff: finish — done: T8 to T27 and the Opus review (2 rounds), evidence.md PASS at a40f58ba — next: push, rewrite PR 498 body, CI green, gh pr ready, coordinator merges from the root with --merge — open: AC-2.4, 2.5, 5.4, the .. matcher of AC-3.7 and the plugin merge-gate matter are the maintainers
