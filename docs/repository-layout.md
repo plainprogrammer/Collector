@@ -50,10 +50,10 @@ wyrmshoard/
 ├── AGENTS.md            [#481]  short, side-neutral rules for every agent; says deploy configuration lives in deploy/
 ├── CLAUDE.md                    today: the app's 26 KB instructions, which move to app/CLAUDE.md [#480]; [#481] then makes this a one-line import of AGENTS.md
 ├── README.md                    today: the app's README, which moves to app/README.md [#480]; [#481] then makes this a pointer to each side
-├── LICENSE                      AGPL-3.0, today at the root
+├── LICENSE                      AGPL-3.0, today at the root; app/LICENSE is a byte-identical copy for the image [#480]
 ├── NOTICE               [#481]  the licence map (pending #401; "Licences")
 ├── .ruby-version                the Ruby every Ruby side uses; stays here
-├── .gitignore                   today: the app's, with patterns anchored to the root, which move with the app [#480]; [#481] makes the root's own, with /deploy/
+├── .gitignore                   today: the app's, with patterns anchored to the root, which move with the app [#480]; #480 leaves a transitional root one (anchored patterns that keep an old checkout's leftovers and secrets ignored); [#481] makes the root's own, with /deploy/
 ├── .dockerignore                today: the app's, which moves to app/.dockerignore [#480]; [#481] makes the root's own, listing deploy/ for any build whose context is the root
 ├── .git-blame-ignore-revs [#480]  the SHA of the pure-move commit
 ├── .worktreeinclude             gitignored files copied into a new worktree; entries sit under app/ [#480]
@@ -143,7 +143,7 @@ The layout is described here and nowhere else: an area doc or `CLAUDE.md` that n
 
 ## CI
 
-- **App.** `.github/workflows/app.yml` (today's `ci.yml`, renamed by #480). It runs when `app/**`, the root `.ruby-version` or the workflow file changes, with `working-directory: app` and the image built with `context: app`. Its jobs are today's: the checks, the RSpec shards, the image, the smoke tests and the release publishing. The scheduled workflows `serial.yml`, `advisory-audit.yml` and `ghcr-cleanup.yml` work in `app/` and have no path filter.
+- **App.** `.github/workflows/app.yml` (today's `ci.yml`, renamed by #480). It runs for a pull request or a push to `main` that changes a path in its filter, which is `WyrmsHoard::PushScope::APP_TRIGGERS` (a spec holds the workflow's `paths` equal to it): `app/**`, `.ruby-version`, `LICENSE`, `orca.yaml`, `.worktreeinclude`, `.githooks/**`, `.github/dependabot.yml`, the four app workflows, `docs/north-star.md` and `docs/roadmap.md`. It runs the Ruby steps with `working-directory: app`, reads the Ruby version from the root `.ruby-version`, and builds the image with `context: app`. A release tag runs it whole whatever the filter says: GitHub doesn't evaluate path filters for pushes of tags (github/docs, `data/reusables/actions/workflows/triggering-a-workflow-paths1.md`). Its jobs are today's: the checks, the RSpec shards, the image, the smoke tests and the release publishing. The scheduled workflows `serial.yml`, `advisory-audit.yml` and `ghcr-cleanup.yml` work in `app/` and have no path filter.
 - **Site.** `.github/workflows/site.yml` ([#483](https://github.com/plainprogrammer/wyrmshoard/issues/483)). It runs when `site/**` or the workflow changes, and builds the site.
 - **Root.** A small job ([#481](https://github.com/plainprogrammer/wyrmshoard/issues/481)) that fails on a tracked path under `deploy/` and on any gitlink.
 - **Required checks.** `main` is protected with no required status check today, so a pull request that touches no `app/` file simply has no app check, and no summary job is needed. If a path-filtered check is ever made required, an always-run summary job has to come first, or the pull requests that skip the filter would wait for a check that never reports.
@@ -163,7 +163,7 @@ The labels `app`, `repo` and `site` exist on the repository (the maintainer's ru
 
 ## Licences
 
-The root `LICENSE` is the AGPL-3.0 text and stays at the root. `NOTICE` ([#481](https://github.com/plainprogrammer/wyrmshoard/issues/481)) is a licence map: which folder is under which licence. **Whether a side carries a licence of its own is pending the ruling in #401**; until it is ruled, `NOTICE` says so and this document decides nothing. The image is built from `app/` and can't see the root `LICENSE`: how it keeps the licence text is for #480 to decide.
+The root `LICENSE` is the AGPL-3.0 text and stays at the root. `NOTICE` ([#481](https://github.com/plainprogrammer/wyrmshoard/issues/481)) is a licence map: which folder is under which licence. **Whether a side carries a licence of its own is pending the ruling in #401**; until it is ruled, `NOTICE` says so and this document decides nothing. The image is built from `app/` and can't see the root `LICENSE`, so #480 keeps a byte-identical copy at `app/LICENSE` (a spec holds the two equal) and `bin/image-smoke` fails an image without `/rails/LICENSE`.
 
 ## Moving an existing checkout
 
@@ -178,14 +178,14 @@ A `git mv` carries tracked files only. After the move merges, a checkout that al
 
 Finish or remove the worktrees under `.claude/worktrees/` before the move: once the app's ignore rules move into `app/`, they would show as untracked at the root.
 
-Once the main checkout has its files in place, a new worktree needs none of this: `bin/setup` in `app/` copies the files `.worktreeinclude` lists from the main checkout and fetches the OCR engine. A fresh clone has never had `config/master.key`, and gets it as it does today. #480 documents the exact steps with the move.
+Once the main checkout has its files in place, a new worktree needs none of this: `bin/setup` in `app/` copies the files `.worktreeinclude` lists from the main checkout and fetches the OCR engine. A fresh clone has never had `config/master.key`, and gets it as it does today. The exact steps are in the app's `README.md`, "Moving an existing checkout" (#480).
 
-## Left for #480
+## What #480 decided
 
-Questions this document names and doesn't answer, because they are about the move's mechanics:
+The questions the move left open, answered by [#480](https://github.com/plainprogrammer/wyrmshoard/issues/480) (spec 095):
 
-- How the readers of the root `.ruby-version` find it from `app/`: the `Dockerfile` (it is outside the build context), `ruby/setup-ruby` in the workflows (it resolves the Ruby version and the bundle from its own `working-directory` input, which a `defaults.run` setting doesn't reach), and `.claude/hooks/session-start.sh`, which exits quietly when the session's folder has no `.ruby-version` (#289).
-- How the image keeps the licence text (see "Licences").
-- That a push of a tag `vX.Y.Z` still runs the app workflow's release jobs once the workflow has a path filter: it has to be shown, not assumed.
-- Links from the app's area docs and ADRs to the root `north-star.md` and `roadmap.md` (today `../north-star.md` and `../roadmap.md`, in ADRs 0016 to 0019, `prices.md` and `tenancy-and-accounts.md`). After the move they leave YARD's root, and `script/yard/links.rb` fails the build on a link that does; the ADR index's link to the roadmap breaks only on GitHub, since YARD doesn't read the index. #480 decides whether they become absolute links or the script learns the repository root.
-- Code that assumes the repository root is the app: `WyrmsHoard::WorktreeSetup` reads `.worktreeinclude` from the Rails root, and `.githooks/post-checkout` looks for `bin/setup` at the worktree root. Both need to find the root file and the app's setup.
+- **The root `.ruby-version`.** Each workflow job reads it in a step from the checkout's root and gives it to `ruby/setup-ruby`, which also gets `working-directory: app` for the bundle; the `Dockerfile` keeps its own `RUBY_VERSION` and a spec holds it equal to the root file; `session-start.sh` looks in the session's folder and then each parent up to the first one with a `.git`.
+- **The licence text.** See "Licences".
+- **A release tag and the path filter.** `app.yml` keeps its two tag patterns beside the filter; GitHub's documentation says path filters aren't evaluated for tag pushes (see "CI"), and the pull request records whether a probe tag was run.
+- **Links to the root documents.** The ten links from ADRs 0016 to 0019, `prices.md` and `tenancy-and-accounts.md` point at `../../../docs/…`, and `script/yard/links.rb` turns a link that leaves YARD's root into the file's GitHub address when it exists under the repository root.
+- **Code that assumed the root is the app.** `WorktreeSetup` and `DevPort` find the repository root (`.worktreeinclude` is read from there), and `.githooks/post-checkout` runs `app/bin/setup` from `app/` (and the old root `bin/setup` for a checkout from before the move). The guards that compare with a merge base or a release tag (the comment ratchet, the migration guard, `asset_growth.rb`) read either layout, and the old-name check reads the root's workflows, hooks, `orca.yaml` and `.worktreeinclude` as well.
