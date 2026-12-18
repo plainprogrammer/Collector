@@ -88,6 +88,19 @@ module PathReferences
           reason: "the 092 and 095 rows name the root's files in the repository's frame; the sentence says \"root\" (written after the move)")
       end
     end,
+    # Line numbers of the old workflow that a verification file cites for a commit, or quotes as a stale citation (decision
+    # 4.7): `app.yml`'s lines are not the old file's, no line number is written here that nobody checked, and each of these
+    # is a statement about the state at a commit, true for that commit. `7707a54` and `e8f04ba2` are the commits they name.
+    Kept.new(file: "app/docs/specs/031-upgrade-from-previous-release/verification.md", context: "for example `ci.yml:136-138`",
+      token: "ci.yml:136-138", count: 1, reason: "an example of the area doc's line citations, in a sentence about what was not checked then"),
+    Kept.new(file: "app/docs/specs/031-upgrade-from-previous-release/verification.md", context: "`ci.yml:137` (`timeout-minutes: 12`)",
+      token: "ci.yml:137", count: 1, reason: "the line the author looked at at commit 7707a54, written as a record"),
+    Kept.new(file: "app/docs/specs/084-version-and-licence-in-app/verification.md", context: "Digest artifact retention",
+      token: "ci.yml:206", count: 1, reason: "a quoted citation the sentence says was already out of date"),
+    Kept.new(file: "app/docs/specs/084-version-and-licence-in-app/verification.md", context: "are correct at `e8f04ba2`",
+      token: "ci.yml:160-163", count: 1, reason: "correct at commit e8f04ba2, which the sentence names"),
+    Kept.new(file: "app/docs/specs/084-version-and-licence-in-app/verification.md", context: "are correct at `e8f04ba2`",
+      token: "ci.yml:202-205", count: 1, reason: "correct at commit e8f04ba2, which the sentence names"),
     # A verification file's RSpec output quotes the workflow's name as the example group printed it; the record stays.
     Kept.new(file: "app/docs/specs/014-active-storage-vips/verification.md", context: "  .github/workflows/ci.yml",
       token: ".github/workflows/ci.yml", count: 1,
