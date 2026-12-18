@@ -29,3 +29,8 @@ Task AC-2.2: complete — commits cfc59262..7b2e8761 — tests: probe pull reque
 Task AC-2.5: complete — commits 6f0c6249..6f0c6249 — tests: pull request 516 Build the site pass on head 6f0c6249, all app.yml and root.yml checks pass
 Phase: execute — complete — 2026-12-18
 Phase: review — started — 2026-12-18
+Finding: M1 site/bin/build keeps a BUNDLE_GEMFILE the caller already set and fails inside another bundle — deferred
+Finding: M2 the repository layout keeps four sentences that speak of the move as future — deferred
+Finding: M3 the area doc's sentence on version updates reads as being about the Docker entry — deferred
+Finding: M4 site/AGENTS.md does not warn that strict variables forbid reading an optional front matter key — deferred
+Ruling: the push to main trigger of site.yml is shown after the merge and not before — no branch but main can show it — the site would have no check on main until the next pull request if it failed to start
