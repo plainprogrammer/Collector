@@ -9,6 +9,8 @@ return if defined?(PathReferences::Check)
 require "open3"
 require "pathname"
 require_relative "tokenizer"
+require_relative "layout"
+require_relative "verdict"
 
 module PathReferences
   # One path found in a document (decision 2). Every path is repository-relative.
@@ -21,19 +23,27 @@ module PathReferences
 
   # The verdict on one reference (decision 4). `verdict` is `:ok`, `:pinned`, `:pattern`, `:exempt`, `:kept`,
   # `:history`, `:moved`, `:moved_with_line`, `:gone` or `:ambiguous`; `place` is the current place of a moved
-  # reference, else nil.
+  # reference, else nil (a repository-relative path with no trailing slash).
   Finding = Data.define(:reference, :verdict, :place)
 
   # What a run found: the findings of the swept documents, the `KEPT` entries that no longer hold, and, for the
   # report, the references of the documents outside the sweep and the exempt documents' references that would have
   # been `:moved`.
   Result = Data.define(:findings, :stale_kept, :outside_sweep, :would_be_moved) do
-    # @return [Hash{Symbol => Integer}] the number of findings per verdict, plus `:stale_kept`
-    def counts = raise(NotImplementedError, "PathReferences::Result#counts")
+    # Every verdict that a finding can have.
+    VERDICTS = %i[ok pinned pattern exempt kept history moved moved_with_line gone ambiguous].freeze
+
+    # The verdicts that stop the script (the Contracts of spec 097): the move broke the reference and a hand ruling is
+    # owed.
+    BROKEN = %i[moved moved_with_line gone ambiguous].freeze
+
+    # @return [Hash{Symbol => Integer}] the number of findings per verdict (every verdict is a key, 0 when none), plus
+    #   `:stale_kept`, the number of `KEPT` entries that no longer hold
+    def counts = VERDICTS.to_h { [ it, 0 ] }.merge(findings.map(&:verdict).tally).merge(stale_kept: stale_kept.size)
 
     # @return [Integer] 0, or 1 when any of `:moved`, `:moved_with_line`, `:gone`, `:ambiguous` or a stale `KEPT` entry
     #   is above 0 (the Contracts of spec 097)
-    def exit_status = raise(NotImplementedError, "PathReferences::Result#exit_status")
+    def exit_status = counts.values_at(*BROKEN, :stale_kept).any?(&:positive?) ? 1 : 0
   end
 
   # A document the sweep leaves alone, with why (decision 1).
@@ -52,7 +62,7 @@ module PathReferences
   # Reads the swept documents and gives a verdict on each reference in them.
   class Check
     # @param repository_root [String] the repository's root (the folder above app/)
-    # @param reader [#call] reads a repository-relative path's text; the examples watch it
+    # @param reader [#call] reads the text of the file at an absolute path; the examples watch it
     # @param exempt [Array<Exemption>]
     # @param kept [Array<Kept>]
     def initialize(repository_root, reader: File.method(:read), exempt: EXEMPT, kept: KEPT)
