@@ -4,10 +4,11 @@
 # `ruby script/path_references/check.rb [--list] [--rewrite [--only PREFIX] [--form link|path|address]]` from app/.
 # Standard library only, like script/old_name/check.rb, whose layout this follows; the rule's parts are in this folder:
 # the tokenizer (decision 2), the layout and the verdicts (decisions 3 and 4), the report and the rewrite (decision 5).
-return if defined?(PathReferences)
+return if defined?(PathReferences::Check)
 
 require "open3"
 require "pathname"
+require_relative "tokenizer"
 
 module PathReferences
   # One path found in a document (decision 2). Every path is repository-relative.
