@@ -1,6 +1,6 @@
 version: 2
 updates:
-# The gems are in app/ (ADR 0034); the labels say which part of the repository an update touches.
+# The app's gems are in app/ (ADR 0034); the labels say which part of the repository an update touches.
 - package-ecosystem: bundler
   directory: "/app"
   labels: ["app"]
@@ -28,6 +28,14 @@ updates:
 - package-ecosystem: docker
   directory: "/app"
   labels: ["app"]
+  schedule:
+    interval: weekly
+  open-pull-requests-limit: 10
+# The site's gems (spec 098). It stays after the app's Bundler entry: app/spec/advisory_response_spec.rb reads the
+# first one. No group: the site names Jekyll and little else.
+- package-ecosystem: bundler
+  directory: "/site"
+  labels: ["site"]
   schedule:
     interval: weekly
   open-pull-requests-limit: 10
