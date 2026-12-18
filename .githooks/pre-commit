@@ -1,0 +1,16 @@
+#!/bin/sh
+# pre-commit: runs .githooks/deploy-guard on the index and returns its status (spec 096 decision 5).
+#
+# It leaves GIT_INDEX_FILE and every other GIT_* variable as Git set them: `git commit -a`, `git commit <path>` and
+# `--amend` commit from a temporary index, and clearing the variable would check .git/index instead of what is committed.
+# A guard that is missing or not executable fails the commit, never passes it. `git commit --no-verify` skips this hook;
+# the pre-push hook and the root CI job are the guards after it.
+
+guard="$(dirname "$0")/deploy-guard"
+
+if [ ! -f "$guard" ] || [ ! -x "$guard" ]; then
+  echo "pre-commit: $guard is missing or not executable, so the deploy/ guard can't run" >&2
+  exit 1
+fi
+
+exec "$guard"
