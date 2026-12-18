@@ -6,7 +6,7 @@ Cards come from a catalog fed from Scryfall's bulk data (see [Card catalog](#car
 find a card by searching the catalog, or by reading it with the [card scanner](#card-scanner) on
 a phone, and add it to your collection. An admin manages users and sign-up (see
 [Accounts](#accounts)), starts and watches the catalog's refreshes, and sees, retries and
-discards background jobs. Wyrm's Hoard is pre-1.0; the [roadmap](docs/roadmap.md) says what is
+discards background jobs. Wyrm's Hoard is pre-1.0; the [roadmap](../docs/roadmap.md) says what is
 built next.
 
 Built with Rails 8.1, SQLite, and Hotwire (Turbo + Stimulus via importmap and Propshaft; no
@@ -15,7 +15,7 @@ Cable, all backed by SQLite.
 
 ## Requirements
 
-- Ruby 4.0.10 (see `.ruby-version`)
+- Ruby 4.0.10 (see `.ruby-version`, at the repository root)
 - SQLite is provided by the `sqlite3` gem; no separate database server is needed
 - Firefox, for the system specs (run headless)
 - libvips, for Active Storage image variants (ADR 0013): `sudo dnf install vips` on Fedora,
@@ -24,6 +24,8 @@ Cable, all backed by SQLite.
   on Fedora, `sudo apt install imagemagick` on Debian or Ubuntu
 
 ## Development
+
+The Rails app is in `app/` of the repository (the layout is in [docs/repository-layout.md](../docs/repository-layout.md)); run every command in this README from there, after `cd app`.
 
 ```sh
 bin/setup   # install gems, prepare the database, then start the server
@@ -41,10 +43,10 @@ jobs. Do not also run `bin/jobs`, as that starts a second supervisor on the same
 ### Worktrees
 
 `bin/setup` also prepares git worktrees, so several branches can run side by side. Run it
-once in your clone: it points `core.hooksPath` at the versioned `.githooks/` directory, and
-from then on every new worktree runs `bin/setup --skip-server` automatically. This covers
+once in your clone: it points `core.hooksPath` at the versioned `.githooks/` directory (at the repository root), and
+from then on every new worktree runs `bin/setup --skip-server` from `app/` automatically. This covers
 plain `git worktree add`, `claude --worktree`, and Orca worktrees (local or remote); Orca
-also runs the same command through `orca.yaml`. The hook ignores ordinary branch switches,
+also runs the same command through `orca.yaml`, which is also at the repository root. The hook ignores ordinary branch switches,
 file checkouts, and the main checkout (including `git clone`), and concurrent runs in one
 worktree are serialized (`tmp/setup.lock`), so running it twice is safe.
 
@@ -52,8 +54,8 @@ Enabling this replaces the clone's default `.git/hooks/` directory: setup lists 
 hooks there that stop running. An existing custom `core.hooksPath` is left alone, and
 automatic setup stays off; run `bin/setup` in each new worktree yourself.
 
-- **Copied from the main checkout:** the files listed in `.worktreeinclude`
-  (`config/master.key` and `tmp/local_secret.txt`), only when missing in the worktree and
+- **Copied from the main checkout:** the files listed in `.worktreeinclude`, which is at the repository root
+  (`app/config/master.key` and `app/tmp/local_secret.txt`), only when missing in the worktree and
   with mode 0600. Existing files are never overwritten. If Orca's `ORCA_ROOT_PATH` disagrees
   with git about where the main checkout is, setup prints a notice and uses git's answer.
 - **Regenerated per worktree:** the development databases (primary, queue, cache, cable),
@@ -67,6 +69,19 @@ automatic setup stays off; run `bin/setup` in each new worktree yourself.
   key makes the app fail to boot.
 - **Failures:** if automatic setup fails, the worktree is still created; run `bin/setup` in
   it to finish.
+
+### Moving an existing checkout
+
+The Rails app moved from the repository's root into `app/` in one commit of renames, so `git log --follow` and `git blame` still reach back before it. A checkout that exists already keeps its ignored files (the secret key, the development databases, the OCR engine) at the old places, which Git doesn't move. Follow these steps in order, from the main checkout's root; a fresh clone needs only `cd app && bin/setup`.
+
+1. Finish or remove every linked worktree. A worktree on a branch from before the move keeps working with the old layout, and one made after the merge starts clean.
+2. `git pull` (or merge `main`). Git removes the tracked files and moves them into `app/`; ignored files stay behind at the root.
+3. After the pull, `app/storage/`, `app/log/` and `app/tmp/` exist (they hold tracked `.keep` files), so move the contents of the folders, not the folders: `config/master.key` to `app/config/`, `tmp/local_secret.txt` (and any other file in `tmp/` worth keeping; the rest is cache) to `app/tmp/`, the files of `storage/` (the development databases) to `app/storage/`, `vendor/ocr/` to `app/vendor/` (or run `bin/fetch-ocr-engine` in `app/`), `log/*` to `app/log/`, `.claude/settings.local.json` to `app/.claude/`, and any `.env*` file to `app/`. Then remove whatever `git status --ignored` still lists at the root (`config/`, `vendor/`, `tmp/`, `log/`, `storage/`, `.claude/`, `doc/`, `.yardoc/`, `.bundle/`, `coverage/`, `public/`, `.superpowers/`, and files like `spec/examples.txt`, which the repository's ignore rules don't name). The root's transitional `.gitignore` hides the leftovers until then, and doesn't hide a mistake after.
+4. `cd app && bin/setup --skip-server` (it re-copies nothing for the main checkout).
+5. `git config blame.ignoreRevsFile .git-blame-ignore-revs`, so `git blame` looks through the move commit (GitHub reads the file by name).
+6. Point Orca and your editor at `app/` (#485).
+
+A linked worktree made after the merge gets its files from the main checkout's `app/`, as `.worktreeinclude` lists them, so the main checkout has to be moved first.
 
 ### Card scanner on a phone
 
@@ -140,7 +155,7 @@ failed worker prints a command that replays it. `bin/ci checks` runs everything 
 the tests, and `bin/ci rspec serial` the tests in one process. Don't run `bin/rspec` beside a `bin/ci` in the same
 checkout: they share a database. The rules are in `docs/architecture/release-and-deploy.md`.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs the same `bin/ci` groups first, the tests split over four jobs; it then
+GitHub Actions (`.github/workflows/app.yml`, at the repository root, which runs for changes to the app and for release tags) runs the same `bin/ci` groups first, the tests split over four jobs; it then
 builds the container image for amd64 and arm64 and, on `main` and release tags, publishes it (see
 [Self-hosting](#self-hosting) and `docs/releasing.md`). Dependabot keeps gems and GitHub Actions up to date.
 
@@ -148,7 +163,7 @@ builds the container image for amd64 and arm64 and, on `main` and release tags, 
 
 Two deployment paths are supported: Docker Compose for a single machine, and Kamal for
 deploying to your own servers. Both run the published image `ghcr.io/plainprogrammer/wyrmshoard`
-(built from the `Dockerfile` in this repository for amd64 and arm64) and keep all data in SQLite
+(built from the `Dockerfile` in `app/` for amd64 and arm64) and keep all data in SQLite
 on a persistent volume. `latest` is the newest release; `edge` follows `main`. Releases and their
 tags are described in `docs/releasing.md`.
 
@@ -207,7 +222,7 @@ The app is then available at `http://localhost:3000` (or your `WYRMS_HOARD_PORT`
   its background processes have started. No committed write is lost, because SQLite recovers its write-ahead
   log on the next start; a job that was running at that moment can be retried at `/admin/jobs`. A stop a few
   seconds after the app is ready is graceful.
-- **Building from source:** build the image in a checkout, passing the build facts the footer shows, then start
+- **Building from source:** build the image from `app/` of a checkout (the build context is `app/`), passing the build facts the footer shows, then start
   Compose with `WYRMS_HOARD_IMAGE=wyrms-hoard:local`:
 
   ```sh
@@ -259,6 +274,8 @@ args:
   WYRMS_HOARD_SOURCE_URL: "https://github.com/you/wyrmshoard/tree/<%= %x(git rev-parse HEAD).strip %>"
 ```
 
+`config/deploy.yml` sets no `builder: context`, because it builds nothing here (a deploy names a published version and uses `--skip-push`); if you build your own image through Kamal, set `builder: context` for the app's folder, `app/`, yourself.
+
 Data is stored in the `wyrms_hoard_storage` volume (mounted at `/rails/storage`), and Solid
 Queue runs inside Puma (`SOLID_QUEUE_IN_PUMA`). How to back it up and restore it is in [Backup and restore](#backup-and-restore).
 
@@ -291,7 +308,7 @@ The header offers "Sign in", which brings them back to the page they were on.
 
 It's off by default, and a hosted instance turns it on: for a paid hosted service, Scryfall's terms ask that the card
 data it shows be publicly accessible, with search open to people who aren't signed in (research 016, ruling 27 in
-`docs/roadmap.md`).
+`../docs/roadmap.md`).
 
 - **Docker Compose:** set `WYRMS_HOARD_PUBLIC_CATALOG=true` in the environment you start Compose with.
 - **Kamal:** uncomment `WYRMS_HOARD_PUBLIC_CATALOG: true` under `env: clear:` in `config/deploy.yml`.

@@ -2,6 +2,7 @@
 
 A release is a git tag. CI builds the image for amd64 and arm64, smoke-tests it, and publishes it to
 `ghcr.io/plainprogrammer/wyrmshoard` once `bin/ci` has passed on the tagged commit (spec 012, ADRs 0008–0010).
+The workflow is `.github/workflows/app.yml` at the repository root (it was `ci.yml` before the Rails app moved into `app/`, spec 095, ADR 0034), and every command in this document runs from `app/`, the folder the app is in: `bin/image-smoke`, `bin/upgrade-smoke`, `bin/kamal` and the `script/upgrade/` paths are `app/`'s (spec 095 decision 12). The tag procedure is unchanged.
 
 ## What each trigger publishes
 
@@ -12,7 +13,7 @@ A release is a git tag. CI builds the image for amd64 and arm64, smoke-tests it,
 | Tag `vX.Y.Z` | `X.Y.Z`, `X.Y`, `latest`, and `X` when X ≥ 1 (no bare `0` for `0.y.z`) | `X.Y.Z` |
 | Tag `vX.Y.Z-<suffix>` (pre-release, suffix `[0-9A-Za-z.-]+`) | `X.Y.Z-<suffix>` only; `latest` does not move | `X.Y.Z-<suffix>` |
 
-The workflow publishes on any tag push matching those two patterns. Any other tag (`v1.2`, `release-1`) runs
+The workflow publishes on any tag push matching those two patterns, whatever the tagged commit changed: its path filter applies to pull requests and to pushes to `main`, and GitHub doesn't evaluate path filters for tags (`docs/architecture/release-and-deploy.md`, Triggers). Any other tag (`v1.2`, `release-1`) runs
 nothing. The workflow does not check that the tag is annotated or on `main`; that is procedure (step 2 below).
 A pre-release suffix must be valid semver: a tag such as `v1.2.3-rc_1` matches the trigger but publishes
 nothing and fails the run. Every published image carries OCI labels for its source, version, revision, licence
