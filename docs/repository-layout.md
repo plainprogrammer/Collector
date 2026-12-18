@@ -53,7 +53,7 @@ wyrmshoard/
 ├── LICENSE                      AGPL-3.0, today at the root; app/LICENSE is a byte-identical copy for the image [#480]
 ├── NOTICE                       the licence map by folder; decides nothing until #401 is ruled ("Licences")
 ├── .ruby-version                the Ruby every Ruby side uses; stays here
-├── .gitignore                   the root's own: a permanent block (/deploy/, /.claude/worktrees/, /.claude/settings.local.json, /.superpowers/, /.sdd/, /.env*) and a transitional block that keeps an unmoved checkout's leftovers and secrets ignored until the maintainer has moved it (spec 096 decision 4); an app spec reads its `/.claude/worktrees/` pattern, so a change to this file runs the app's CI
+├── .gitignore                   the root's own: a permanent block (/deploy/, /.claude/worktrees/, /.claude/settings.local.json, /.superpowers/, /.sdd/, /.env*) and a transitional block that keeps an unmoved checkout's leftovers and secrets ignored until the maintainer has moved it (spec 096 decision 4); the app's own is app/.gitignore [#480]; an app spec reads its `/.claude/worktrees/` pattern, so a change to this file runs the app's CI
 ├── .dockerignore                the root's own, for any build whose context is the root (none today): deploy/, .git/, .claude/, secrets and the unmoved leftovers; the app's is app/.dockerignore [#480]
 ├── .git-blame-ignore-revs [#480]  the SHA of the pure-move commit
 ├── .claude/                     the root's own settings.json: deny rules on the secrets and `ask` rules for workflow and settings edits and for getting past the guard, for a session started at the root or by `claude --worktree`; no hooks (spec 096 decision 7)
@@ -148,6 +148,7 @@ What the guard does not do (spec 096 decision 5, "Limits"):
 - **`pre-commit` doesn't run for `git merge`, `git cherry-pick`, `git rebase` or `git am`**; the pre-push hook and CI catch what those produced.
 - **A pull request that edits `.githooks/deploy-guard` is checked by its own edited copy**, and a path already in `main`'s history stays there.
 - **GitHub runs no `pull_request` workflow for a pull request with merge conflicts**, so the root job is silent on one until it is resolved.
+- **The five `ask` rules against getting past the guard are a tripwire, not a lock** (spec 096 decision 7, rider 2): Git accepts a unique option prefix (`--no-veri`) and a config key in any case (`core.hookspath`), which they don't match, and they prompt on a harmless command that names `hooksPath`, ` -n` or `--no-verify`.
 
 ## CI
 
