@@ -96,11 +96,11 @@ RSpec.describe WyrmsHoard::PushScope do
     it "matches GitHub's globs the way the workflow does in the new layout (AC-4.8)", :aggregate_failures do
       %w[
         app/app/models/lot.rb app/.claude/settings.json app/.gitignore .githooks/post-checkout .ruby-version
-        docs/north-star.md
+        docs/north-star.md .gitignore
       ].each do |path|
         expect(described_class.triggers_app?([ path ], layout: "app/")).to be(true), path
       end
-      %w[docs/repository-layout.md site/index.html].each do |path|
+      %w[docs/repository-layout.md site/index.html site/.gitignore].each do |path|
         expect(described_class.triggers_app?([ path ], layout: "app/")).to be(false), path
       end
     end
@@ -110,7 +110,7 @@ RSpec.describe WyrmsHoard::PushScope do
     end
 
     it "names the app's own folder and the files the app's workflows read in APP_TRIGGERS" do
-      expect(described_class::APP_TRIGGERS).to include("app/**", ".ruby-version", ".githooks/**")
+      expect(described_class::APP_TRIGGERS).to include("app/**", ".ruby-version", ".githooks/**", ".gitignore")
     end
   end
 

@@ -35,7 +35,7 @@ module WyrmsHoard
     # workflow's `pull_request` and `push` filters (a guard compares them, spec 095 AC-4.8), so a branch that changed
     # none of them runs no `bin/ci` here either. A `dir/**` entry is a folder and everything in it, dotfiles included.
     APP_TRIGGERS = %w[
-      app/** .ruby-version LICENSE orca.yaml .worktreeinclude .githooks/**
+      app/** .ruby-version LICENSE .gitignore orca.yaml .worktreeinclude .githooks/**
       .github/dependabot.yml .github/workflows/app.yml .github/workflows/serial.yml
       .github/workflows/advisory-audit.yml .github/workflows/ghcr-cleanup.yml
       docs/north-star.md docs/roadmap.md
