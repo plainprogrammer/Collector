@@ -197,7 +197,7 @@ The RSpec step of `bin/ci`, `bin/ci rspec` and `bin/ci rspec N/M` passes `--prof
   - each change has this spec's criteria inline as sources.
 - [ ] **AC-4.2** Given `CLAUDE.md` When it is read Then Commands names `bin/ci checks`, `bin/ci rspec` and `bin/ci rspec N/M` and the run-time log's refresh command, and the Hooks section says the pre-push hook skips RSpec for documentation-only branches, with decision 3's exclusions
 - [ ] **AC-4.3** Given `docs/specs/README.md` When it is read Then spec 035's row records what it supersedes, and the rows of specs 001 and 031 record it under Superseded by
-- [ ] **AC-4.4** Given `docs/roadmap.md` When it is read Then it has a housekeeping line for #145 and a line for spec 035 (issue #145's comment)
+- [ ] **AC-4.4** Given `../docs/roadmap.md` When it is read Then it has a housekeeping line for #145 and a line for spec 035 (issue #145's comment)
 
 ## Functional Requirements
 
@@ -273,9 +273,9 @@ The RSpec step of `bin/ci`, `bin/ci rspec` and `bin/ci rspec N/M` passes `--prof
 
 ## Documents that change
 
-- **Code and configuration:** `config/ci.rb`; `.github/workflows/ci.yml`; `.claude/settings.json` (the hook command and `Bash(bin/ci *)`); the classifier and push parser and their specs; the run-time log; `Gemfile` and `Gemfile.lock` (`parallel_tests`, test group).
+- **Code and configuration:** `config/ci.rb`; `../.github/workflows/app.yml`; `.claude/settings.json` (the hook command and `Bash(bin/ci *)`); the classifier and push parser and their specs; the run-time log; `Gemfile` and `Gemfile.lock` (`parallel_tests`, test group).
 - **Specs that change:** `spec/script/upgrade/files_spec.rb` and `spec/image_publishing_spec.rb` (the jobs they read).
-- **Documents:** `docs/architecture/release-and-deploy.md` (AC-4.1), `CLAUDE.md` (AC-4.2), `docs/specs/README.md` (AC-4.3), `docs/roadmap.md` (AC-4.4).
+- **Documents:** `docs/architecture/release-and-deploy.md` (AC-4.1), `CLAUDE.md` (AC-4.2), `docs/specs/README.md` (AC-4.3), `../docs/roadmap.md` (AC-4.4).
 
 ## Open Questions
 

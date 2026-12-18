@@ -50,7 +50,7 @@ Only m4's code change (a stated limit instead) and m8's derive-at-run-time optio
 
 ## Checks made
 
-Each fix was read against the plan's own code and the files it edits (`.rubocop.yml`, `.github/workflows/ci.yml`, `lib/collector/backup/snapshot.rb`, `db/schema.rb`'s cascades) and `origin/main:docs/architecture/release-and-deploy.md`. Every Ruby block of `plan.md` parses (`ruby -c`, 27 blocks). Nothing was run: no application code, RSpec, script or workflow was edited.
+Each fix was read against the plan's own code and the files it edits (`.rubocop.yml`, `../.github/workflows/app.yml`, `lib/collector/backup/snapshot.rb`, `db/schema.rb`'s cascades) and `origin/main:docs/architecture/release-and-deploy.md`. Every Ruby block of `plan.md` parses (`ruby -c`, 27 blocks). Nothing was run: no application code, RSpec, script or workflow was edited.
 
 ## Owed to the maintainer at the plan approval gate
 

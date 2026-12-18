@@ -198,7 +198,7 @@ A source states `hosted_paid_allowed?`: whether its prices may be shown on a hos
 
 - [ ] **AC-4.1** Given the core files of decision 12 When a guard reads them, comments included Then none matches a collectible or source name (`mtg`, `magic`, `scryfall`, `tcgplayer`, `cardmarket`) as a word, and the guard fails on a file that does.
 - [ ] **AC-4.2** Given the branch When `bin/ci checks` runs Then every public class, module and method added has a comment (spec 056), YARD builds without a warning, and RuboCop and Brakeman pass.
-- [ ] **AC-4.3** Given `docs/architecture/prices.md`, `CLAUDE.md`, `docs/roadmap.md` and `docs/specs/README.md` When read Then they say what decision 12 lists, each statement with its source (verified by reading, recorded in `verification.md`).
+- [ ] **AC-4.3** Given `docs/architecture/prices.md`, `CLAUDE.md`, `../docs/roadmap.md` and `docs/specs/README.md` When read Then they say what decision 12 lists, each statement with its source (verified by reading, recorded in `verification.md`).
 
 ## Functional Requirements
 

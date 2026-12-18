@@ -16,7 +16,7 @@ The warning is harmless today, because nothing uses variants yet. Still, it is n
 - **Maintainers and agents** run Rails tasks in the image to verify releases (spec 012) and art builds (spec 011).
 - **Future features:** the maintainer expects user-uploaded images, with thumbnails, for comics and other collectible types, and perhaps for slabbed or graded cards. Those features need working Active Storage variants.
 
-It touches the `Gemfile`, `bin/setup`'s dependency checks, the CI workflow (`.github/workflows/ci.yml`), `bin/image-smoke`, and the README's requirements. The `Dockerfile` already installs libvips, and its packages don't change. Art decoding keeps ImageMagick ([ADR 0012](../../adr/0012-decode-art-images-with-imagemagick.md)).
+It touches the `Gemfile`, `bin/setup`'s dependency checks, the CI workflow (`../.github/workflows/app.yml`), `bin/image-smoke`, and the README's requirements. The `Dockerfile` already installs libvips, and its packages don't change. Art decoding keeps ImageMagick ([ADR 0012](../../adr/0012-decode-art-images-with-imagemagick.md)).
 
 ## Goals
 

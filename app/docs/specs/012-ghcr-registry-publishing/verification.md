@@ -134,7 +134,7 @@ local `podman build`).
 
 ## Not yet evidenced
 
-- **AC-3.2:** the `X` tag is only published from release `1.0.0` on. The rule is in `ci.yml` and asserted by the spec.
+- **AC-3.2:** the `X` tag is only published from release `1.0.0` on. The rule is in `app.yml` and asserted by the spec.
 - **AC-3.3:** waits for the first pre-release tag.
 - **AC-5.2's live deploy:** the maintainer's.
 

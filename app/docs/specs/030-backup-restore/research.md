@@ -79,7 +79,7 @@ Spec 029 is executed on its own branch (`029-manage-locations`) in parallel. Thi
 | `README.md` | the "Your data" paragraph (locations, version 2 exports) | a pointer and the comparison in the same part, and a new "Backup and restore" section after "Self-hosting"; keep both paragraphs |
 | `CLAUDE.md` | the status paragraph and three Non-obvious Facts | the status paragraph (a sentence), a "Backup and restore" fact, `bin/backup-smoke` in Commands |
 | `docs/releasing.md` | an upgrade note | an upgrade note and release-check step 5 |
-| `docs/roadmap.md` | item 9 done, item 10's wording | item 6 done |
+| `../docs/roadmap.md` | item 9 done, item 10's wording | item 6 done |
 | `docs/specs/README.md` | the 029 row | the 030 row |
 | `docs/adr/README.md` | index line 0023 and the "Expected" paragraph (drops nothing of the backup) | index line 0024 and the "Expected" paragraph (drops "the backup mechanism (item 6)") |
 | `spec/support/export_format_rules.rb`, `app/models/export_format/**`, `app/models/collection_*` | version 2 | none (read only) |

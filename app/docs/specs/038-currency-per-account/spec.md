@@ -273,4 +273,4 @@ None. The four decisions that the issue left open were ruled on 2026-11-03.
 | [`docs/architecture/collection-and-lots.md`](../../architecture/collection-and-lots.md) | "Price paid … shown in the one instance currency" and the `COLLECTOR_CURRENCY` row rewritten for the account's currency and the default; #64 source line |
 | `README.md` | The `COLLECTOR_CURRENCY` row and the sentence after the table (default for new accounts; collectors change it from More; changing converts nothing); the backup paragraph that says a restored instance with another currency shows the same prices with another symbol |
 | `compose.yaml`, `config/deploy.yml` | Comment on `COLLECTOR_CURRENCY`: the default for new accounts |
-| `docs/specs/README.md`, `docs/roadmap.md` | A row for 038 and the supersession columns of 004, 006, 017, 022, 025 and 028; the roadmap's #64 line marked built |
+| `docs/specs/README.md`, `../docs/roadmap.md` | A row for 038 and the supersession columns of 004, 006, 017, 022, 025 and 028; the roadmap's #64 line marked built |

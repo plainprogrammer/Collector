@@ -43,7 +43,7 @@ Request specs are `spec/requests/…`, model specs `spec/models/…`, system spe
 | AC-7.1 | `deck_core_spec.rb` (the count is 54: 48 plus the six files) and `import_apply_core_spec.rb` (`lot/move_into_zone.rb` is in its list; proved able to fail by a temporary `# scryfall` comment) |
 | AC-7.2 | read: the comments of `Lot.free`, `Lot::MoveIntoZone`, `UseCopies`, `AddCopy`; `bin/ci checks` ratchet (see the run below) |
 | AC-7.3 | the grep below |
-| AC-7.4 | read: `collection-and-lots.md`, `tenancy-and-accounts.md`, `CLAUDE.md`, `docs/roadmap.md` |
+| AC-7.4 | read: `collection-and-lots.md`, `tenancy-and-accounts.md`, `CLAUDE.md`, `../docs/roadmap.md` |
 
 ## The grep for the supersession list (AC-7.3)
 
@@ -53,7 +53,7 @@ Request specs are `spec/requests/…`, model specs `spec/models/…`, system spe
 - `spec/requests/deck_proxies_spec.rb:254,256` (the Change page's "To remove it, use Remove proxy."), `spec/system/design_system_deck_components_spec.rb:201,289,298` (static drawings): unaffected.
 - `app/helpers/decks_helper.rb` (`proxy_item_label`'s comment): replaced (T6). `app/assets/stylesheets/collector/additions.css:520,523,584`: still true.
 - `app/models/deck/proxy.rb` header and `spec/models/lot_proxy_isolation_spec.rb` header: updated.
-- `docs/architecture/collection-and-lots.md`, `tenancy-and-accounts.md`, `CLAUDE.md`, `docs/roadmap.md`: updated (T15).
+- `docs/architecture/collection-and-lots.md`, `tenancy-and-accounts.md`, `CLAUDE.md`, `../docs/roadmap.md`: updated (T15).
 - `docs/design-system/components/UseMyCopy.md`, `AddProxy.md`, `DeckPage.md`, the README, the previews `UseMyCopy`, `UseMyCopyPhone`: updated (T14); `DeckPage.html` and `DeckPagePhone.html` already listed the four items in order; they still draw "Move copies" on rows with no proxy, a leftover of spec 060 that spec 068's "empty cell" rule made stale (not this spec's; noted for the maintainer).
 - Frozen specs (060, 064, 066, 068, the issue design): not edited; the supersessions are recorded in spec 070 and `docs/specs/README.md`.
 

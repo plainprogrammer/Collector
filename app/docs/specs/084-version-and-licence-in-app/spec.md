@@ -188,7 +188,7 @@ Decisions 2 to 5 and 8 were put to the maintainer as scope questions and ruled o
 - [ ] **AC-5.2** Given `docs/releasing.md` When it is read Then it says that every image CI builds carries the build facts, what each trigger's version is (decision 4), and a step after a release: check that the deployed instance's footer shows the release's version and SHA.
 - [ ] **AC-5.3** Given `docs/architecture/release-and-deploy.md` and `docs/architecture/catalog-core.md` When they are read Then the first holds the build facts' rules (decisions 3 to 7, 9 and 10) and the second the footer's licence line, its place and the always-present footer (decisions 1, 2 and 11), each with this spec as its source, and `catalog-core.md` has none of decision 1's stale statements.
 - [ ] **AC-5.4** Given `CLAUDE.md` and `docs/specs/README.md` When they are read Then `CLAUDE.md` names the licence line and the build facts in its Project Status, and the index has spec 084's row with decision 1's supersessions of spec 018, in both directions.
-- [ ] **AC-5.5** Given `docs/roadmap.md` When it is read Then the housekeeping lane has #374's row, and decision 8's later candidate has its own row and issue.
+- [ ] **AC-5.5** Given `../docs/roadmap.md` When it is read Then the housekeeping lane has #374's row, and decision 8's later candidate has its own row and issue.
 - [ ] **AC-5.6** Given `compose.yaml` and the `Dockerfile` When they are read Then `compose.yaml` has no `build:` section, and both files' comments point to the README's "Building from source" instead of giving a bare `docker build` command (decision 9).
 
 ## Functional Requirements
@@ -223,7 +223,7 @@ Decisions 2 to 5 and 8 were put to the maintainer as scope questions and ruled o
 
 **Must:**
 - Declare the three build arguments in the `Dockerfile`'s final stage after its `COPY` steps, with empty defaults (AC-3.1).
-- Pass the same values to both builds in the image job, with decision 4's expressions (AC-3.2, AC-3.6). These, and no other lines, change in `.github/workflows/ci.yml`.
+- Pass the same values to both builds in the image job, with decision 4's expressions (AC-3.2, AC-3.6). These, and no other lines, change in `../.github/workflows/app.yml`.
 - Extend `bin/image-smoke` with decision 7's check (AC-3.3, AC-3.4).
 
 **Must not:**

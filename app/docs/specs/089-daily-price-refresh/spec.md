@@ -247,7 +247,7 @@ Core files name no collectible, comments included: `spec/price_source_core_spec.
 - [ ] **AC-5.4** Given the new core files When the guard reads them, comments included Then none names a collectible, source or marketplace.
 - [ ] **AC-5.5** Given `bin/ci checks` When it runs Then new public code has comments, YARD builds, and RuboCop and Brakeman pass.
 - [ ] **AC-5.6** Given a generated file of 110,000 cards with about 300,000 quotes, built under `tmp/` by the example, and the test databases When the job applies it as a first run, and again as a typical day (10 to 20 percent of prices changed) Then the example records both durations (`:timing`, no threshold; it is excluded unless `SCANNER_TIMING` is set, so it is run by hand and the numbers are recorded in `verification.md`).
-- [ ] **AC-5.7** Given `prices.md`, `catalog-operations.md`, `README.md`'s backup advice, `docs/roadmap.md`, `docs/specs/README.md` and `CLAUDE.md` When read Then they state what the job does, with the source of each statement (verified by reading, recorded in `verification.md`).
+- [ ] **AC-5.7** Given `prices.md`, `catalog-operations.md`, `README.md`'s backup advice, `../docs/roadmap.md`, `docs/specs/README.md` and `CLAUDE.md` When read Then they state what the job does, with the source of each statement (verified by reading, recorded in `verification.md`).
 
 ## Functional Requirements
 

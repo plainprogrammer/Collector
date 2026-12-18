@@ -229,7 +229,7 @@ All criteria are verified by reading at the pull request's head and recorded in 
 
 **Acceptance criteria:**
 
-- [ ] **AC-6.1** Given `docs/roadmap.md` at the head When its housekeeping lane is read Then it has a line for this spec and one per follow-up slice of D1 (B and C1–C6, one issue each per ruling OD6), each linking its GitHub issue on the 1.0 milestone with the `housekeeping` label
+- [ ] **AC-6.1** Given `../docs/roadmap.md` at the head When its housekeeping lane is read Then it has a line for this spec and one per follow-up slice of D1 (B and C1–C6, one issue each per ruling OD6), each linking its GitHub issue on the 1.0 milestone with the `housekeeping` label
 - [ ] **AC-6.2** Given `docs/adr/README.md` at the head When its "Expected" paragraph is read Then it names the YARD adoption (slice B) as expected ADR 0023, subject to the next-free-number rule
 
 ## Functional Requirements

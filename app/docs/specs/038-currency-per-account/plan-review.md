@@ -19,7 +19,7 @@ Read-only review of the first plan by a separate agent on Opus: every code block
 | m7 | Migration spec details: `reset_column_information`; `remove_column` copies the table so `disable_ddl_transaction!` is required; plain `add_column`; the Migrator's `run` is a no-op for the data step | Phase 1 follows all four |
 | m8 | The guard regex was unanchored; `lib/collector/currency.rb`'s comment must not trip it | `\b` anchor; the comment rule stated |
 | m9 | `import_lot_line`'s `currency:` is never nil | Stated |
-| m10 | `docs/roadmap.md:144` and the index row's Status | In phase 4; the index row and spec Status now say Approved |
+| m10 | `../docs/roadmap.md:144` and the index row's Status | In phase 4; the index row and spec Status now say Approved |
 | m11 | `currency_spec` has no boot example | AC-3.4's evidence will say it tests `fetch!` |
 
 ACs the review found with no test or no step: AC-3.3 (test added), AC-6.9 (M3), AC-6.2's "the file line shows EUR" (asserted in 2b), AC-4.6 (CI's `bin/upgrade-smoke` only, as the plan says).

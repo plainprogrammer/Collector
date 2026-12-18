@@ -60,7 +60,7 @@ Each line names the example that proves the criterion, or says "by reading" with
 
 - AC-6.1: `docs/architecture/catalog-operations.md` read after the edit: the rate-limited-job section, the two panel tables (own-job rows, the new "only another job scheduled" row), the Invariants bullet, the glossary, the #77 line, Covers, Sources. The distillation-log row is added by `distill-feature`.
 - AC-6.2: `docs/design-system/components/AdminCatalog.md`: the markup sample and the "one start button, plus Retry now" bullet. No preview file shows the waiting state (`grep -ln "Queued to retry\|c-operation__start" docs/design-system/previews/*.html`: none).
-- AC-6.3: `docs/specs/README.md` has the 055 row and the three Superseded-by entries (done with the spec); `docs/roadmap.md` line 82, `docs/architecture/catalog-core.md` lines 205 and 217 and CLAUDE.md's "Admin catalog and jobs" bullet updated.
+- AC-6.3: `docs/specs/README.md` has the 055 row and the three Superseded-by entries (done with the spec); `../docs/roadmap.md` line 82, `docs/architecture/catalog-core.md` lines 205 and 217 and CLAUDE.md's "Admin catalog and jobs" bullet updated.
 - AC-6.4: `spec/admin_catalog_core_spec.rb` passes with the count at 16; the new controller, the view and the new `Catalog::Operation` code contain no collectible's name.
 
 ## By reading
@@ -91,5 +91,5 @@ Read-only review on Opus (`sdd-review` Mode B) of the whole branch against `orig
 
 ## Distillation
 
-Distilled on 2026-11-09 by `distill-feature` (state 2, before the pull request): `docs/architecture/catalog-operations.md` carries the feature (Phase 5's edits in `e54378b5` and `80bc56ee`, the distillation-log row in `6ccc5d79`); `docs/specs/README.md`'s 055 row is Frozen by that doc with Plan "retirement owed" (`6ccc5d79`), and the 015, 024 and 043 rows carry the supersession; the spec's `**Frozen:**` line is in its own commit (spec 027 D4). CLAUDE.md keeps its pointer-only bullet (names spec 055). The design system's `AdminCatalog.md` and `docs/roadmap.md` and `catalog-core.md` were updated in Phase 5. No ADR was proposed. Lessons: three under `docs/lessons/2026-11-09-*` (`ffbf683c`).
+Distilled on 2026-11-09 by `distill-feature` (state 2, before the pull request): `docs/architecture/catalog-operations.md` carries the feature (Phase 5's edits in `e54378b5` and `80bc56ee`, the distillation-log row in `6ccc5d79`); `docs/specs/README.md`'s 055 row is Frozen by that doc with Plan "retirement owed" (`6ccc5d79`), and the 015, 024 and 043 rows carry the supersession; the spec's `**Frozen:**` line is in its own commit (spec 027 D4). CLAUDE.md keeps its pointer-only bullet (names spec 055). The design system's `AdminCatalog.md` and `../docs/roadmap.md` and `catalog-core.md` were updated in Phase 5. No ADR was proposed. Lessons: three under `docs/lessons/2026-11-09-*` (`ffbf683c`).
 

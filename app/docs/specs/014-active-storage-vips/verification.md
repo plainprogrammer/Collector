@@ -159,7 +159,7 @@ Nothing has been run on arm64 locally; the arm64 evidence is the workflow job ab
 | AC-1.4 | `bin/image-smoke ghcr.io/plainprogrammer/collector:0.1.0` exits 1 with `FAIL: vips: variants can't use libvips:` and the ruby-vips warning | ✓ |
 | AC-2.1 | `active_storage_variant_transformer_spec.rb` "resizes an image with libvips (AC-2.1)" | ✓ |
 | AC-2.2 | `active_storage_variant_transformer_spec.rb` "is the vips transformer (AC-2.2)" | ✓ |
-| AC-2.3 | File shape: `image_publishing_spec.rb` `.github/workflows/ci.yml` "installs libvips and ImageMagick before bin/ci (spec 014 AC-2.3, FR-3)". Run: the `ci` job installed `libvips42t64` before `bin/ci`, which passed with 0 failures | ✓ |
+| AC-2.3 | File shape: `image_publishing_spec.rb` `../.github/workflows/app.yml` "installs libvips and ImageMagick before bin/ci (spec 014 AC-2.3, FR-3)". Run: the `ci` job installed `libvips42t64` before `bin/ci`, which passed with 0 failures | ✓ |
 | AC-2.4 | `bin/ci` above: 925 examples, 0 failures on this machine, which has libvips 8.18.3 | ✓ |
 | AC-3.1 | `libvips_check_spec.rb` `#hint` "is nil when the probe succeeds (AC-3.1)" | ✓ |
 | AC-3.2 | `libvips_check_spec.rb` `#hint` "names libvips and both packages when the probe fails, exits non-zero or can't run (AC-3.2)" | ✓ |

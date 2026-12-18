@@ -510,7 +510,7 @@ None. The maintainer ruled decisions 1–13 and the details P1–P8 on 2026-10-2
 - A new ADR (numbered when written: the next free number on `origin/main`'s `docs/adr`): locations are format version 2, lots in locations are version 3; it supersedes the part of ADR 0020 named in decision 1. ADR 0020's Status line gets a pointer to it, and `docs/adr/README.md`'s index a line.
 - `docs/export-format/README.md`: version 2 (and the sentence that applying a version 1 file leaves locations alone), the sentence in "Versions" about locations, the `locations` section with its character sets, `duplicate_location`, "The same collection", the Coverage tables (the `locations` table and its columns), the version history and the Examples section's rule list.
 - `docs/export-format/v2.schema.json` and its examples (valid, invalid with `problems.json`, comparison); `app/models/export_format/v2.schema.json`, byte-identical.
-- `docs/roadmap.md`: item 9 marked done with the spec and the PR; item 10's version note changed to 3.
+- `../docs/roadmap.md`: item 9 marked done with the spec and the PR; item 10's version note changed to 3.
 - `docs/design-system/`: a doc for the locations page's new pattern under `components/`, listed in the README's app additions; the Navigation list if the header's links change.
 - `docs/architecture/`: the area docs for collection and lots and for data portability, once they exist (spec 027); until then `CLAUDE.md` gains a line on locations and the export's version 2.
 - `docs/specs/README.md`: this spec's row, with the supersessions above (spec 028's own row is not edited by this spec).

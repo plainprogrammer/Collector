@@ -55,7 +55,7 @@ Evidence cells name a spec file and the example's wording (all under `spec/` unl
 | AC-4.4 | Reading: README "Backup and restore" > "What to keep outside the backup" (README.md line 373); see the Phase 7 reading |
 | AC-5.1 | Reading: README "Backup and restore" (README.md line 358); see the Phase 7 reading |
 | AC-5.2 | `bin/backup-smoke`, run locally (Smoke test section): the first step prints "back up while /up is polled (AC-5.2)"; CI on both architectures is the further evidence and has not happened |
-| AC-5.3 | `spec/image_publishing_spec.rb` "runs bin/backup-smoke after bin/image-smoke and before the push, on each architecture (spec 030 AC-5.3)"; `.github/workflows/ci.yml` step "Backup smoke test" (`run: bin/backup-smoke collector:smoke`, line 120) after "Smoke test", in the matrix job "Image (${{ matrix.platform }})"; the first CI run is not yet available |
+| AC-5.3 | `spec/image_publishing_spec.rb` "runs bin/backup-smoke after bin/image-smoke and before the push, on each architecture (spec 030 AC-5.3)"; `../.github/workflows/app.yml` step "Backup smoke test" (`run: bin/backup-smoke collector:smoke`, line 120) after "Smoke test", in the matrix job "Image (${{ matrix.platform }})"; the first CI run is not yet available |
 | AC-5.4 | The support layer `spec/support/backup_helpers.rb` and every non-container example above, run under `bin/ci` (result under `## bin/ci`) |
 | AC-5.5 | `spec/backup_guards_spec.rb` "knows every collector-owned attachment: only ImportUpload's, listed as transient (AC-5.5)" with its negative control "would notice a new attachment (a negative control for the guard above)", and "knows exactly the four production databases (AC-5.5)" |
 | AC-5.6 | **OWED** to the maintainer; see `## NAS restore (AC-5.6)`. Not done |

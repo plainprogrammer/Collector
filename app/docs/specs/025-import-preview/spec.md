@@ -305,7 +305,7 @@ The whole-file cases are decision 10's table; the row cases are decision 9's. A 
 
 - `CLAUDE.md`: the status line ("import isn't built yet"); the export format fact ("nothing reads it yet", and "`json_schemer`, test group, `require: false`"); the Active Storage fact's "No upload feature exists yet", reworded so that it says the import preview's upload is never stored and ADR 0013's owed validation stays with the first Active Storage upload.
 - `README.md`: the "Your data" paragraph's "Import isn't in the app yet", and the Compose and Kamal sections' note of the 40 MB request limit (decision 6).
-- `docs/roadmap.md`: theme A item 4 is marked done.
+- `../docs/roadmap.md`: theme A item 4 is marked done.
 - `docs/adr/0021-…` and its line in `docs/adr/README.md` (Data safety).
 - `docs/adr/0020-export-format.md`: its consequence that import "has to decide where its copy of the rules lives" links to ADR 0021.
 - `docs/design-system/components/MorePage.md`, and `AppHeader.md` if it lists the menu's items; a doc for any new pattern.

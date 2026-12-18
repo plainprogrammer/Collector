@@ -197,7 +197,7 @@ A signed-out request for the export is sent to sign in like any page. The export
 
 - `CLAUDE.md`: the status line ("export and import aren't built yet") and the export format fact ("Nothing in the app reads or writes it yet").
 - `README.md`: the "Your data" paragraph ("Exporting and importing a collection are built against that format; neither is in the app yet").
-- `docs/roadmap.md`: theme A item 3 is marked done, as items 1 and 2 are.
+- `../docs/roadmap.md`: theme A item 3 is marked done, as items 1 and 2 are.
 - `docs/design-system/components/MorePage.md`: the new row.
 - `spec/support/export_format_rules.rb`: its header comment ("the app has no export or import yet").
 

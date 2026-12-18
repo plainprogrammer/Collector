@@ -19,7 +19,7 @@ SPEC-ALIGNED WITH FINDINGS
   - M5: an empty `SEED` counts as unset, and an invalid one stops `bin/ci` with one line.
   - M6: a package cache miss passes when apt had nothing to download.
   - M7: `README.md` describes the groups, the workers and the steps as they are.
-  - M8: the area doc's `ci.yml` and `config/ci.rb` line references, about 30 of which had shifted, each checked against its claim; issue #469's link.
+  - M8: the area doc's `app.yml` and `config/ci.rb` line references, about 30 of which had shifted, each checked against its claim; issue #469's link.
   - M10: examples run both scripts and `config/ci.rb`'s parallel groups. Breaking `fast`, the shard's files and the worker count on purpose each failed one.
   - M2, M4, M5 and M6 had a failing example first.
 - **Signed off** by the maintainer on 2026-12-16: the review, its fixes and the rulings in `progress.md`.

@@ -47,7 +47,7 @@ Whole suite at `7a6256a` (Phase 5): 2467 examples, 0 failures, 1 pending (the ar
 ## Documents (verified by reading)
 
 - `docs/architecture/collection-and-lots.md`: the scanner neighbour line, "Only some ways of adding choose a place", the removing-a-location rule (sitting's place cleared), the #56 open item removed, spec 040 in Sources.
-- `docs/roadmap.md`: item 21a built, and that it ran before the spikes by ruling (decision 1).
+- `../docs/roadmap.md`: item 21a built, and that it ran before the spikes by ruling (decision 1).
 - `docs/specs/README.md`: the 009 and 032 rows name 040 under "Superseded by"; the 040 row names 009 and 032. Specs 009 and 032 are not edited.
 - `docs/architecture/data-portability.md`: checked, no change (the sitting stays left out; the export, its version and coverage are unchanged).
 

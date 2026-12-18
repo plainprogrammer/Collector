@@ -483,7 +483,7 @@ Not criteria; points the plan must keep (from the reviews):
 
 - A new ADR (numbered when written: the next free number on `origin/main`'s `docs/adr`; 0025 unless taken, and #103 expects one too): the location joins the lot's identity, with the options of decision 1, and the format's version 3. It supersedes ADR 0019's open question and ADR 0023's sentence on deleting a location. ADR 0019's and ADR 0023's Status lines get pointers, and `docs/adr/README.md`'s index a line.
 - `docs/export-format/README.md`: version 3 (lot `location`, six-value identity, `unknown_location`, `duplicate_lot`, "The same collection", the expected-changes sentence, Coverage with `lots.location_id`, the version history, the Examples rule list); `docs/export-format/v3.schema.json`, its examples (valid, invalid with `problems.json`, comparison) and `app/models/export_format/v3.schema.json`, byte-identical.
-- `docs/roadmap.md`: item 10 done with this spec and its pull request; item 9's pointer.
+- `../docs/roadmap.md`: item 10 done with this spec and its pull request; item 9's pointer.
 - `docs/design-system/`: a doc for the Location column, the Move copies page and the refusal page if they are new patterns, listed in the README's app additions.
 - `docs/architecture/`: the area docs for collection and lots and for data portability, once they exist (spec 027); until then `CLAUDE.md` gains a line on lots in locations and export format version 3.
 - `docs/specs/README.md`: this spec's row and the supersessions above, in both directions.

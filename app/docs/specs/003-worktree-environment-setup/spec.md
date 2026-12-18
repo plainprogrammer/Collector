@@ -16,8 +16,8 @@ Collector development increasingly happens in parallel git worktrees: created wi
 
 > **Integration constraints.** The setup entrypoint `bin/setup` is fixed by the request: it stays the single, universal setup command. The worktree creators are external systems with fixed contracts, and the plan must integrate with them (verified against git 2.55, Claude Code 2.1.x, Orca 1.4.215):
 > - Plain git runs a `post-checkout` hook on `git worktree add`. `git clone` gives the same signature, and a failing hook makes the command exit non-zero, although the worktree is still created. Hooks are unversioned unless the clone points `core.hooksPath` at a versioned directory.
-> - Claude Code's default worktree creation (under `.claude/worktrees/`, inside the main checkout) copies gitignored paths listed in a repo-root `.worktreeinclude`. It does not run setup commands itself, but it creates worktrees with git, so git's hook fires.
-> - Orca runs `scripts.setup` from a checked-in repo-root `orca.yaml`, with `ORCA_ROOT_PATH` and `ORCA_WORKTREE_PATH` set. It also honours `.worktreeinclude` (literal paths only). Orca creates worktrees with git, so git's hook runs first (synchronously) and Orca's script runs afterwards. On a remote runtime both run against the remote's own primary checkout, which cannot see the developer's local files.
+> - Claude Code's default worktree creation (under `.claude/worktrees/`, inside the main checkout) copies gitignored paths listed in a repo-root `../.worktreeinclude`. It does not run setup commands itself, but it creates worktrees with git, so git's hook fires.
+> - Orca runs `scripts.setup` from a checked-in repo-root `../orca.yaml`, with `ORCA_ROOT_PATH` and `ORCA_WORKTREE_PATH` set. It also honours `../.worktreeinclude` (literal paths only). Orca creates worktrees with git, so git's hook runs first (synchronously) and Orca's script runs afterwards. On a remote runtime both run against the remote's own primary checkout, which cannot see the developer's local files.
 >
 > Research sources and findings: `docs/specs/003-worktree-environment-setup/research.md`.
 
@@ -160,13 +160,13 @@ Setup must handle ignored local state exactly as follows:
 | Environment (`.env*`) files | **Neither** | None exist; secrets come from the credentials key |
 
 **Must:**
-- Use the repo-root `.worktreeinclude` as the single list of files to copy. It contains only literal, gitignored paths (no globs or negation, since Orca rejects them). Setup copies exactly the paths it lists, so Claude Code, Orca, and `bin/setup` never diverge.
+- Use the repo-root `../.worktreeinclude` as the single list of files to copy. It contains only literal, gitignored paths (no globs or negation, since Orca rejects them). Setup copies exactly the paths it lists, so Claude Code, Orca, and `bin/setup` never diverge.
 - Copy a file only when the destination is absent, and set each copied file to mode 0600 regardless of the source's mode.
 - Leave `tmp/local_secret.txt` untouched by the temp-file clearing step.
 
 **Must not:**
 - Copy, symlink, or share any database file, log, or pid file between checkouts.
-- Overwrite any existing file in the worktree. This is a `bin/setup` rule. Claude Code or Orca may independently copy the same `.worktreeinclude` files with identical content, which is acceptable.
+- Overwrite any existing file in the worktree. This is a `bin/setup` rule. Claude Code or Orca may independently copy the same `../.worktreeinclude` files with identical content, which is acceptable.
 
 ### FR-3: Automatic triggering
 
@@ -219,7 +219,7 @@ Every acceptance criterion is verified in one of two ways.
 **Automated (RSpec, run by `bin/ci`):** 
 - Checkout detection.
 - Copy rules and 0600 permissions.
-- `.worktreeinclude` literal-path and gitignore validity.
+- `../.worktreeinclude` literal-path and gitignore validity.
 - Hook trigger conditions (worktree add vs switch vs main checkout/clone). These run in a throwaway git repository with a stub setup command, so the real setup isn't executed.
 - Non-zero trigger failure still exiting 0.
 - Setup serialization.

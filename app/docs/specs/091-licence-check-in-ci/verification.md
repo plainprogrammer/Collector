@@ -22,7 +22,7 @@
 | AC-4.2, AC-2.4 | the `bin/ci checks` run above |
 | AC-4.3 | `licences_rake_spec.rb` and the run above |
 | AC-4.4 | `check_spec.rb` |
-| AC-4.5 | no file under `.github/workflows/` in the diff |
+| AC-4.5 | no file under `../.github/workflows/` in the diff |
 | AC-5.1 | `spec/licences_core_spec.rb` (shown failing on a planted word, then restored) |
 | AC-5.2, AC-5.3 | read: `catalog-core.md`, `release-and-deploy.md`, `CLAUDE.md`, `.claude/rules/testing.md`, `conventions.md` |
 | AC-5.4 | roadmap and specs index rows (`distill-feature` finishes them) |
@@ -41,7 +41,7 @@ Spec, ADR 0031 and plan: my main session (Sonnet 5.5). Spec, ADR and plan review
 
 SPEC-ALIGNED WITH FINDINGS
 
-Opus 5.5, `sdd-superpowers:sdd-review` Mode B, read-only, 2026-11-13, over `git diff 71212946..HEAD`. No blocking or major finding. It ran the five feature spec files (40 examples, 0 failures) and `bin/rails licences:check` on the real tree (151 components, exit 0, as above), and found no change under `.github/`, no Dockerfile, deploy or settings file, and no collectible named in the new files. Every AC and FR is covered (the table above), and the docs state what the code does.
+Opus 5.5, `sdd-superpowers:sdd-review` Mode B, read-only, 2026-11-13, over `git diff 71212946..HEAD`. No blocking or major finding. It ran the five feature spec files (40 examples, 0 failures) and `bin/rails licences:check` on the real tree (151 components, exit 0, as above), and found no change under `../.github/`, no Dockerfile, deploy or settings file, and no collectible named in the new files. Every AC and FR is covered (the table above), and the docs state what the code does.
 
 Findings, all minor:
 

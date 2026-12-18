@@ -140,7 +140,7 @@ The criteria that name a document (AC-3.4, AC-4.5, AC-5.x) are verified by readi
 - [ ] **AC-5.1** Given `spec/licences_core_spec.rb` When it runs Then its file list covers the policy file and the new class, and none names a collectible, source or rights holder.
 - [ ] **AC-5.2** Given the area doc [catalog core](../../architecture/catalog-core.md) When the work is done Then it records the policy file, the rules of decisions 2 to 6, the task and the step, each with its source inline, and its Named constants table lists the new constants; [release and deploy](../../architecture/release-and-deploy.md) lists the step among the `bin/ci checks` steps.
 - [ ] **AC-5.3** Given `CLAUDE.md` When the work is done Then its Commands list has `bin/rails licences:check` (and its Local CI step list names the step) and its Project Status names the policy file; `.claude/rules/testing.md` lists the step among what `bin/ci` runs, and `.claude/rules/conventions.md` says a new dependency under a licence off the list is a decision, not a fix for CI.
-- [ ] **AC-5.4** Given `docs/roadmap.md` and `docs/specs/README.md` When the work is done Then the roadmap's #402 row is marked, and the index has spec 091's row.
+- [ ] **AC-5.4** Given `../docs/roadmap.md` and `docs/specs/README.md` When the work is done Then the roadmap's #402 row is marked, and the index has spec 091's row.
 
 ## Functional Requirements
 

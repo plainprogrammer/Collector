@@ -193,7 +193,7 @@ All criteria are verified in RSpec against a throwaway git repository built in t
 - [ ] **AC-4.6** Given `.claude/rules/code-documentation.md` When it is read Then it says which paths and objects the check judges, that a file's header comment goes above the class the file defines, not above its `module Collector` wrapper, that `@api private` counts, that the check runs in `bin/ci checks`, and that quality and staleness stay with reviews (read)
 - [ ] **AC-4.7** Given `CLAUDE.md`'s Commands list and its Claude Code Hooks section When they are read Then `bin/ci`'s description names the step, in lines of the existing style, and the Project Status paragraph isn't extended (read)
 - [ ] **AC-4.8** (OD6) Given `docs/architecture/release-and-deploy.md`, `docs/specs/README.md` and ADR 0027's consequence that "a later spec may add" a check When they are read Then the area doc states the step, the index has this spec's row and records that spec 054's Out of Scope "a rule that new code carries comments" is superseded (both directions), and ADR 0027 is not edited (read)
-- [ ] **AC-4.9** (decision 5) Given `.github/workflows/ci.yml` When it is read Then the `checks` job's checkout has `fetch-depth: 0`, and an RSpec example names this spec beside the one that already checks it (`spec/script/upgrade/files_spec.rb`) or in `spec/config/ci_definition_spec.rb`
+- [ ] **AC-4.9** (decision 5) Given `../.github/workflows/app.yml` When it is read Then the `checks` job's checkout has `fetch-depth: 0`, and an RSpec example names this spec beside the one that already checks it (`spec/script/upgrade/files_spec.rb`) or in `spec/config/ci_definition_spec.rb`
 
 ## Functional Requirements
 

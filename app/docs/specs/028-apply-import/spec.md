@@ -305,7 +305,7 @@ Each request is judged in this order, and the first that applies decides the res
 
 - `CLAUDE.md`: the status line ("applying an import isn't built yet"), the "Import preview" fact (it stores the upload now) and the Active Storage fact ("ADR 0013's owed validation stays with the first Active Storage upload" is met by this feature).
 - `README.md`: the "Your data" paragraph; the 40 MB limit; that a previewed file is kept for an hour.
-- `docs/roadmap.md`: theme A item 5 marked done.
+- `../docs/roadmap.md`: theme A item 5 marked done.
 - `docs/adr/`: the upload-retention ADR (decision 9; it records the gated Active Storage routes and their consequence for ADR 0013's future uploads) and its line in `docs/adr/README.md`; `docs/adr/0013-active-storage-variants-with-vips.md` links to it from its consequence about the owed validation.
 - `docs/export-format/README.md`: the Coverage table's new line, and nothing else.
 - `docs/architecture/`: the data portability and the release-and-deploy area docs, if they exist by then (spec 027 slice C, #108, #109), else the areas stay listed as not written.
