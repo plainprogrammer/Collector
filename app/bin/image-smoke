@@ -72,6 +72,13 @@ version="$(trim "$("$cli" exec "$name" printenv WYRMS_HOARD_VERSION 2>/dev/null 
 revision="$(trim "$("$cli" exec "$name" printenv WYRMS_HOARD_REVISION 2>/dev/null || true)")"
 [ -n "$version" ] || fail "the image reports no version: ${build_args}"
 grep -qxE '[0-9A-Fa-f]{40}' <<<"$revision" || fail "the image reports no 40-character revision (got '${revision}'): ${build_args}"
+# The source address is the one the footer links (spec 084), so an image without an https address has no source to offer
+# (AGPL section 13). CI builds it from the commit it is testing, so there the address ends in /tree/<that revision>.
+source_url="$(trim "$("$cli" exec "$name" printenv WYRMS_HOARD_SOURCE_URL 2>/dev/null || true)")"
+grep -qE '^https://[^[:space:]]+$' <<<"$source_url" || fail "the image's source address is no https address (got '${source_url}'): ${build_args}"
+if [ -n "${CI:-}" ]; then
+  [[ "$source_url" == */tree/"$revision" ]] || fail "the image's source address doesn't end in /tree/<its revision> (got '${source_url}', revision '${revision}')"
+fi
 short="$(tr 'A-F' 'a-f' <<<"${revision:0:7}")"
 sign_in="$(curl -s "http://127.0.0.1:${port}/session/new")" || fail "the sign-in page did not load"
 grep -qF "Wyrm&#39;s Hoard ${version} (${short}) is free software" <<<"$sign_in" \
@@ -92,6 +99,12 @@ echo "== nothing unexpected in /rails/vendor: at most .keep, javascript and ocr 
 vendor="$("$cli" exec "$name" sh -c 'ls -A /rails/vendor' 2>&1)" || fail "vendor: listing /rails/vendor exited $?:"$'\n'"$vendor"
 stray="$(grep -vxE '\.keep|javascript|ocr' <<<"$vendor" || true)"
 [ -z "$stray" ] || fail "unexpected in /rails/vendor:"$'\n'"$stray"
+
+# The build context is app/, which has no LICENSE unless one is copied there (spec 095 decision 10): the image must
+# carry the licence text it is distributed under. Captured, then tested (no pipe).
+echo "== the licence text is in the image (spec 095)"
+licence_file="$("$cli" exec "$name" sh -c 'cat /rails/LICENSE' 2>&1)" || fail "the image has no /rails/LICENSE"
+grep -qF 'GNU AFFERO GENERAL PUBLIC LICENSE' <<<"$licence_file" || fail "/rails/LICENSE is not the AGPL text"
 
 echo "== development-only paths and secrets must be absent"
 present="$("$cli" exec "$name" sh -c '

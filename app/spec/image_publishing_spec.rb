@@ -102,8 +102,28 @@ RSpec.describe "Image publishing files" do
       expect(script).to include(%(version="$(trim "$("$cli" exec "$name" printenv WYRMS_HOARD_VERSION 2>/dev/null || true)")"),
                                 %(revision="$(trim "$("$cli" exec "$name" printenv WYRMS_HOARD_REVISION 2>/dev/null || true)")"),
                                 %(grep -qF "Wyrm&#39;s Hoard ${version} (${short}) is free software" <<<"$sign_in"))
-      expect(script.scan("printenv").size).to eq(2) # the two named variables and nothing else
+      expect(script.scan("printenv").size).to eq(3) # the three named build facts and nothing else (spec 095 AC-5.3)
       expect(script).to include("WYRMS_HOARD_SOURCE_URL") # the failure message names all three build arguments
+    end
+
+    # The build context is app/, which has no LICENSE of its own unless one is copied there, so an image built from it
+    # could ship without the licence text; this fails such an image (spec 095 AC-5.1).
+    it "fails an image without the licence text, from captured output (spec 095 AC-5.1)", :aggregate_failures do
+      script = Rails.root.join("bin/image-smoke").read
+      expect(script).to include(
+        %(licence_file="$("$cli" exec "$name" sh -c 'cat /rails/LICENSE' 2>&1)" || fail "the image has no /rails/LICENSE"),
+        %(grep -qF 'GNU AFFERO GENERAL PUBLIC LICENSE' <<<"$licence_file" || fail "/rails/LICENSE is not the AGPL text"))
+      expect(script.index("/rails/LICENSE")).to be < script.index("development-only paths and secrets must be absent")
+      expect(script).not_to match(/\| *grep -q/)
+    end
+
+    it "fails an image whose source address is no https address, or with CI set doesn't end in /tree/<revision> (spec 095 AC-5.3)", :aggregate_failures do
+      script = Rails.root.join("bin/image-smoke").read
+      expect(script).to include(
+        %(source_url="$(trim "$("$cli" exec "$name" printenv WYRMS_HOARD_SOURCE_URL 2>/dev/null || true)")"),
+        %(grep -qE '^https://[^[:space:]]+$' <<<"$source_url" || fail),
+        %(if [ -n "${CI:-}" ]; then),
+        %([[ "$source_url" == */tree/"$revision" ]] || fail))
     end
 
     it "requests the licence page before any user exists and reads its list in the image, from captured output (spec 087 AC-6.1, AC-6.2)", :aggregate_failures do
