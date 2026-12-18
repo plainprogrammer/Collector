@@ -9,7 +9,7 @@ Keeps `docs/architecture/` current and retires plans (spec 027 D6 and D7; rules 
 
 Never read `.kamal/secrets`, `config/master.key`, `.env*` or `storage/`; end every `git grep` with `':!.kamal/secrets'`. In an isolated worktree, run one git operation per Bash call, and `git add` and `git commit` in separate calls. Every commit ends with the session's Co-Authored-By trailer.
 
-**Never change a shipped spec beyond spec 027 D4:** its `**Frozen:**` line, its retirement pointer, and plain-text replacements of its links to its own retired plan, each in a commit whose message names "spec 027 D4". No typo fixes, no "superseded" notes, no version bump. Supersessions go in the index.
+**Never change a shipped spec beyond spec 027 D4:** its `**Frozen:**` line, its retirement pointer, and plain-text replacements of its links to its own retired plan, each in a commit whose message names "spec 027 D4". No typo fixes, no "superseded" notes, no version bump. Supersessions go in the index. One more exception: a link target or path that the move into `app/` broke (spec 097; `.claude/rules/documentation.md`).
 
 What the index (`docs/specs/README.md`) says, and the words this skill reads and writes there:
 
