@@ -10,6 +10,8 @@ Each ADR has these sections, in this order:
 - **Decision**: what we will do
 - **Consequences**: what follows, good and bad
 
+This folder holds the **app's** decisions. The repository's own decisions (its layout, the root files, shared CI) are in the root `docs/adr/` (spec 095, ADR 0034), with their own index: [the repository-level index](../../../docs/adr/README.md). **One counter serves both folders**: a number is used once, whichever folder holds the ADR, so check both folders, `origin/main` and open branches before numbering. The next free number is 0035.
+
 Specs and plans link the ADRs they rely on. To change a decision, write a new ADR that supersedes the old one.
 
 An ADR that records a decision made before it was written says so in its Status line ("recorded …, after the fact; decided in spec NNN"), as 0016–0019 do.
@@ -72,10 +74,6 @@ Add a line here with each new ADR. All are Accepted unless the line says otherwi
 
 - [0031](0031-a-dependency-licence-is-a-decision.md): A dependency's licence is a decision: an allowed list, named exceptions, and a CI step that enforces both
 
-### Repository
-
-- [0034](0034-the-repository-is-a-monorepo-in-place.md): The repository becomes a monorepo in place: `app/`, `site/` and later `mobile/` under a thin root, with the private ops repository cloned into an ignored `deploy/`, never a submodule (Proposed)
-
 ### Expected
 
-Named by the [roadmap](../roadmap.md) and written with their specs: none now. The upload-retention ADR expected by spec 028 is 0022 above, and the YARD ADR (spec 027 slice B) is 0027 above (it was expected as 0023, then as the next free number: 0023 went to locations, 0025 to lots in locations, 0026 to form errors).
+Named by the [roadmap](../../../docs/roadmap.md) and written with their specs: none now. The upload-retention ADR expected by spec 028 is 0022 above, and the YARD ADR (spec 027 slice B) is 0027 above (it was expected as 0023, then as the next free number: 0023 went to locations, 0025 to lots in locations, 0026 to form errors).
