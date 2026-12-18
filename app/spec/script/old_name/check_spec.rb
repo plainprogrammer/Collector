@@ -119,6 +119,68 @@ RSpec.describe OldName::Check, type: :model do # rubocop:disable RSpec/SpecFileP
     end
   end
 
+  describe "the repository root's files (spec 095 decision 11)", :git_sandbox do
+    let(:repo) { Pathname(new_repo(root.to_s, app: true, extra_files: extra)) }
+    let(:extra) { {} }
+
+    def root_check = described_class.new(repo, directories: OldName::ROOT_DIRECTORIES, loose_files: OldName::ROOT_FILES, exclusions: [])
+
+    context "with the old name in a root workflow" do
+      let(:extra) { { ".github/workflows/app.yml" => "name: Collector\n" } }
+
+      it "fails the whole check and names the file" do
+        found = OldName.check_all(repo.join("app"), repo, exclusions: [])
+        expect(found.map(&:to_s)).to eq([ ".github/workflows/app.yml:1: the capitalised name" ])
+      end
+    end
+
+    {
+      ".githooks/post-checkout" => ".githooks/post-checkout",
+      "orca.yaml" => "orca.yaml",
+      ".worktreeinclude" => ".worktreeinclude"
+    }.each do |path, name|
+      context "with the old name in #{path}" do
+        let(:extra) { { path => "COLLECTOR_HTTPS=1\n" } }
+
+        it "finds it and names the file" do
+          expect(root_check.call.map(&:path)).to eq([ name ])
+        end
+      end
+    end
+
+    it "judges a root file the app's own check doesn't read", :aggregate_failures do
+      repo.join("orca.yaml").write("name: Collector\n")
+      system("git", "-C", repo.to_s, "add", ".", exception: true)
+      expect(described_class.new(repo.join("app"), exclusions: []).call).to be_empty
+      expect(root_check.call.map(&:path)).to eq([ "orca.yaml" ])
+    end
+
+    it "passes when no root file holds the old name", :aggregate_failures do
+      expect(root_check.call).to be_empty
+      expect(OldName.check_all(repo.join("app"), repo, exclusions: [])).to be_empty
+    end
+
+    it "still fails a stale exclusion of the app's check" do
+      stale = [ OldName::Exclusion.new(path: "spec/gone.rb", pattern: nil, reason: "r") ]
+      found = OldName.check_all(repo.join("app"), repo, exclusions: stale)
+      expect(found.map(&:form)).to eq([ "a stale exclusion: spec/gone.rb" ])
+    end
+
+    it "reads a root path through the root's lists and an app path through the app's", :aggregate_failures do
+      expect(OldName.read?(".github/workflows/app.yml", OldName::ROOT_DIRECTORIES, OldName::ROOT_FILES)).to be(true)
+      expect(OldName.read?("orca.yaml", OldName::ROOT_DIRECTORIES, OldName::ROOT_FILES)).to be(true)
+      expect(OldName.read?("app/models/x.rb", OldName::ROOT_DIRECTORIES, OldName::ROOT_FILES)).to be(false)
+      expect(OldName.read?("orca.yaml")).to be(false)
+      expect(OldName.read?(".github/workflows/app.yml")).to be(false)
+    end
+  end
+
+  it "finds nothing in the real repository root's files either" do
+    root = RepositoryRoot.dir
+    found = described_class.new(root, directories: OldName::ROOT_DIRECTORIES, loose_files: OldName::ROOT_FILES, exclusions: []).call
+    expect(found.map(&:to_s)).to eq([])
+  end
+
   it "finds nothing in the real tree (AC-7.1)" do
     found = described_class.new(Rails.root).call
     expect(found.map(&:to_s)).to eq([])

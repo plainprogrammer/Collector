@@ -1,18 +1,25 @@
 # Fails when the application's old name, Collector, appears in the code, the configuration or the agent's instructions
 # outside a written exclusion (spec 092 decisions 9 to 11, FR-9, issue #438). It matches the old name's forms, never the
 # word: "a collector" is the person, collector_number the card's collector line, collector-export the export's
-# identifier, and those stay (decision 10). Run as `ruby script/old_name/check.rb` from the repository root (the
-# bin/ci checks step, so a documentation-only push runs it too). Development tooling: under script/, outside the image.
+# identifier, and those stay (decision 10). Run as `ruby script/old_name/check.rb` from app/ (the bin/ci checks step, so a
+# documentation-only push runs it too): it judges the app's files, then the files that stay at the repository's root
+# (the workflows, the Git hooks, orca.yaml, .worktreeinclude; spec 095 decision 11). Development tooling: under script/,
+# outside the image.
 return if defined?(OldName)
 
 require "open3"
 require "pathname"
 
 module OldName
-  # What the check reads (decision 11): code and configuration, and the documents an agent takes its instructions from.
-  DIRECTORIES = %w[app/ bin/ config/ db/ lib/ public/ script/ spec/ .github/ .githooks/ .claude/hooks/ .claude/rules/ .claude/skills/].freeze
-  FILES = %w[.dockerignore .rubocop.yml .yardopts .worktreeinclude Dockerfile compose.yaml orca.yaml Gemfile Gemfile.lock
+  # What the check reads in the app (decision 11): code and configuration, and the documents an agent takes its
+  # instructions from. Paths are relative to the app's directory.
+  DIRECTORIES = %w[app/ bin/ config/ db/ lib/ public/ script/ spec/ .claude/hooks/ .claude/rules/ .claude/skills/].freeze
+  FILES = %w[.dockerignore .rubocop.yml .yardopts Dockerfile compose.yaml Gemfile Gemfile.lock
     Rakefile config.ru CLAUDE.md .claude/CLAUDE.md].freeze
+  # What the second pass reads at the repository's root, where the move left them (spec 095 decision 11). Paths are
+  # relative to the repository's root.
+  ROOT_DIRECTORIES = %w[.github/ .githooks/].freeze
+  ROOT_FILES = %w[orca.yaml .worktreeinclude].freeze
 
   # One form of the old name (decision 9), named in a failure.
   Form = Data.define(:name, :pattern)
@@ -74,9 +81,23 @@ module OldName
 
   # Whether the check reads a path at all (decision 11).
   #
-  # @param path [String] a path relative to the repository's root
+  # @param path [String] a path relative to the directory the lists are relative to
+  # @param directories [Array<String>] the folders read (the app's by default; `ROOT_DIRECTORIES` for the root)
+  # @param loose_files [Array<String>] the single files read (the app's by default; `ROOT_FILES` for the root)
   # @return [Boolean]
-  def self.read?(path) = FILES.include?(path) || DIRECTORIES.any? { path.start_with?(it) }
+  def self.read?(path, directories = DIRECTORIES, loose_files = FILES) = loose_files.include?(path) || directories.any? { path.start_with?(it) }
+
+  # Both passes of the check: the app's files with the written exclusions, then the root's files with none (a root file
+  # has nowhere the old name may stay). A stale exclusion of the first pass is a finding.
+  #
+  # @param app_root [Pathname, String] the app's directory (where the check is run from)
+  # @param repository_root [Pathname, String] the repository's root
+  # @param exclusions [Array<Exclusion>] the app pass's exclusions
+  # @return [Array<Finding>] every finding of both passes, empty when the old name is nowhere
+  def self.check_all(app_root, repository_root, exclusions: EXCLUSIONS)
+    Check.new(app_root, exclusions:).call +
+      Check.new(repository_root, directories: ROOT_DIRECTORIES, loose_files: ROOT_FILES, exclusions: []).call
+  end
 
   # The forms in one file's text, line by line.
   #
@@ -97,12 +118,14 @@ module OldName
 
   # Judges the tracked files the check reads.
   class Check
-    # @param root [Pathname, String] the repository's root
+    # @param root [Pathname, String] the directory the paths are relative to (the app's, or the repository's root)
     # @param files [Array<String>, nil] the paths to judge; nil asks git for the tracked files the check reads
     # @param exclusions [Array<Exclusion>]
-    def initialize(root, files: nil, exclusions: EXCLUSIONS)
+    # @param directories [Array<String>] the folders read when `files` is nil
+    # @param loose_files [Array<String>] the single files read when `files` is nil
+    def initialize(root, files: nil, exclusions: EXCLUSIONS, directories: DIRECTORIES, loose_files: FILES)
       @root = Pathname(root)
-      @files = files || tracked.select { OldName.read?(it) }
+      @files = files || tracked.select { OldName.read?(it, directories, loose_files) }
       @exclusions = exclusions
     end
 
@@ -155,7 +178,9 @@ module OldName
 end
 
 if $PROGRAM_NAME == __FILE__
-  found = OldName::Check.new(Dir.pwd).call
+  repository_root, status = Open3.capture2("git", "rev-parse", "--show-toplevel")
+  abort "git rev-parse --show-toplevel failed" unless status.success?
+  found = OldName.check_all(Dir.pwd, repository_root.strip)
   if found.empty?
     puts "The old name appears nowhere outside its exclusions (spec 092)."
   else
