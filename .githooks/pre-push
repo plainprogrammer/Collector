@@ -1,0 +1,38 @@
+#!/bin/sh
+# pre-push <remote> <url>: runs .githooks/deploy-guard --range over what each pushed ref adds (spec 096 decision 5).
+#
+# Git writes one line per ref to standard input: `<local ref> <local sha> <remote ref> <remote sha>`.
+#   - a deletion (local sha all zeros) adds nothing and is skipped;
+#   - an existing branch whose remote sha is a commit of this repository: `<remote sha>..<local sha>`;
+#   - a new branch, and an existing one whose remote sha isn't an object here (a pruned or never-fetched tip, or the
+#     force-push of the rewritten branch that the guard's own remedy prescribes, which the hook mustn't block):
+#     `<local sha> --not --remotes`, every commit no remote-tracking branch holds.
+# It exits on the first refusal with the guard's status. A guard that is missing or not executable fails the push, never
+# passes it. `git push --no-verify` skips this hook; the root CI job is the guard after it.
+
+guard="$(dirname "$0")/deploy-guard"
+
+if [ ! -f "$guard" ] || [ ! -x "$guard" ]; then
+  echo "pre-push: $guard is missing or not executable, so the deploy/ guard can't run" >&2
+  exit 1
+fi
+
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+  case $local_sha in
+    "" | *[!0]*) ;; # a sha: go on
+    *) continue ;; # all zeros: a deletion
+  esac
+  [ -n "$local_sha" ] || continue
+
+  case $remote_sha in
+    "" | *[!0]*) existing=1 ;;
+    *) existing=0 ;;
+  esac
+  if [ "$existing" -eq 1 ] && git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    "$guard" --range "$remote_sha..$local_sha" </dev/null || exit $?
+  else
+    "$guard" --range "$local_sha" --not --remotes </dev/null || exit $?
+  fi
+done
+
+exit 0

@@ -1,0 +1,45 @@
+# The root job (spec 096, ADR 0034 decision 4): fails on a tracked path under deploy/, on a tracked .gitmodules and on
+# any gitlink, in the checked-out tree and in every commit of the pull request. It has no path filter on purpose: the
+# app's workflow is filtered (WyrmsHoard::PushScope::APP_TRIGGERS), so a pull request that touches only deploy/ would
+# get no check from it. The script is .githooks/deploy-guard, the same one the pre-commit and pre-push hooks run.
+name: Root
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Every commit of a pull request is checked, not only its tip: a file added in one commit and removed in the
+          # next must still fail, because the merge keeps the commit that added it.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Guard the tip
+        run: .githooks/deploy-guard
+
+      - name: Guard the range
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            echo "The pull request base commit is not in the checkout, so its commits cannot be checked: failing, because a guard that cannot run must not read as clean." >&2
+            exit 2
+          fi
+          zeros=0000000000000000000000000000000000000000
+          if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "$zeros" ] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            echo "No base commit to compare with (a new branch, or a force-push dropped it): only the tip was checked."
+            exit 0
+          fi
+          .githooks/deploy-guard --range "$BASE_SHA..$HEAD_SHA"

@@ -64,6 +64,96 @@ RSpec.describe "Worktree project configuration" do
     end
   end
 
+  # The repository root's ignore files (spec 096 decision 4 and 6, AC-2.10, AC-2.11).
+  describe "the root .gitignore" do
+    def root_ignored?(path) = git_ignored?(path, directory: RepositoryRoot.dir)
+
+    it "ignores deploy/, the worktrees, local settings, .env and tool state", :aggregate_failures do
+      %w[deploy/anything .claude/worktrees/x/Gemfile .claude/settings.local.json .env .superpowers/x .sdd/x].each do |path|
+        expect(root_ignored?(path)).to be(true), "#{path} must be ignored at the root"
+      end
+    end
+
+    # The transitional block (removed once the maintainer's checkout has moved): without it an unmoved checkout's
+    # secrets sit untracked at the root, one `git add -A` from being committed there.
+    it "still ignores the leftovers of an unmoved checkout", :aggregate_failures do
+      %w[config/master.key storage/x.sqlite3 tmp/local_secret.txt].each do |path|
+        expect(root_ignored?(path)).to be(true), "#{path} must be ignored at the root"
+      end
+    end
+  end
+
+  describe "the root .dockerignore" do
+    let(:entries) do
+      RepositoryRoot.path(".dockerignore").readlines(chomp: true).map(&:strip).reject { |l| l.empty? || l.start_with?("#") }
+    end
+
+    it "lists deploy/, .git/, .claude/, .env*, the app's and the leftovers' secret paths", :aggregate_failures do
+      %w[deploy/ .git/ .claude/ .env* app/config/master.key app/config/credentials/*.key app/.env* app/.kamal/
+         app/storage/ app/log/ app/tmp/ config/*.key tmp/ storage/ log/].each do |entry|
+        expect(entries).to include(entry)
+      end
+    end
+  end
+
+  # The root session's settings (spec 096 decision 7: Option A, riders 1 to 3; rider 4 is ruled no, so the root file
+  # leaves deploy/ readable). Claude Code reads `.claude/` only from the session's own folder, so a session started at
+  # the root (or by `claude --worktree`) needs its own file; the relative patterns anchor at that folder.
+  describe "Claude Code settings" do
+    let(:root_settings) { JSON.parse(RepositoryRoot.path(".claude/settings.json").read) }
+    let(:app_settings) { JSON.parse(Rails.root.join(".claude/settings.json").read) }
+    let(:root_deny) { root_settings.dig("permissions", "deny") }
+    let(:root_ask) { root_settings.dig("permissions", "ask") }
+
+    # The five best-effort rules for getting past the guard (rider 2): a tripwire, not a lock.
+    let(:guard_bypass_rules) do
+      [ "Bash(git commit *--no-verify*)", "Bash(git commit -n*)", "Bash(git commit * -n*)", "Bash(git push *--no-verify*)",
+        "Bash(git *hooksPath*)" ]
+    end
+
+    it "denies the root session the app's secrets, an unmoved checkout's leftovers and the worktree copies", :aggregate_failures do
+      %w[
+        ./app/config/master.key ./app/config/credentials/*.key ./app/.kamal/secrets* ./app/.env* ./app/storage/**
+        ./app/tmp/local_secret.txt ./config/master.key ./config/credentials/*.key ./.env* ./storage/** ./tmp/local_secret.txt
+        ./.claude/worktrees/*/app/config/master.key ./.claude/worktrees/*/app/tmp/local_secret.txt
+      ].each do |path|
+        expect(root_deny).to include("Read(#{path})", "Edit(#{path})")
+      end
+    end
+
+    it "leaves deploy/ readable at the root, as the maintainer ruled (rider 4)" do
+      expect(root_deny.grep(/deploy/)).to be_empty
+    end
+
+    it "carries the credential denies of the app's file, and has no allow list and no hooks", :aggregate_failures do
+      %w[*.sqlite3 *.sqlite3-wal *.sqlite3-shm *.pem *.key *.p12 ~/.ssh/** ~/.aws/** ~/.gem/credentials ~/.config/gh/hosts.yml].each do |path|
+        expect(root_deny).to include("Read(#{path})")
+        expect(app_settings.dig("permissions", "deny")).to include("Read(#{path})")
+      end
+      expect(root_settings["permissions"]).not_to have_key("allow")
+      expect(root_settings).not_to have_key("hooks")
+    end
+
+    it "asks before a workflow edit in both files (spec 095 decision 5)", :aggregate_failures do
+      expect(root_ask).to include("Edit(//**/.github/workflows/**)")
+      expect(app_settings.dig("permissions", "ask")).to include("Edit(//**/.github/workflows/**)")
+    end
+
+    it "asks before an edit of a settings file in both files (rider 1)", :aggregate_failures do
+      expect(root_ask).to include("Edit(//**/.claude/settings*.json)")
+      expect(app_settings.dig("permissions", "ask")).to include("Edit(//**/.claude/settings*.json)")
+    end
+
+    it "asks before committing or pushing past the deploy/ guard in both files (rider 2)", :aggregate_failures do
+      expect(root_ask).to include(*guard_bypass_rules)
+      expect(app_settings.dig("permissions", "ask")).to include(*guard_bypass_rules)
+    end
+
+    it "denies the app session the second worktree secret, tmp/local_secret.txt (rider 3)" do
+      expect(app_settings.dig("permissions", "deny")).to include("Read(./tmp/local_secret.txt)", "Edit(./tmp/local_secret.txt)")
+    end
+  end
+
   describe "YARD (spec 054)" do
     it "ignores the generated site and its cache (AC-3.1)", :aggregate_failures do
       expect(git_ignored?("doc/index.html")).to be(true)

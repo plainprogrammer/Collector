@@ -51,8 +51,11 @@ file checkouts, and the main checkout (including `git clone`), and concurrent ru
 worktree are serialized (`tmp/setup.lock`), so running it twice is safe.
 
 Enabling this replaces the clone's default `.git/hooks/` directory: setup lists any active
-hooks there that stop running. An existing custom `core.hooksPath` is left alone, and
-automatic setup stays off; run `bin/setup` in each new worktree yourself.
+hooks there that stop running. `core.hooksPath=.githooks` also turns on the `deploy/` guard: a
+pre-commit and a pre-push hook that refuse a tracked path under `deploy/`, a `.gitmodules` or
+a gitlink. An existing custom `core.hooksPath` is left alone, and automatic setup and the
+guard stay off (setup's note says so); run `bin/setup` in each new worktree yourself. With the
+guard off, the root CI job is the guard that fires.
 
 - **Copied from the main checkout:** the files listed in `.worktreeinclude`, which is at the repository root
   (`app/config/master.key` and `app/tmp/local_secret.txt`), only when missing in the worktree and

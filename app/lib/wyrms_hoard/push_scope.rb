@@ -34,10 +34,14 @@ module WyrmsHoard
     # The paths that start the app's CI in the new layout, in GitHub's `paths` syntax: the same list as the app
     # workflow's `pull_request` and `push` filters (a guard compares them, spec 095 AC-4.8), so a branch that changed
     # none of them runs no `bin/ci` here either. A `dir/**` entry is a folder and everything in it, dotfiles included.
+    # It holds every root file an app spec or a `bin/ci checks` step reads, so a root-only change that breaks one shows
+    # red on its own pull request: the root workflow (`root.yml`), the root `.claude/settings.json`, `.dockerignore`, and
+    # the root `AGENTS.md` and `CLAUDE.md` that the old-name check reads (spec 096 decision 5, spec 095 decision 7).
+    # `README.md` and `NOTICE` are read by nothing and are not here. The order matches the workflow's two `paths` lists.
     APP_TRIGGERS = %w[
-      app/** .ruby-version LICENSE .gitignore orca.yaml .worktreeinclude .githooks/**
-      .github/dependabot.yml .github/workflows/app.yml .github/workflows/serial.yml
-      .github/workflows/advisory-audit.yml .github/workflows/ghcr-cleanup.yml
+      app/** .ruby-version LICENSE .gitignore .dockerignore AGENTS.md CLAUDE.md orca.yaml .worktreeinclude .githooks/**
+      .claude/settings.json .github/dependabot.yml .github/workflows/app.yml .github/workflows/serial.yml
+      .github/workflows/advisory-audit.yml .github/workflows/ghcr-cleanup.yml .github/workflows/root.yml
       docs/north-star.md docs/roadmap.md
     ].freeze
 

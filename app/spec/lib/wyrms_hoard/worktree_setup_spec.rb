@@ -268,6 +268,13 @@ RSpec.describe WyrmsHoard::WorktreeSetup, :git_sandbox do
       expect(messages).to include(a_string_including("not enabled"))
     end
 
+    it "says the deploy/ guard is off too when a custom hooks path is set", :aggregate_failures do
+      git!(main, "config", "core.hooksPath", ".husky")
+      messages = setup_for(main).enable_worktree_hooks
+      expect(messages).to include(a_string_including("not enabled"))
+      expect(messages).to include(a_string_including("deploy/ guard"))
+    end
+
     it "lists active hooks that stop running", :aggregate_failures do
       add_executable(File.join(main, ".git/hooks/pre-commit"))
       messages = setup_for(main).enable_worktree_hooks

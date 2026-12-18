@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "ask": [
+      "Edit(//**/.github/workflows/**)",
+      "Edit(//**/.claude/settings*.json)",
+      "Bash(git commit *--no-verify*)",
+      "Bash(git commit -n*)",
+      "Bash(git commit * -n*)",
+      "Bash(git push *--no-verify*)",
+      "Bash(git *hooksPath*)"
+    ],
+    "deny": [
+      "Read(./app/config/master.key)",
+      "Edit(./app/config/master.key)",
+      "Read(./app/config/credentials/*.key)",
+      "Edit(./app/config/credentials/*.key)",
+      "Read(./app/.kamal/secrets*)",
+      "Edit(./app/.kamal/secrets*)",
+      "Read(./app/.env*)",
+      "Edit(./app/.env*)",
+      "Read(./app/storage/**)",
+      "Edit(./app/storage/**)",
+      "Read(./app/tmp/local_secret.txt)",
+      "Edit(./app/tmp/local_secret.txt)",
+      "Read(./config/master.key)",
+      "Edit(./config/master.key)",
+      "Read(./config/credentials/*.key)",
+      "Edit(./config/credentials/*.key)",
+      "Read(./.env*)",
+      "Edit(./.env*)",
+      "Read(./storage/**)",
+      "Edit(./storage/**)",
+      "Read(./tmp/local_secret.txt)",
+      "Edit(./tmp/local_secret.txt)",
+      "Read(./.claude/worktrees/*/app/config/master.key)",
+      "Edit(./.claude/worktrees/*/app/config/master.key)",
+      "Read(./.claude/worktrees/*/app/tmp/local_secret.txt)",
+      "Edit(./.claude/worktrees/*/app/tmp/local_secret.txt)",
+      "Read(*.sqlite3)",
+      "Read(*.sqlite3-wal)",
+      "Read(*.sqlite3-shm)",
+      "Read(*.pem)",
+      "Read(*.key)",
+      "Read(*.p12)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.gem/credentials)",
+      "Read(~/.config/gh/hosts.yml)"
+    ]
+  }
+}

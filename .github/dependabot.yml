@@ -20,3 +20,14 @@ updates:
   schedule:
     interval: weekly
   open-pull-requests-limit: 10
+# The container base images the Dockerfile names (spec 096 decision 9). Dependabot is expected to see no image in
+# today's app/Dockerfile: its tag is built from an ARG, and Dependabot's parser does no ARG substitution (a reading of
+# its parser, not a run). Issue #508 gives the Dockerfile a literal tag, and this entry then starts to work. A Ruby bump
+# it proposes would be red against the guard that holds the Dockerfile's RUBY_VERSION equal to the root .ruby-version,
+# so the bump is made together with that file, by hand.
+- package-ecosystem: docker
+  directory: "/app"
+  labels: ["app"]
+  schedule:
+    interval: weekly
+  open-pull-requests-limit: 10
