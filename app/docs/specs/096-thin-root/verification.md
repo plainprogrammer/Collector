@@ -136,3 +136,14 @@ A full `bin/ci` ran once on the working tree before the fix pass's last commit, 
 - **The transitional `.gitignore` and `.dockerignore` lines stay** until the maintainer has moved the main checkout; the follow-up (delete them and their spec lines) is owed after that, in a root and app pull request.
 - **M2's known limit** (above) is recorded in the pull request description for the maintainer to rule on after this wave.
 - **The root job as a required check** is a #485 step, not this pull request's.
+
+## Distillation (`distill-feature`)
+
+2026-12-18. The rules of this spec are in the release and deploy area doc (written in T12 and the fix pass, each statement with its
+source): the root job, the hooks and the guard script with their limits, the filter's five root paths, the old-name check's root
+files, the root session's settings and the bypass rules as a tripwire, the Docker Dependabot entry, the root `.gitignore` and
+`.dockerignore`. This step added the area doc's Distillation log row (the pull request's number goes in once it is opened), marked
+the index row frozen by that doc with its plan's retirement owed, added the spec's frozen line, and replaced `app/CLAUDE.md`'s
+sentence that a root session has no deny rules on the secrets with a pointer. The layout document is the other home of what this
+spec changed. No ADR was proposed: ADR 0034 decision 4 already holds the decision, and the symlink and the five-rule tripwire are
+recorded in the spec.
