@@ -12,8 +12,8 @@ Kamal, backups, upgrades and building from source.
 
 | Folder | What it is | State |
 |---|---|---|
-| [`app/`](app/) | The Rails app people self-host, with its image, specs and documents | Today's side; the only one that releases |
-| `site/` | The project's site for wyrmshoard.com | Coming |
+| [`app/`](app/) | The Rails app people self-host, with its image, specs and documents | Here; the only side that releases |
+| [`site/`](site/) | The project's site for wyrmshoard.com | Here, as a placeholder that says the site is coming soon |
 | `mobile/` | Native shells | Coming |
 
 The root holds only what more than one side shares: this file, the licence, the shared documents in [`docs/`](docs/),
@@ -23,7 +23,8 @@ the Git hooks, the workflows and the instructions for agents. The layout, and wh
 ## Contributing
 
 Start with [`AGENTS.md`](AGENTS.md) for the rules every side shares, and with the instructions of the side you change
-(for the app, [`app/CLAUDE.md`](app/CLAUDE.md) and [`app/README.md`](app/README.md)). Branch and commit names follow
+(for the app, [`app/CLAUDE.md`](app/CLAUDE.md) and [`app/README.md`](app/README.md); for the site,
+[`site/AGENTS.md`](site/AGENTS.md) and [`site/README.md`](site/README.md)). Branch and commit names follow
 [`app/docs/git-convention.md`](app/docs/git-convention.md) on every side.
 
 ## Licence

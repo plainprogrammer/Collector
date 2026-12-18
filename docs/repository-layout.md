@@ -4,20 +4,18 @@ How this repository is organized, and where each kind of work lives. Written 17 
 
 ## Target and present
 
-**This document describes the layout the move will produce, not the layout today.** Today the Rails app fills the root. The move is four issues, each its own pull request, merged in this order: [#480](https://github.com/plainprogrammer/wyrmshoard/issues/480) moves the app into `app/` and fixes every path; then [#481](https://github.com/plainprogrammer/wyrmshoard/issues/481) (the thin root and the `deploy/` guard, spec 096), [#482](https://github.com/plainprogrammer/wyrmshoard/issues/482) (path references in documents and agent memory) and [#483](https://github.com/plainprogrammer/wyrmshoard/issues/483) (`site/`) follow in parallel. #481 has merged with the pull request that removed its tags from this document (spec 096); #482 and #483 are still to come. The tracking issue is [#485](https://github.com/plainprogrammer/wyrmshoard/issues/485).
+**This document describes the layout as it is.** It was written before anything moved, as the layout the move would produce. The move was four issues, each its own pull request: [#480](https://github.com/plainprogrammer/wyrmshoard/issues/480) moved the app into `app/` and fixed every path (spec 095); then [#481](https://github.com/plainprogrammer/wyrmshoard/issues/481) (the thin root and the `deploy/` guard, spec 096), [#482](https://github.com/plainprogrammer/wyrmshoard/issues/482) (path references in documents and agent memory, spec 097) and [#483](https://github.com/plainprogrammer/wyrmshoard/issues/483) (`site/`, spec 098) followed. Each removed its tags from this document when it merged, and none is left. The tracking issue is [#485](https://github.com/plainprogrammer/wyrmshoard/issues/485), which keeps the maintainer's own steps.
 
-How to tell the two apart: in the tree below, a path with no tag exists today at that path. A tag names the issue that creates it (this document and ADR 0034 are made by the pull request that records the decision, so they carry none):
+In the tree below, a path with no tag exists at that path. Two tags remain:
 
-- A tag in the path column (`[#480]`, `[#483]`) marks a path that issue makes: for #480, today's path with `app/` in front, a renamed workflow, or a new file such as `.git-blame-ignore-revs`.
-- A tag inside a comment marks a change that issue makes to a path that exists today; it sits next to the clause it marks.
 - `[maintainer]` is a step the maintainer takes by hand, outside any pull request.
 - `[later]` is a folder that doesn't exist until its work starts.
 
-A path under a tagged folder carries that folder's tag. Until #480 has merged, the paths in the rest of this repository's documents are today's paths; [#482](https://github.com/plainprogrammer/wyrmshoard/issues/482) updates them once the move has happened, and the root `docs/roadmap.md` and `docs/north-star.md` link into folders that move (`specs/`, `adr/`, `superpowers/`, `design-system/`, `export-format/`) and to `.claude/memory/`, so their links need the same sweep, which goes beyond the folders under `app/` that #482's body names.
+A path under a tagged folder carries that folder's tag.
 
 ## Intent
 
-The repository holds the Wyrm's Hoard project: the Rails app people self-host, the site at wyrmshoard.com, and later the native shells. An agent should be able to work on one of them without loading what the others need. The one side that exists today, the app, is also the only one that releases.
+The repository holds the Wyrm's Hoard project: the Rails app people self-host, the site at wyrmshoard.com, and later the native shells. An agent should be able to work on one of them without loading what the others need. Two sides exist today, the app and the site, and the app is the only one that releases.
 
 ## Goals
 
@@ -67,13 +65,13 @@ wyrmshoard/
 ├── deploy/              [maintainer]  the clone of the private ops repository: ignored, never tracked
 ├── .githooks/                   Git hooks, for every side (core.hooksPath is per repository); post-checkout runs the app's setup from app/; pre-commit, pre-push and deploy-guard are the deploy/ guard ("`deploy/`")
 ├── .github/
-│   ├── dependabot.yml           one entry per manifest ("Dependency updates"); moves its Bundler entry to /app and labels both entries; [#483] adds the site's
+│   ├── dependabot.yml           one entry per manifest ("Dependency updates"); the app's Bundler entry is at /app and the site's at /site, and every entry is labelled
 │   └── workflows/
 │       ├── app.yml              today's ci.yml: the app's CI, image and release publishing
 │       ├── serial.yml           the weekly serial run of the app's suite; works in app/
 │       ├── advisory-audit.yml   the daily advisory audit; works in app/
 │       ├── ghcr-cleanup.yml     the weekly package cleanup; works in app/
-│       ├── site.yml     [#483]  builds the site
+│       ├── site.yml             builds the site; runs for site/**, .ruby-version and itself
 │       └── root.yml             the root job: fails on a tracked path under deploy/, a .gitmodules or any gitlink; no path filter
 ├── app/                         the Rails app: everything the repository held at its root before the move
 │   ├── CLAUDE.md  README.md  Gemfile  Gemfile.lock  Rakefile  config.ru
@@ -89,7 +87,7 @@ wyrmshoard/
 │       ├── specs/  architecture/  design-system/  export-format/
 │       ├── lessons/  superpowers/  screenshots/
 │       └── git-convention.md  releasing.md  backup-restore.md
-├── site/                [#483]  the site for wyrmshoard.com: Jekyll, plain CSS, placeholder pages
+├── site/                        the site for wyrmshoard.com: Jekyll, plain CSS, placeholder pages; its own AGENTS.md, CLAUDE.md and README.md
 └── mobile/              [later] the native shells, when that work starts
 ```
 
@@ -153,7 +151,7 @@ What the guard does not do (spec 096 decision 5, "Limits"):
 ## CI
 
 - **App.** `.github/workflows/app.yml` (today's `ci.yml`, renamed by #480). It runs for a pull request or a push to `main` that changes a path in its filter, which is `WyrmsHoard::PushScope::APP_TRIGGERS` (a spec holds the workflow's `paths` equal to it): `app/**`, `.ruby-version`, `LICENSE`, the root `.gitignore` and `.dockerignore`, `AGENTS.md`, `CLAUDE.md`, `orca.yaml`, `.worktreeinclude`, `.githooks/**`, the root's `.claude/settings.json`, `.github/dependabot.yml`, the four app workflows, `.github/workflows/root.yml`, `docs/north-star.md` and `docs/roadmap.md`. The five paths of spec 096 (`.github/workflows/root.yml`, `.claude/settings.json`, `.dockerignore`, `AGENTS.md`, `CLAUDE.md`) are root files an app spec or a `bin/ci checks` step reads, so a change to one runs the app's CI; `README.md` and `NOTICE` are read by nothing and run only the root job. It runs the Ruby steps with `working-directory: app`, reads the Ruby version from the root `.ruby-version`, and builds the image with `context: app`. A release tag runs it whole whatever the filter says: GitHub doesn't evaluate path filters for pushes of tags (github/docs, `data/reusables/actions/workflows/triggering-a-workflow-paths1.md`). Its jobs are today's: the checks, the RSpec shards, the image, the smoke tests and the release publishing. The scheduled workflows `serial.yml`, `advisory-audit.yml` and `ghcr-cleanup.yml` work in `app/` and have no path filter.
-- **Site.** `.github/workflows/site.yml` ([#483](https://github.com/plainprogrammer/wyrmshoard/issues/483)). It runs when `site/**` or the workflow changes, and builds the site.
+- **Site.** `.github/workflows/site.yml` ([#483](https://github.com/plainprogrammer/wyrmshoard/issues/483), spec 098). It runs when `site/**`, the root `.ruby-version` or the workflow changes, and builds the site with `site/bin/build`, which fails on a Jekyll warning as well as an error. It has no deploy step: where the site is hosted is not decided.
 - **Root.** `.github/workflows/root.yml` ([#481](https://github.com/plainprogrammer/wyrmshoard/issues/481), spec 096), one job, `deploy-guard`, with **no path filter**: it runs for every pull request and every push to `main`, and fails on a tracked path under `deploy/`, a tracked `.gitmodules` and any gitlink, in the tip and in every commit of a pull request (`.githooks/deploy-guard`).
 - **Required checks.** `main` is protected with no required status check today, so a pull request that touches no path of the app's filter (`app/**` and the few root files it reads) simply has no app check, and no summary job is needed. If a path-filtered check is ever made required, an always-run summary job has to come first, or the pull requests that skip the filter would wait for a check that never reports.
 - **Hooks.** Claude Code's pre-push hook (`app/.claude/hooks/pre_push_ci.rb` after the move) runs the app's `bin/ci` only when a path of the app's filter changed (`bin/ci checks` alone for a documentation-only branch).
@@ -162,10 +160,10 @@ What the guard does not do (spec 096 decision 5, "Limits"):
 
 Version updates come from `.github/dependabot.yml`, one entry per manifest, so each Dependabot pull request touches one manifest, which belongs to one side.
 
-| Side | Entry | After the change |
+| Side | Entry | Made by |
 |---|---|---|
 | `app/` | Bundler at `/app`, labelled `app` (today at `/`, with its security group) | #480 |
-| `site/` | Bundler at `/site`, labelled `site` | #483 |
+| `site/` | Bundler at `/site`, labelled `site`, after the app's entry | #483 (spec 098) |
 | the workflows | GitHub Actions at `/`, labelled `repo` | #480 adds the label |
 | the app's container base image | Docker at `/app`, labelled `app` (it edits `app/Dockerfile`) | #481 |
 
