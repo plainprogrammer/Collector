@@ -1,7 +1,23 @@
-# Transitional (spec 095): replaced by #481's root .gitignore. Anchored at the root so an existing checkout's
-# leftovers and secrets stay ignored there after the app moves into app/ (the app's own .gitignore is app/.gitignore).
-/config/*.key
+# The repository root's ignore file (spec 096 decision 4). The app's own is app/.gitignore.
+
+# Permanent, for root paths.
+# The maintainer's private ops clone: never committed (the guard in .githooks/deploy-guard refuses it too).
+/deploy/
+# Where `claude --worktree` puts a checkout, and a session's local settings.
+/.claude/worktrees/
+/.claude/settings.local.json
+# What the spec-driven skills write at the folder a session started in, which is the root for a root session.
+/.superpowers/
+/.sdd/
+# A secret file at the root is never committed.
 /.env*
+
+# Transitional (spec 095, spec 096 decision 4): an existing checkout that has not moved into app/ still has its
+# secrets and generated files at the root, where they would be untracked and one `git add -A` from being committed
+# at the wrong path. Delete this block, and the lines of spec/project_config_spec.rb that hold it, in the pull
+# request that follows the maintainer's move of the main checkout and the removal or merge of every worktree that was
+# open at the move (spec 095 decision 16, the last step of #485).
+/config/*.key
 /storage/
 /tmp/
 /log/
@@ -11,7 +27,3 @@
 /.yardoc/
 /.bundle/
 /coverage/
-/.superpowers/
-/.sdd/
-/.claude/settings.local.json
-/.claude/worktrees/

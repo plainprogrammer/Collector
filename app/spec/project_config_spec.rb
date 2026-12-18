@@ -64,6 +64,38 @@ RSpec.describe "Worktree project configuration" do
     end
   end
 
+  # The repository root's ignore files (spec 096 decision 4 and 6, AC-2.10, AC-2.11).
+  describe "the root .gitignore" do
+    def root_ignored?(path) = git_ignored?(path, directory: RepositoryRoot.dir)
+
+    it "ignores deploy/, the worktrees, local settings, .env and tool state", :aggregate_failures do
+      %w[deploy/anything .claude/worktrees/x/Gemfile .claude/settings.local.json .env .superpowers/x .sdd/x].each do |path|
+        expect(root_ignored?(path)).to be(true), "#{path} must be ignored at the root"
+      end
+    end
+
+    # The transitional block (removed once the maintainer's checkout has moved): without it an unmoved checkout's
+    # secrets sit untracked at the root, one `git add -A` from being committed there.
+    it "still ignores the leftovers of an unmoved checkout", :aggregate_failures do
+      %w[config/master.key storage/x.sqlite3 tmp/local_secret.txt].each do |path|
+        expect(root_ignored?(path)).to be(true), "#{path} must be ignored at the root"
+      end
+    end
+  end
+
+  describe "the root .dockerignore" do
+    let(:entries) do
+      RepositoryRoot.path(".dockerignore").readlines(chomp: true).map(&:strip).reject { |l| l.empty? || l.start_with?("#") }
+    end
+
+    it "lists deploy/, .git/, .claude/, .env*, the app's and the leftovers' secret paths", :aggregate_failures do
+      %w[deploy/ .git/ .claude/ .env* app/config/master.key app/config/credentials/*.key app/.env* app/.kamal/
+         app/storage/ app/log/ app/tmp/ config/*.key tmp/ storage/ log/].each do |entry|
+        expect(entries).to include(entry)
+      end
+    end
+  end
+
   describe "YARD (spec 054)" do
     it "ignores the generated site and its cache (AC-3.1)", :aggregate_failures do
       expect(git_ignored?("doc/index.html")).to be(true)

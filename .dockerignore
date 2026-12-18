@@ -1,0 +1,24 @@
+# The repository root's .dockerignore (spec 096 decision 6). No build uses the root as its context today: the app's
+# builds use `context: app` and read app/.dockerignore. This file is for a build that ever does, so that deploy/
+# (the maintainer's private ops clone) and every secret stay out of its context. It does not affect the image.
+deploy/
+.git/
+# Worktrees with copied secrets, and settings.local.json.
+.claude/
+.env*
+
+# The app's secret and data paths under their prefix.
+app/config/master.key
+app/config/credentials/*.key
+app/.env*
+app/.kamal/
+app/storage/
+app/log/
+app/tmp/
+
+# The leftovers of a checkout that has not moved into app/. These go with the .gitignore's transitional block,
+# in the follow-up pull request that deletes it.
+config/*.key
+tmp/
+storage/
+log/
