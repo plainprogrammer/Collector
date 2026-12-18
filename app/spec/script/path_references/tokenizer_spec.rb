@@ -72,7 +72,7 @@ RSpec.describe PathReferences::Tokenizer, type: :model do # rubocop:disable RSpe
 
   it "finds only blob and tree addresses", :aggregate_failures do
     found = tokens("[a](#{repository}/blob/main/docs/x.md) #{repository}/issues/482 #{repository}/tree/main/app/docs/ " \
-      "#{repository}/pull/3 https://github.com/plainprogrammer/Collector/blob/main/docs/x.md\n")
+      "#{repository}/pull/3 https://github.com/someone/other-repo/blob/main/docs/x.md\n")
     expect(found.map { [ it.form, it.rev, it.path ] }).to eq([ [ :address, "main", "docs/x.md" ], [ :address, "main", "app/docs/" ] ])
   end
 
