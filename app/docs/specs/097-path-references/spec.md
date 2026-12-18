@@ -8,6 +8,7 @@
 **Branch:** `097-path-references`
 **Issue:** [#482](https://github.com/plainprogrammer/wyrmshoard/issues/482), under the tracking issue [#485](https://github.com/plainprogrammer/wyrmshoard/issues/485)
 **Follows:** spec 095 (decisions 11, 13 and 14: what #480 fixed because a check reads it, and what it left for this spec)
+**Plan:** retired in `02f60e63b5352eae9efd3c8db1c0c685cdc0cddf`; read it with `git show 02f60e63b5352eae9efd3c8db1c0c685cdc0cddf^:app/docs/specs/097-path-references/plan.md`
 
 ---
 
