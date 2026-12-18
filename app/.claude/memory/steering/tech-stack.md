@@ -6,7 +6,7 @@ loaded-by: sdd-brainstorm, sdd-specify, sdd-plan, sdd-execute, sdd-review
 # Tech Stack
 
 ## Languages
-Ruby 4.0.10, pinned via `.ruby-version`. Minimal JavaScript via Stimulus.
+Ruby 4.0.10, pinned via `../.ruby-version`. Minimal JavaScript via Stimulus.
 
 ## Frameworks
 - Ruby on Rails 8.1.4
