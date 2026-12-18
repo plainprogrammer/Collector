@@ -53,14 +53,51 @@ module PathReferences
   # many occurrences it covers and why.
   Kept = Data.define(:file, :context, :token, :count, :reason)
 
-  # The documents the sweep leaves alone (decision 1). Filled in with the check.
-  EXEMPT = [].freeze
+  # What is swept, and so rewritten where the move broke a reference (decision 1): the folders and the two root documents.
+  # Every other tracked `.md` file is only reported, under "outside the sweep".
+  SWEPT = %w[app/docs/specs/ app/docs/adr/ app/docs/architecture/ app/.claude/memory/ docs/roadmap.md docs/north-star.md].freeze
 
-  # The hand rulings (decision 6). Filled in once the first report has been read.
+  # The documents the sweep leaves alone (decision 1, Gate A ruling 1): counted and reported, never changed. A path ending
+  # in `/` is a folder. #480 wrote or rewrote the first two for the new layout, and their bare names of root files are
+  # written in the repository's frame on purpose; the third holds the rule's own examples, which a rewrite would corrupt.
+  EXEMPT = [
+    Exemption.new(path: "app/docs/specs/095-move-app-into-app/",
+      reason: "written for the new layout by #480 (decision 1)"),
+    Exemption.new(path: "app/docs/architecture/release-and-deploy.md",
+      reason: "written for the new layout by #480; the tool can't make it consistent, since app.yml, a root file #480 created, " \
+              "is history by decision 4 and would stay bare beside a rewritten ../orca.yaml (decision 1, Gate A ruling 1)"),
+    Exemption.new(path: "app/docs/specs/097-path-references/",
+      reason: "holds the rule's own examples (ci.yml:136, orca.yaml), which a rewrite would corrupt (decision 1)")
+  ].freeze
+
+  # The hand rulings (decision 6): a reference left as it is, on purpose. Filled in once the first report has been read.
   KEPT = [].freeze
 
   # Reads the swept documents and gives a verdict on each reference in them.
+  #
+  # Reading is the one place the script opens files, and it opens a tracked `.md` file only: every other path is learned
+  # from Git's lists, and a path under `.kamal/`, `deploy/` or `storage/` or a `.env*` file or `config/master.key` is
+  # skipped before the reader is called, tracked or not (AC-1.12, spec 095's off-limits list).
   class Check
+    # Folders that are never read, wherever they sit in the tree (AC-1.12).
+    UNREADABLE_FOLDERS = %w[.kamal deploy storage].freeze
+
+    # The documents the report puts first among those outside the sweep: agents act on them (Gate A ruling 2).
+    OUTSIDE_FIRST = %w[app/.claude/rules/ app/.claude/skills/].freeze
+
+    # The verdicts a document on the exempt list takes instead: what had not been decided before step 4 (decision 4), so
+    # never `ok`, `pinned`, `pattern` or `ambiguous`.
+    EXEMPTABLE = %i[history moved moved_with_line gone].freeze
+
+    # The verdicts a `KEPT` entry may cover (decision 4.5): what steps 3, 6 and 7 would have called a finding.
+    KEEPABLE = %i[moved moved_with_line gone ambiguous].freeze
+
+    # @return [String] the repository's root
+    attr_reader :repository_root
+
+    # @return [#call] reads the text of the file at an absolute path
+    attr_reader :reader
+
     # @param repository_root [String] the repository's root (the folder above app/)
     # @param reader [#call] reads the text of the file at an absolute path; the examples watch it
     # @param exempt [Array<Exemption>]
@@ -72,8 +109,99 @@ module PathReferences
       @kept = kept
     end
 
+    # The layout of the repository: the tree before the move and the tree now.
+    #
+    # @return [Layout]
+    # @raise [NoMoveCommit] when `.git-blame-ignore-revs` or the commit it names is missing
+    def layout = @layout ||= Layout.new(@repository_root, Layout.move_sha(@repository_root, @reader))
+
+    # @return [Array<String>] the tracked `.md` files that may be read, repository-relative, in Git's order
+    def markdown_files = layout.tracked_files.select { it.end_with?(".md") && !unreadable?(it) }
+
+    # @return [Array<String>] the files of {#markdown_files} that are swept (decision 1)
+    def swept_files = markdown_files.select { swept?(it) }
+
+    # Reads every tracked `.md` file once and judges its references: the swept documents into `findings` (exempt and
+    # kept rulings applied), the others into `outside_sweep` (only what the move broke).
+    #
+    # Opens each file through the reader and nothing else; run it twice and it gives the same answer.
+    #
     # @return [Result]
-    def call = raise(NotImplementedError, "PathReferences::Check#call")
+    # @raise [NoMoveCommit] when the move commit can't be found
+    def call
+      findings = []
+      would_be_moved = []
+      outside_sweep = []
+      lines = {}
+      markdown_files.each do |file|
+        text = read(file) or next
+        judged = references(file, text).map { verdict.call(it) }
+        if swept?(file)
+          lines[file] = text.lines
+          judged.each { |finding| findings << exempt(finding, would_be_moved) }
+        else
+          outside_sweep.concat(judged.select { BROKEN.include?(it.verdict) })
+        end
+      end
+      stale = apply_kept(findings, lines)
+      Result.new(findings:, stale_kept: stale, outside_sweep: outside_first(outside_sweep), would_be_moved:)
+    end
+
+    private
+
+    def verdict = @verdict ||= Verdict.new(layout)
+
+    # The text of a tracked file, or nil when it is deleted from this checkout (nothing to judge).
+    def read(file)
+      @reader.call(File.join(@repository_root, file))
+    rescue Errno::ENOENT
+      nil
+    end
+
+    def references(file, text)
+      Tokenizer.call(file, text, top_level: layout.top_level, renamed_basenames: layout.renamed_basenames)
+    end
+
+    def swept?(file) = SWEPT.any? { it.end_with?("/") ? file.start_with?(it) : file == it }
+
+    # A path under a folder that is never read, a `.env*` file or the master key (AC-1.12).
+    def unreadable?(path)
+      *folders, name = path.split("/")
+      folders.intersect?(UNREADABLE_FOLDERS) || name.start_with?(".env") || path == "config/master.key" || path.end_with?("/config/master.key")
+    end
+
+    # Decision 4.4: a document on the list takes `:exempt` for what the earlier steps hadn't decided; what it would have
+    # been, when that is `:moved`, is kept for the report (AC-1.15, AC-3.7).
+    def exempt(finding, would_be_moved)
+      return finding unless EXEMPTABLE.include?(finding.verdict) && exempt?(finding.reference.file)
+
+      would_be_moved << finding if %i[moved moved_with_line].include?(finding.verdict)
+      Finding.new(reference: finding.reference, verdict: :exempt, place: nil)
+    end
+
+    def exempt?(file) = @exempt.any? { it.path.end_with?("/") ? file.start_with?(it.path) : file == it.path }
+
+    # Decision 4.5 and 6: an entry covers the references of its file, on the lines that hold its context, whose text is
+    # its token; it applies only if their number is its count and every one is a verdict a hand ruling can keep. An entry
+    # that doesn't hold is stale and changes nothing. Relabels `findings` in place and returns the stale entries.
+    def apply_kept(findings, lines)
+      @kept.reject do |entry|
+        indexes = findings.each_index.select { matches?(findings[it], entry, lines) }
+        holds = indexes.size == entry.count && indexes.all? { KEEPABLE.include?(findings[it].verdict) }
+        indexes.each { findings[it] = Finding.new(reference: findings[it].reference, verdict: :kept, place: nil) } if holds
+        holds
+      end
+    end
+
+    def matches?(finding, entry, lines)
+      reference = finding.reference
+      reference.file == entry.file && reference.token == entry.token && lines.fetch(entry.file)[reference.line - 1].include?(entry.context)
+    end
+
+    # Rules and skills first, then Git's order (a stable sort).
+    def outside_first(findings)
+      findings.each_with_index.sort_by { |finding, index| [ OUTSIDE_FIRST.any? { finding.reference.file.start_with?(it) } ? 0 : 1, index ] }.map(&:first)
+    end
   end
 
   # Fixes the `:moved` references a check found, by column, and writes the files (decision 5).

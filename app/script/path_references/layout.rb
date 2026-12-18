@@ -75,6 +75,10 @@ module PathReferences
     # @return [Hash{String => String}] a bare basename the move renamed, to the file's old path (`"ci.yml" => ".github/workflows/ci.yml"`)
     def renamed_basenames = RENAMES.keys.to_h { [ File.basename(it), it ] }
 
+    # @return [Array<String>] every path Git tracks now, repository-relative, in Git's order (the list of tracked paths is
+    #   how the script learns which documents exist; it opens none of them here)
+    def tracked_files = @tracked_files ||= git("ls-files", "-z").split("\0")
+
     # @param path [String] a repository-relative path, with or without a trailing slash
     # @return [Boolean] whether Git tracks it now: a file, or a folder that holds one
     def tracked?(path) = member?(current_paths, path)
@@ -94,7 +98,7 @@ module PathReferences
     private
 
     # The tracked files and every folder that holds one; the root is always there.
-    def current_paths = @current_paths ||= with_folders(git("ls-files", "-z").split("\0"))
+    def current_paths = @current_paths ||= with_folders(tracked_files)
 
     # The files of the tree before the move and their folders.
     def old_paths = @old_paths ||= with_folders(git("ls-tree", "-r", "--name-only", "-z", "#{@move_sha}^").split("\0"))
