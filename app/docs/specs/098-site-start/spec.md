@@ -2,8 +2,9 @@
 
 **Type:** bounded
 **Status:** Approved
-**Version:** 1.0.0
+**Version:** 1.0.1
 **Created:** 2026-12-18
+**Last Updated:** 2026-12-18
 **Branch:** `098-site-start`
 **Issue:** [#483](https://github.com/plainprogrammer/wyrmshoard/issues/483)
 
@@ -39,10 +40,12 @@ document's decision, not this spec's.
   `assets/site.css` by a `<link rel="stylesheet">`, and loads nothing from another host (no script, font, image or
   stylesheet with an absolute URL); the links between pages and to the stylesheet are written in the sources with
   Jekyll's `relative_url` filter.
-- [ ] **AC-1.7** Given the site's sources When `site/Gemfile`, `site/Gemfile.lock` and `site/_config.yml` are read Then
-  Jekyll is the only gem the `Gemfile` names; the lockfile is tracked and lists the `x86_64-linux` platform beside the
-  maintainer's; and the configuration names no theme and no plugin, sets `url: https://wyrmshoard.com` and
-  `baseurl: ""`, and sets Liquid's `error_mode`, `strict_filters` and `strict_variables` to strict.
+- [ ] **AC-1.7** Given the site's sources When `site/Gemfile`, `site/Gemfile.lock` and `site/_config.yml` are read
+  Then Jekyll is the only gem the `Gemfile` names, beside `bigdecimal` (v1.0.1: Liquid 4 requires it without declaring
+  it and Ruby 4.0 doesn't ship it, so Jekyll fails to load without the line; the `Gemfile` says so); the lockfile is
+  tracked and lists the `x86_64-linux` platform beside the maintainer's; and the configuration names no theme and no
+  plugin, sets `url: https://wyrmshoard.com` and `baseurl: ""`, and sets Liquid's `error_mode`, `strict_filters` and
+  `strict_variables` to strict.
 - [ ] **AC-1.8** Given a build has run in `site/` When `git status` runs Then it lists nothing under `site/_site/`,
   `site/.jekyll-cache/`, `site/vendor/` or `site/.bundle/`, because `site/.gitignore` names them; the root
   `.gitignore` is unchanged.
@@ -133,3 +136,9 @@ document's decision, not this spec's.
   ([#515](https://github.com/plainprogrammer/wyrmshoard/issues/515)).
 - A Dependabot group or security group for the site's gems.
 - New specs under `app/spec/`, and any change to the app's code.
+
+## Changelog
+
+| Version | Date | Change |
+|---------|------|--------|
+| 1.0.1 | 2026-12-18 | PATCH, found when the site was first built: AC-1.7 allows `bigdecimal` in the `Gemfile` beside Jekyll. Liquid 4.0.4, the newest Liquid that Jekyll 4.4.1 accepts, requires `bigdecimal` without declaring it; Ruby stopped shipping it as a default gem in 3.4; and `google-protobuf` 4.37 no longer brings it in, as 4.36 did for the model site. With Jekyll alone the build stops at a load error |

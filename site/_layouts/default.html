@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.url == "/" %}{{ site.title | escape }}{% else %}{{ page.title | escape }} · {{ site.title | escape }}{% endif %}</title>
+  <meta name="description" content="Wyrm's Hoard is a self-hostable web app for tracking collectibles, starting with Magic: The Gathering.">
+  <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+</head>
+<body>
+  <header>
+    <a class="name" href="{{ '/' | relative_url }}">{{ site.title | escape }}</a>
+    <nav aria-label="Pages">
+      <a href="{{ '/self-hosting/' | relative_url }}">Self-hosting</a>
+      <a href="{{ '/licence/' | relative_url }}">Licence</a>
+    </nav>
+  </header>
+  <main>
+    {{ content }}
+  </main>
+</body>
+</html>

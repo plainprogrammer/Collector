@@ -1,0 +1,9 @@
+source "https://rubygems.org"
+
+# Jekyll is the site's one tool: no theme, no plugins (site/AGENTS.md).
+gem "jekyll", "~> 4.4"
+
+# Not a tool of the site's: Liquid 4, which Jekyll 4 renders with, requires bigdecimal without declaring it, and Ruby
+# has not shipped bigdecimal as a default gem since 3.4. Without this line Jekyll fails to load. Drop it when a Jekyll
+# release depends on a Liquid that declares it (spec 098, changelog 1.0.1).
+gem "bigdecimal"
