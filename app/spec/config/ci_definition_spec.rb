@@ -220,6 +220,21 @@ RSpec.describe "The CI definition", type: :config do # rubocop:disable RSpec/Des
     expect(allowed).to include("Bash(bin/ci)", "Bash(bin/ci *)")
   end
 
+  # The rules are relative to the session's folder, which is app/ (spec 095 decision 5): `./Dockerfile` is the app's, and
+  # the workflows, which are at the repository root, are reached with `..`. Lifted for the move by #495, put back here.
+  describe "the permission rules in .claude/settings.json (spec 095 AC-3.7)" do
+    let(:permissions) { JSON.parse(Rails.root.join(".claude/settings.json").read).fetch("permissions") }
+
+    it "asks before an edit of the Dockerfile, the workflows and the deploy configuration", :aggregate_failures do
+      expect(permissions["ask"]).to include("Edit(./config/deploy*.yml)", "Edit(./Dockerfile)", "Edit(../.github/workflows/**)")
+    end
+
+    it "still denies reading and editing the secrets", :aggregate_failures do
+      expect(permissions["deny"]).to include("Read(./config/master.key)", "Edit(./config/master.key)", "Read(./.kamal/secrets*)",
+        "Edit(./.kamal/secrets*)", "Read(./storage/**)", "Edit(./storage/**)", "Read(.env)", "Read(.env.*)", "Read(*.key)", "Read(*.sqlite3)")
+    end
+  end
+
   describe "the git hooks in .claude/settings.json" do
     let(:hooks) do
       JSON.parse(Rails.root.join(".claude/settings.json").read).dig("hooks", "PreToolUse")

@@ -81,7 +81,9 @@
       "Bash(kamal deploy *)",
       "Bash(kamal rollback *)",
       "Bash(kamal setup *)",
-      "Edit(./config/deploy*.yml)"
+      "Edit(./config/deploy*.yml)",
+      "Edit(./Dockerfile)",
+      "Edit(../.github/workflows/**)"
     ],
     "deny": [
       "Bash(bin/rails db:drop *)",
