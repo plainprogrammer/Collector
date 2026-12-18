@@ -1,4 +1,110 @@
 #!/bin/sh
-# .githooks/deploy-guard: a stub until the real guard lands (spec 096 T1)
-echo "deploy-guard: not implemented" >&2
-exit 2
+# deploy-guard: refuses a tracked path under deploy/, a tracked .gitmodules and any gitlink (spec 096 decision 5).
+#
+# The maintainer's private ops files live in a clone at the repository root's deploy/, which is ignored; this is what
+# stops one `git add -f` from committing it. One script behind three callers: the pre-commit hook (the index), the
+# pre-push hook and the root CI job (a range of commits, and the tip's tree).
+#
+#   deploy-guard                        check the index (what a commit records; in a CI checkout, the tree)
+#   deploy-guard --tree <commit>        check that commit's tree
+#   deploy-guard --range <rev-list args>  check every commit `git rev-list <args>` names, merge commits included, and
+#                                       refuse a commit with no parent in the range (unrelated history)
+#
+# Offenders: `deploy` or anything under `deploy/` at the root (any case: `Deploy/x` would collide with the maintainer's
+# folder on a case-insensitive file system), a `.gitmodules` at any depth (any case: it is where a submodule's address is
+# written), and any entry of mode 160000 (a submodule or a nested repository) anywhere. `deploy.txt` and
+# `app/config/deploy.yml` are not offenders.
+#
+# Exit 0 and silent when clean; exit 1 with one `deploy-guard: [<commit>: ]<path>: <reason>` line per offender on
+# standard error and a last line with the remedy; exit 2 when the guard can't run (not in a work tree, a failed git
+# command), so a broken guard is never read as clean.
+#
+# It reads Git's listing and opens no file, so nothing under deploy/ is read. It passes no pathspec to Git and does no
+# NUL handling: Git quotes a path with an unusual character, a newline included, so one line is one entry and no
+# GIT_*_PATHSPECS variable changes what is matched. It leaves GIT_INDEX_FILE alone, so the temporary index of
+# `git commit -a`, `git commit <path>` and `--amend` is the one it reads. POSIX sh: no pipefail, so a listing is
+# captured with `x=$(git ...) || die` and read from the variable, never from a pipe whose status is lost.
+
+die() {
+  echo "deploy-guard: $*" >&2
+  exit 2
+}
+
+mode=index
+case ${1-} in
+  "") ;;
+  --tree)
+    [ $# -eq 2 ] || die "usage: deploy-guard --tree <commit>"
+    mode=tree
+    shift
+    ;;
+  --range)
+    [ $# -ge 2 ] || die "usage: deploy-guard --range <rev-list arguments>"
+    mode=range
+    shift
+    ;;
+  *) die "usage: deploy-guard [--tree <commit> | --range <rev-list arguments>]" ;;
+esac
+
+top=$(git rev-parse --show-toplevel) || die "not inside a Git work tree"
+cd "$top" || die "cannot enter $top"
+
+found=0
+
+# check <label> <listing>: prints a line for each offender of a `<mode> <x> <y><TAB><path>` listing; sets found=1.
+# The label is a commit, or empty for the index. A path Git quoted keeps its quotes in the output, as Git printed it.
+check() {
+  offenders=$(printf '%s\n' "$2" | awk -v label="$1" '
+    BEGIN { FS = "\t"; prefix = (label == "") ? "" : label ": " }
+    $0 == "" { next }
+    {
+      path = substr($0, length($1) + 2)
+      if (path == "") next
+      split($1, meta, " ")
+      p = path
+      sub(/^"/, "", p)
+      lower = tolower(p)
+      reason = ""
+      if (lower == "deploy" || lower == "deploy\"" || lower ~ /^deploy\//) reason = "under deploy/"
+      else if (lower ~ /(^|\/)\.gitmodules"?$/) reason = "a .gitmodules"
+      else if (meta[1] == "160000") reason = "a gitlink (mode 160000)"
+      if (reason != "") print "deploy-guard: " prefix path ": " reason
+    }') || die "awk failed"
+  if [ -n "$offenders" ]; then
+    found=1
+    printf '%s\n' "$offenders" >&2
+  fi
+}
+
+case $mode in
+  index)
+    listing=$(git ls-files -s) || die "git ls-files failed"
+    check "" "$listing"
+    ;;
+  tree)
+    case $1 in -*) die "not a commit: $1" ;; esac
+    listing=$(git ls-tree -r --full-tree "$1") || die "git ls-tree failed for $1"
+    check "$1" "$listing"
+    ;;
+  range)
+    commits=$(git rev-list "$@" --) || die "git rev-list failed for: $*"
+    roots=$(git rev-list --max-parents=0 "$@" --) || die "git rev-list failed for: $*"
+    for commit in $roots; do
+      found=1
+      echo "deploy-guard: $commit: a root commit" >&2
+    done
+    for commit in $commits; do
+      listing=$(git ls-tree -r --full-tree "$commit") || die "git ls-tree failed for $commit"
+      check "$commit" "$listing"
+    done
+    ;;
+esac
+
+[ "$found" -eq 0 ] && exit 0
+
+if [ "$mode" = index ]; then
+  echo "deploy-guard: unstage it with 'git rm --cached <path>' (for a submodule or nested repository, remove the gitlink and .gitmodules); never 'git add -f' it." >&2
+else
+  echo "deploy-guard: removing it in a later commit is not enough, the commit that added it still holds it: rewrite the branch before it is pushed, and tell the maintainer if it already was." >&2
+fi
+exit 1

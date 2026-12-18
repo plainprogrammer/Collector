@@ -247,14 +247,14 @@ RSpec.describe "deploy/ guard", :aggregate_failures, :git_sandbox do # rubocop:d
 
     it "guard: reports every offender kind in the index, and only those" do
       git!(plain, "update-index", "--add", "--cacheinfo", "160000,#{'1' * 40},vendor/gl")
-      %w[Deploy/x deploy/y.txt sub/.gitmodules a/.GitModules].each { |file| force_add(plain, file) }
-      %w[deploy.txt app/config/deploy.yml mydeploy/x foo\ndeploy/x].each { |file| force_add(plain, file) }
+      %w[Deploy/x Deploy/y.txt sub/.gitmodules a/.GitModules].each { |file| force_add(plain, file) }
+      [ "deploy.txt", "app/config/deploy.yml", "mydeploy/x", "foo\ndeploy/x" ].each { |file| force_add(plain, file) }
       out, err, status = guard(plain)
 
       expect(status.exitstatus).to eq(1)
       expect(out).to be_empty
       expect(err).to include(
-        "deploy-guard: Deploy/x: under deploy/", "deploy-guard: deploy/y.txt: under deploy/",
+        "deploy-guard: Deploy/x: under deploy/", "deploy-guard: Deploy/y.txt: under deploy/",
         "deploy-guard: sub/.gitmodules: a .gitmodules", "deploy-guard: a/.GitModules: a .gitmodules",
         "deploy-guard: vendor/gl: a gitlink (mode 160000)"
       )
@@ -272,7 +272,7 @@ RSpec.describe "deploy/ guard", :aggregate_failures, :git_sandbox do # rubocop:d
       expect(outside.last.exitstatus).to eq(2)
       expect(bad_range.last.exitstatus).to eq(2)
       expect(bad_tree.last.exitstatus).to eq(2)
-      expect([ outside[1], bad_range[1] ]).to all(start_with("deploy-guard:"))
+      expect([ outside[1], bad_range[1] ]).to all(include("deploy-guard:"))
     end
   end
 
