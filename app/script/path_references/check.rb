@@ -69,6 +69,9 @@ module PathReferences
   EXEMPT = [
     Exemption.new(path: "app/docs/specs/095-move-app-into-app/",
       reason: "written for the new layout by #480 (decision 1)"),
+    Exemption.new(path: "app/docs/specs/096-thin-root/",
+      reason: "written by #481 after the move, in the new layout: its bare names of root files (`.githooks`, `docs/repository-layout.md`) " \
+              "were never broken by the move, and its plan says paths are relative to app/ (decision 1, ruled with #481's landing)"),
     Exemption.new(path: "app/docs/architecture/release-and-deploy.md",
       reason: "written for the new layout by #480; the tool can't make it consistent, since app.yml, a root file #480 created, " \
               "is history by decision 4 and would stay bare beside a rewritten ../orca.yaml (decision 1, Gate A ruling 1)"),
@@ -152,8 +155,9 @@ module PathReferences
     # @raise [NoMoveCommit] when `.git-blame-ignore-revs` or the commit it names is missing
     def layout = @layout ||= Layout.new(@repository_root, Layout.move_sha(@repository_root, @reader))
 
-    # @return [Array<String>] the tracked `.md` files that may be read, repository-relative, in Git's order
-    def markdown_files = layout.tracked_files.select { it.end_with?(".md") && !unreadable?(it) }
+    # @return [Array<String>] the tracked `.md` files that may be read (not a symbolic link, whose target is read once),
+    #   repository-relative, in Git's order
+    def markdown_files = layout.tracked_files.select { it.end_with?(".md") && !unreadable?(it) && !layout.symlinks.include?(it) }
 
     # @return [Array<String>] the files of {#markdown_files} that are swept (decision 1)
     def swept_files = markdown_files.select { swept?(it) }

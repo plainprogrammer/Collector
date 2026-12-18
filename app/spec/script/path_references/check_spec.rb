@@ -52,11 +52,12 @@ RSpec.describe PathReferences::Check, :git_sandbox, type: :model do # rubocop:di
     def kept(file, context, token, count) = PathReferences::Kept.new(file:, context:, token:, count:, reason: "ruled by hand")
 
     describe "the constants" do
-      it "exempts spec 095's folder, release-and-deploy.md and this spec's folder, each with a reason", :aggregate_failures do
+      it "exempts spec 095's and 096's folders, release-and-deploy.md and this spec's folder, each with a reason", :aggregate_failures do
         expect(PathReferences::EXEMPT.map(&:path)).to eq(%w[
-          app/docs/specs/095-move-app-into-app/ app/docs/architecture/release-and-deploy.md app/docs/specs/097-path-references/
+          app/docs/specs/095-move-app-into-app/ app/docs/specs/096-thin-root/ app/docs/architecture/release-and-deploy.md
+          app/docs/specs/097-path-references/
         ])
-        expect(PathReferences::EXEMPT.map(&:reason)).to all(match(/#480|own examples/))
+        expect(PathReferences::EXEMPT.map(&:reason)).to all(match(/#480|#481|own examples/))
       end
 
       it "gives every hand ruling a file, a piece of its line, a token, a count and a reason (decision 6)", :aggregate_failures do
@@ -171,6 +172,16 @@ RSpec.describe PathReferences::Check, :git_sandbox, type: :model do # rubocop:di
         expect(result.outside_sweep.map(&:verdict)).to all(eq(:moved))
         expect(result.findings).to eq([])
         expect(result.exit_status).to eq(0)
+      end
+
+      it "reads a tracked symbolic link to a document once, as its target (CLAUDE.md is a link to AGENTS.md)", :aggregate_failures do
+        result = run_check({ "docs/lessons/x.md" => "x\n" }, after_files: { "AGENTS.md" => "`lib/old.rb`\n" })
+        File.symlink("AGENTS.md", File.join(dir, "CLAUDE.md"))
+        git!(dir, "add", "CLAUDE.md")
+        git!(dir, "commit", "-q", "-m", "a link")
+        expect(result.outside_sweep.map { it.reference.file }).to eq([ "AGENTS.md" ])
+        linked = described_class.new(dir, exempt: [], kept: []).call.outside_sweep.map { it.reference.file }
+        expect(linked).to eq([ "AGENTS.md" ])
       end
 
       it "judges a swept root document by the same rules, and counts it among the findings" do

@@ -83,6 +83,13 @@ module PathReferences
     #   how the script learns which documents exist; it opens none of them here)
     def tracked_files = @tracked_files ||= git("ls-files", "-z").split("\0")
 
+    # @return [Set<String>] the tracked paths that are symbolic links (Git mode 120000): a link to a document has
+    #   the same text as its target, so the script reads the target and not the link, once (the root's `CLAUDE.md`
+    #   is a link to `AGENTS.md`, spec 096)
+    def symlinks
+      @symlinks ||= git("ls-files", "-s", "-z").split("\0").filter_map { |entry| entry.split("\t", 2).last if entry.start_with?("120000 ") }.to_set
+    end
+
     # @param path [String] a repository-relative path, with or without a trailing slash
     # @return [Boolean] whether Git tracks it now: a file, or a folder that holds one
     def tracked?(path) = member?(current_paths, path)
