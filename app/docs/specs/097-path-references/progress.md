@@ -26,3 +26,12 @@ Task T12: complete — commits b4fc0814..feaa72af — tests: 5 line references k
 Finding: the path rewrite changed five link labels (code spans that are a link's whole label); the tokenizer now leaves them alone (commit 19538b54) and the five were put back before the mechanical commit — noted
 Task T13: complete — commits feaa72af..c83b283a — tests: reading; the old-name check passes
 Phase: execute — complete — 2026-12-18
+Ruling: the link-label rule is added to spec 097 as PATCH 0.3.1 (decision 2) — it was found by running the rewrite and recorded only in verification.md — the rule would stay unwritten for a reader of the spec
+Phase: review — started — 2026-12-18
+Fix: M1 — Result::VERDICTS and BROKEN defined on Result — 120 examples, 0 failures
+Fix: M2 — the link-label rule written into spec 097 decision 2 as PATCH 0.3.1 — spec read
+Fix: M4 — the report names the rules and skills folders first, with a 0 when clean — red then green
+Fix: M6 — a failed Git call ends with status 2 (Layout::GitFailed) — red then green
+Fix: M7 — check_spec.rb's outer describe indented — whitespace-only, 120 examples, 0 failures
+Finding: M3, the spec 030 and 020 verification records now mix app.yml with pre-rename paths, for the maintainer — deferred
+Finding: M5, CLAUDE.md's new sentence conflicts with its own bare root-file names (11 references, reported only by decision 1) — deferred

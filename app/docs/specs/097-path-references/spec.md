@@ -2,7 +2,7 @@
 
 **Type:** bounded (a plan is written anyway: the coordinator confirmed "spec 097 plus a short plan.md, no ADR" on 2026-12-18)
 **Status:** Approved by the coordinator under the maintainer's delegation (2026-12-18, v0.3.0, after two Opus review rounds)
-**Version:** 0.3.0
+**Version:** 0.3.1
 **Created:** 2026-12-18
 **Last Updated:** 2026-12-18
 **Branch:** `097-path-references`
@@ -15,6 +15,7 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.3.1 | 2026-12-18 | PATCH, found when the rewrite ran on the real tree and reviewed in the implementation review: a code span that is a link's whole label (`[` before the backticks, `](` after) is display text, not a path (decision 2); no criterion changes |
 | 0.3.0 | 2026-12-18 | Revised after the second Opus review (no blocking finding; verdict APPROVE WITH CHANGES): a `KEPT` entry is keyed on file, line text and token, with an expected count; exit-1 conditions listed; a kept token is one whose verdict would have been `moved`, `moved, with a line`, `gone` or ambiguous; an `ambiguous` verdict for root documents (a name that now exists on both sides); `--form` beside `--only`; the architecture steering file and the memory index line join the places that get a clause; the sandbox criteria are exact |
 | 0.2.0 | 2026-12-18 | Revised after the first Opus review: this spec's own folder is exempt; a renamed basename resolves to the renamed file (4.6); a leading `/` is not a reference; every `<rev>:` prefix pins, not only a hex SHA; a written `KEPT` list lets a hand ruling leave a reference, so the script can exit 0 (decision 6); replacement is by column offset; the shipped-spec rule is restated in more places and each gets a clause (decision 7); tokenizer and top-level names defined; GitHub addresses limited to `blob`/`tree` |
 | 0.1.0 | 2026-12-18 | Draft from #482, the maintainer's two rulings of 2026-12-18 (a bare path in an app document is relative to `app/`; a shipped spec may be edited to correct a path the move broke), the coordinator's starting rule, and a prototype run over the tree that sized the work |
@@ -43,7 +44,7 @@ A reference is one of three forms, found by the script:
 2. **A path in a code span or a code block**: a token that has a `/` or is a top-level file of the tree before the move, and whose first segment is a top-level name of that tree (read from `git ls-tree` of the move commit's parent, never a written list), or the bare basename of a file the move renamed (`ci.yml`). A token is a run of characters other than whitespace, quotes, parentheses, brackets and backticks, with trailing `.`, `,` and `;` removed; an optional `:N` or `:N-M` line suffix is kept apart. **A token that starts with `/` is not a reference** (a `.dockerignore` line `/.github`, a route, a container path `/rails/LICENSE`).
 3. **A GitHub address**: `https://github.com/plainprogrammer/wyrmshoard/blob/<ref>/<path>` or `/tree/<ref>/<path>`. Issue and pull request addresses, and addresses under the old repository name, are not references and stay.
 
-A path in plain prose outside a code span is not extracted (a stated limit; the verification records a search for the old forms that would be missed). The tokenizer is one function with its own examples.
+A code span that is a link's whole label (`[` immediately before its opening backticks and `](` immediately after its closing ones) is display text, not a path: the link's target is the reference. A path in plain prose outside a code span is not extracted (a stated limit; the verification records a search for the old forms that would be missed). The tokenizer is one function with its own examples.
 
 Not references, counted as "pattern": a token with `*`, `<`, `{`, `NNN`, `…`, `...` or `$`, which stands for many paths.
 

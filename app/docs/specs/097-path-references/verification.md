@@ -52,3 +52,21 @@ A search of the swept documents (outside the exempt ones) for `ci.yml`, `.github
 ## After #481
 
 To be filled after #481 merges and `origin/main` is merged: the rerun of the script, `reports/last.txt`, and the `bin/ci checks` result.
+
+## Implementation review
+
+SPEC-ALIGNED WITH NOTES (Mode B, one read-only Opus reviewer, one fix pass; reviewed head `a6088849`, no Critical or Important finding).
+
+The reviewer ran `bin/rspec spec/script/path_references` (117 examples, 0 failures) and the script (exit 0), mapped every AC from 1.1 to 4.5 to an example or a reading, paired the word-diffs of the five mechanical commits (335 token pairs, none unpaired, no pinned pointer, label or prose changed) and read all 17 `KEPT` occurrences. AC-3.2 and AC-3.3 (the last report, the rerun) and the full `bin/ci checks` wait for #481. Review Focus: pinned tokens never rewritten, `KEPT` hiding nothing broken, the root ambiguity rule (to be re-checked after #481), nothing forbidden read, and the right frame: all held.
+
+| Note | Handling |
+|---|---|
+| M1 `VERDICTS` and `BROKEN` landed on the module, not `Result` | Fixed (`fix(script)` commit); `Result::BROKEN` resolves |
+| M2 the link-label rule was only in `verification.md` | Fixed: written into decision 2, spec PATCH 0.3.1 with a changelog line |
+| M3 the records in spec 030 (`verification.md:102-103`, now `app.yml` beside `lib/collector/…`) and spec 020 (`:384`) mix eras | Deferred to the maintainer: either add `KEPT` entries or accept; the paths are right now, the sentence is a record of what was read then |
+| M4 rules and skills did not show when clean | Fixed: a 0 line for each, first in the list; red example first |
+| M5 `CLAUDE.md` line 9's new sentence against its bare root-file names on lines 19, 37, 62 (11 references) | Deferred to the maintainer: the document is outside the sweep (decision 1), reported only |
+| M6 a failed Git call printed a backtrace | Fixed: `Layout::GitFailed`, status 2 and a message; the example corrupts the index |
+| M7 `check_spec.rb` indentation | Fixed, whitespace only (`git diff -w` shows nothing) |
+
+After the fix pass: 120 examples, 0 failures; `bin/rubocop` clean; the script exits 0.
