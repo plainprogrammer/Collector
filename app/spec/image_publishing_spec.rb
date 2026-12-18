@@ -1,5 +1,6 @@
 require "rails_helper"
 require "yaml"
+require Rails.root.join("lib/wyrms_hoard/push_scope").to_s
 
 # File-shape checks for the image publishing flow (spec 012). The registry-side criteria are evidenced by
 # workflow runs and podman output (docs/specs/012-ghcr-registry-publishing/verification.md).
@@ -173,8 +174,8 @@ RSpec.describe "Image publishing files" do
     end
   end
 
-  describe ".github/workflows/ci.yml" do
-    let(:workflow) { YAML.load_file(Rails.root.join(".github/workflows/ci.yml")) }
+  describe ".github/workflows/app.yml" do
+    let(:workflow) { YAML.load_file(RepositoryRoot.path(".github/workflows/app.yml")) }
     let(:triggers) { workflow[true] || workflow["on"] } # Psych reads the YAML key `on` as true
     let(:image_job) { workflow.dig("jobs", "image") }
     let(:publish_job) { workflow.dig("jobs", "publish") }
@@ -186,6 +187,47 @@ RSpec.describe "Image publishing files" do
       expect(triggers.keys).to contain_exactly("pull_request", "push")
       expect(triggers.dig("push", "branches")).to eq([ "main" ])
       expect(triggers.dig("push", "tags")).to eq([ "v[0-9]+.[0-9]+.[0-9]+", "v[0-9]+.[0-9]+.[0-9]+-*" ])
+    end
+
+    # GitHub doesn't evaluate path filters for a push of a tag ("Path filters are not evaluated for pushes of tags",
+    # github/docs, data/reusables/actions/workflows/triggering-a-workflow-paths1.md), so the `paths` beside `tags` leave
+    # the release tags running the whole workflow (spec 095 AC-2.4).
+    it "keeps the release tags beside the path filter (spec 095 AC-2.4)", :aggregate_failures do
+      expect(triggers["push"].keys).to contain_exactly("branches", "tags", "paths")
+      expect(triggers.dig("push", "tags").size).to eq(2)
+    end
+
+    it "filters pull requests and pushes by the paths the app's CI reads (spec 095 AC-2.3, AC-4.8)", :aggregate_failures do
+      expect(triggers.dig("pull_request", "paths")).to eq(WyrmsHoard::PushScope::APP_TRIGGERS)
+      expect(triggers.dig("push", "paths")).to eq(WyrmsHoard::PushScope::APP_TRIGGERS)
+    end
+
+    it "runs every Ruby command in app/, with no workflow default to hide a step that doesn't (spec 095 AC-2.2)", :aggregate_failures do
+      run_steps = workflow["jobs"].values.flat_map { |job| job["steps"] }.select { |candidate| candidate["run"].to_s.start_with?("bin/", "ruby script/") }
+
+      expect(run_steps.size).to eq(5) # bin/ci checks, bin/ci rspec and the three smoke tests
+      expect(run_steps).to all(include("working-directory" => "app"))
+      expect(workflow).not_to have_key("defaults")
+      expect(workflow["jobs"].values).to all(satisfy { |job| !job.key?("defaults") })
+    end
+
+    it "sets Ruby up in app/ from the root .ruby-version (spec 095 decision 6)", :aggregate_failures do
+      workflow["jobs"].each_value do |job|
+        job_steps = job["steps"]
+        setups = job_steps.each_index.select { |index| job_steps[index]["uses"].to_s.start_with?("ruby/setup-ruby@") }
+        setups.each do |index|
+          reader = job_steps.index { |candidate| candidate["id"] == "ruby-version" }
+          expect(reader).to be < index
+          expect(job_steps[reader]).not_to have_key("working-directory")
+          expect(job_steps[reader]["run"]).to include("tr -d '[:space:]' < .ruby-version", "$GITHUB_OUTPUT")
+          expect(job_steps[index]["with"]).to include("working-directory" => "app", "ruby-version" => "${{ steps.ruby-version.outputs.ruby }}")
+        end
+      end
+    end
+
+    it "builds both images from the app's folder as the build context (spec 095 AC-2.2)", :aggregate_failures do
+      expect(step("build").dig("with", "context")).to eq("app")
+      expect(step("push").dig("with", "context")).to eq("app")
     end
 
     it "builds both architectures natively after bin/ci, then publishes (ADR 0010, FR-1)", :aggregate_failures do
@@ -227,7 +269,7 @@ RSpec.describe "Image publishing files" do
       upload = workflow.dig("jobs", "rspec", "steps").find { |candidate| candidate["uses"].to_s.start_with?("actions/upload-artifact") }
       expect(upload["if"]).to eq("failure()")
       expect(upload.dig("with", "name")).to eq("screenshots-${{ matrix.shard }}")
-      expect(upload.dig("with", "path")).to eq(Pathname(Capybara.save_path).relative_path_from(Rails.root).to_s)
+      expect(upload.dig("with", "path")).to eq(Pathname(Capybara.save_path).relative_path_from(RepositoryRoot.dir).to_s)
     end
 
     it "grants packages: write only to the image and publish jobs (NFR Security; spec 035 Security)", :aggregate_failures do

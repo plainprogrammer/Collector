@@ -3,7 +3,7 @@ require "yaml"
 
 # File-shape checks for the upgrade proof (spec 031). The behaviour is in the other specs of this directory.
 RSpec.describe "Upgrade proof files" do
-  let(:workflow) { YAML.load_file(Rails.root.join(".github/workflows/ci.yml")) }
+  let(:workflow) { YAML.load_file(RepositoryRoot.path(".github/workflows/app.yml")) }
 
   def checkout(job) = workflow.dig("jobs", job, "steps").find { it["uses"].to_s.start_with?("actions/checkout") }
 

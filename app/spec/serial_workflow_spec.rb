@@ -3,9 +3,9 @@ require "tmpdir"
 
 # The workflows' shape for spec 093: four workers per RSpec shard, the cached libvips and ImageMagick install, and the
 # weekly single-process run (decisions 7 and 8; AC-2.3, AC-3.3, AC-4.2, AC-5.3, AC-5.4). The workflow files are read as
-# data, as spec/image_publishing_spec.rb reads ci.yml.
+# data, as spec/image_publishing_spec.rb reads app.yml.
 RSpec.describe "Spec 093 workflows", type: :model do
-  let(:ci) { YAML.load_file(Rails.root.join(".github/workflows/ci.yml")) }
+  let(:ci) { YAML.load_file(RepositoryRoot.path(".github/workflows/app.yml")) }
   let(:serial) { YAML.load_file(Rails.root.join(".github/workflows/serial.yml")) }
   let(:triggers) { serial[true] || serial["on"] } # Psych reads the YAML key `on` as true
 
@@ -13,7 +13,7 @@ RSpec.describe "Spec 093 workflows", type: :model do
 
   def pins(workflow) = uses(workflow).to_h { |line| line.split(" ").first.split("@") }
 
-  describe "ci.yml's rspec job" do
+  describe "app.yml's rspec job" do
     let(:job) { ci.dig("jobs", "rspec") }
 
     it "runs four workers in each of four shards", :aggregate_failures do
@@ -97,7 +97,7 @@ RSpec.describe "Spec 093 workflows", type: :model do
       expect(Rails.root.join(".github/workflows/serial.yml").read).not_to match(/docker|ghcr|bin\/kamal/i)
     end
 
-    it "uses the same pinned actions as ci.yml, with the same image, cache and install steps", :aggregate_failures do
+    it "uses the same pinned actions as app.yml, with the same image, cache and install steps", :aggregate_failures do
       expect(pins(serial)).to all(satisfy { |action, sha| pins(ci)[action] == sha })
       cache_steps = ->(steps) { steps.select { |step| %w[runner-image apt-cache].include?(step["id"]) } }
       expect(cache_steps.call(job["steps"]).size).to eq(2)

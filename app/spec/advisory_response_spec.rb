@@ -32,7 +32,7 @@ RSpec.describe "Advisory response files" do
     def steps = job["steps"]
     def audits = steps.select { |candidate| candidate["run"].to_s.start_with?("bin/bundler-audit", "bin/importmap") }
     def pinned_uses(file) = file.read.scan(%r{uses: (\S+@\h{40}) # v\d}).flatten
-    def ci_pins = pinned_uses(Rails.root.join(".github/workflows/ci.yml"))
+    def ci_pins = pinned_uses(RepositoryRoot.path(".github/workflows/app.yml"))
 
     it "runs once a day and by hand, never on pushes or pull requests (AC-2.1, FR-2)", :aggregate_failures do
       expect(triggers.keys).to contain_exactly("schedule", "workflow_dispatch")
@@ -64,7 +64,7 @@ RSpec.describe "Advisory response files" do
       expect(second["if"]).to include("!cancelled()", "steps.checkout.outcome == 'success'", "steps.ruby.outcome == 'success'")
     end
 
-    it "asks for read-only access and uses only actions pinned as ci.yml pins them (AC-2.4, FR-2, NFR Security)", :aggregate_failures do
+    it "asks for read-only access and uses only actions pinned as app.yml pins them (AC-2.4, FR-2, NFR Security)", :aggregate_failures do
       expect(workflow["permissions"]).to eq("contents" => "read")
       expect(job.fetch("permissions", { "contents" => "read" })).to eq("contents" => "read")
       expect(path.read.scan(/\buses:/).size).to eq(pinned_uses(path).size) # every `uses:` line is a SHA with a version comment

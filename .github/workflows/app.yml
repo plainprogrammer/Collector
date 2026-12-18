@@ -1,13 +1,47 @@
-name: CI
+name: App
 
+# This workflow is the app's: the Rails app is in app/ and the repository root holds other things (ADR 0034). The path
+# filter lists what the app's CI reads (WyrmsHoard::PushScope::APP_TRIGGERS, which spec/image_publishing_spec.rb holds
+# equal to these lists), so a pull request that changes only the site, the mobile app or a root document starts nothing
+# here. A release tag runs the whole workflow whatever the filter says: GitHub doesn't evaluate path filters for pushes
+# of tags ("Path filters are not evaluated for pushes of tags", github/docs,
+# data/reusables/actions/workflows/triggering-a-workflow-paths1.md; spec 095 AC-2.4).
 on:
   pull_request:
+    paths:
+      - "app/**"
+      - ".ruby-version"
+      - "LICENSE"
+      - "orca.yaml"
+      - ".worktreeinclude"
+      - ".githooks/**"
+      - ".github/dependabot.yml"
+      - ".github/workflows/app.yml"
+      - ".github/workflows/serial.yml"
+      - ".github/workflows/advisory-audit.yml"
+      - ".github/workflows/ghcr-cleanup.yml"
+      - "docs/north-star.md"
+      - "docs/roadmap.md"
   push:
     branches: [ main ]
     # Release tags only (docs/releasing.md): vX.Y.Z and vX.Y.Z-<pre-release>. Other tags run nothing.
     tags:
       - "v[0-9]+.[0-9]+.[0-9]+"
       - "v[0-9]+.[0-9]+.[0-9]+-*"
+    paths:
+      - "app/**"
+      - ".ruby-version"
+      - "LICENSE"
+      - "orca.yaml"
+      - ".worktreeinclude"
+      - ".githooks/**"
+      - ".github/dependabot.yml"
+      - ".github/workflows/app.yml"
+      - ".github/workflows/serial.yml"
+      - ".github/workflows/advisory-audit.yml"
+      - ".github/workflows/ghcr-cleanup.yml"
+      - "docs/north-star.md"
+      - "docs/roadmap.md"
 
 # Only the image and publish jobs may write packages.
 permissions:
@@ -25,12 +59,21 @@ jobs:
         with:
           fetch-depth: 0
 
+      # The Ruby version is the repository root's .ruby-version, which no working folder of the app reads (spec 095
+      # decision 6); read here, from the checkout's root, for setup-ruby to take.
+      - name: Read the Ruby version
+        id: ruby-version
+        run: echo "ruby=$(tr -d '[:space:]' < .ruby-version)" >> "$GITHUB_OUTPUT"
+
       - name: Set up Ruby
         uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
+          working-directory: app
+          ruby-version: ${{ steps.ruby-version.outputs.ruby }}
           bundler-cache: true
 
       - name: Run bin/ci checks
+        working-directory: app
         run: bin/ci checks
 
   # RSpec in shards formed from spec/support/runtime_log.txt (spec 035 decisions 6, 7). The shard count is the
@@ -50,9 +93,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      # The Ruby version is the repository root's .ruby-version, which no working folder of the app reads (spec 095
+      # decision 6); read here, from the checkout's root, for setup-ruby to take.
+      - name: Read the Ruby version
+        id: ruby-version
+        run: echo "ruby=$(tr -d '[:space:]' < .ruby-version)" >> "$GITHUB_OUTPUT"
+
       - name: Set up Ruby
         uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
+          working-directory: app
+          ruby-version: ${{ steps.ruby-version.outputs.ruby }}
           bundler-cache: true
 
       # A workflow's `env` context doesn't hold the runner's own variables, so the cache key gets the image from a shell.
@@ -97,6 +148,7 @@ jobs:
           if ls /var/cache/apt/archives/*.deb > /dev/null 2>&1; then cp /var/cache/apt/archives/*.deb ~/apt-archives/; fi
 
       - name: Run bin/ci rspec
+        working-directory: app
         run: bin/ci rspec ${{ matrix.shard }}/${{ strategy.job-total }}
 
       - name: Keep screenshots from failed system specs
@@ -104,7 +156,7 @@ jobs:
         if: failure()
         with:
           name: screenshots-${{ matrix.shard }}
-          path: tmp/capybara
+          path: app/tmp/capybara
           if-no-files-found: ignore
 
   # The one verdict the image jobs wait for: every group passed (spec 035 decision 5; spec 012 FR-1).
@@ -154,9 +206,15 @@ jobs:
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       # The comparer is Ruby on the runner, neither release's code (decision 5).
+      - name: Read the Ruby version
+        id: ruby-version
+        run: echo "ruby=$(tr -d '[:space:]' < .ruby-version)" >> "$GITHUB_OUTPUT"
+
       - name: Set up Ruby for the upgrade proof
         uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
+          working-directory: app
+          ruby-version: ${{ steps.ruby-version.outputs.ruby }}
           bundler-cache: true
 
       # Tags per ADR 0009: edge and sha-<7 chars> on main; X.Y.Z, X.Y, latest and X (from 1 up) on vX.Y.Z;
@@ -180,7 +238,7 @@ jobs:
         id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: .
+          context: app
           platforms: ${{ matrix.platform }}
           load: true
           tags: wyrms-hoard:smoke
@@ -195,11 +253,13 @@ jobs:
           cache-to: type=gha,mode=max,scope=${{ steps.platform.outputs.pair }}
 
       - name: Smoke test
+        working-directory: app
         run: bin/image-smoke wyrms-hoard:smoke
 
       # Backs up a running container and restores the file into a second one under another secret, the ways the README
       # documents (spec 030, AC-5.2, AC-5.3).
       - name: Backup smoke test
+        working-directory: app
         run: bin/backup-smoke wyrms-hoard:smoke
 
       # Boots the previous release's published image, seeds it, starts this build on the same volume and compares the two
@@ -207,6 +267,7 @@ jobs:
       # the last release publishes nothing.
       - name: Upgrade smoke test
         timeout-minutes: 12
+        working-directory: app
         run: bin/upgrade-smoke auto wyrms-hoard:smoke --platform ${{ matrix.platform }}
 
       # The login comes last: only the push needs the token, so no other action or test runs with it on disk (issue #132).
@@ -224,7 +285,7 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: .
+          context: app
           platforms: ${{ matrix.platform }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
