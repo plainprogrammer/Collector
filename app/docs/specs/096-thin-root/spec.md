@@ -1,8 +1,8 @@
 # Feature 096: The Thin Root: Agent Instructions, README, Licence Map, and `deploy/` Ignored and Guarded
 
 **Type:** architectural
-**Status:** Approved (by the worker, on the coordinator's instruction of 2026-12-18 to decide the Gate A questions itself after the coordinator stopped without answering; the rulings on decisions 7 and 9 and the pre-push hook are **provisional**, the recommendations, for the maintainer to confirm or change at the prompts for the settings files and `app.yml`, which stay)
-**Version:** 1.0.0
+**Status:** Approved (by the coordinator under the maintainer's delegation, 2026-12-18; the rulings on decisions 7 and 9 and the probe pull request are the maintainer's, 2026-12-18; PATCH 1.0.1 writes them in)
+**Version:** 1.0.1
 **Created:** 2026-12-18
 **Last Updated:** 2026-12-18
 **Branch:** `096-thin-root`
@@ -14,6 +14,7 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.0.1 | 2026-12-18 | PATCH, the maintainer's rulings of 2026-12-18 (relayed by the coordinator): decision 7 Option A, riders 1, 2 and 3 yes, **rider 4 no** (`./deploy/**` is out of the root deny list; a root session may read `deploy/`); decision 9 option (i) plus issue [#508](https://github.com/plainprogrammer/wyrmshoard/issues/508) for the literal `FROM` tag; AC-2.16's throwaway pull request allowed; the coordinator's rulings: the pre-push hook, the range check over merge commits and unrelated history, the `.gitmodules` refusal and the five trigger paths are in. "Provisional" is gone |
 | 1.0.0 | 2026-12-18 | Approved as written, with the open questions answered provisionally by the recommendations: decision 7 Option A with riders 1 to 4 all yes; decision 9 option (i); the pre-push hook in. The maintainer's prompts on the settings files and `app.yml` are the confirmation, and a different ruling is a PATCH |
 | 0.2.0 | 2026-12-18 | Revised after the first Opus review (verdict REVISE): the guard reads Git's listing without pathspecs or NULs and refuses `.gitmodules`, a file named `deploy` and a gitlink; the CI job also checks every commit of the pull request and the hook set gains a `pre-push` (decision 5, with what it still can't do); the root files the app's specs and checks read join `APP_TRIGGERS` (decision 5); the deny rules cover the unmoved leftovers and the worktree copies, and the settings riders are listed one by one (decision 7); `NOTICE` names the third-party files (decision 3); the root `.dockerignore` is complete (decision 6); statements about Dependabot are hedged as readings (decision 9); more criteria and their verification. After the second review (APPROVE WITH CHANGES): the range check includes merge commits and refuses unrelated history, the pre-push hook survives a force-push of a rewrite, rider 2's rules are exact and called best effort, Option A's patterns are spelled out, and more limits and consequences are stated |
 | 0.1.0 | 2026-12-18 | Draft from #481, ADR 0034 (decisions 3 and 4), `docs/repository-layout.md` and spec 095 (decisions 3, 5, 10 and 16), with the maintainer's addition of a `docker` Dependabot entry (decision 9) |
@@ -114,7 +115,6 @@ A build whose context is the repository root (none exists; the app's builds use 
 - the app's secrets: `./app/config/master.key`, `./app/config/credentials/*.key`, `./app/.kamal/secrets*`, `./app/.env*`, `./app/storage/**`, `./app/tmp/local_secret.txt`;
 - the same files at the root of an unmoved checkout, which decision 4 keeps ignored precisely because they exist: `./config/master.key`, `./config/credentials/*.key`, `./.env*`, `./storage/**`, `./tmp/local_secret.txt`;
 - the copies `.worktreeinclude` puts into a linked worktree under the root's `.claude/worktrees/`: `./.claude/worktrees/*/app/config/master.key`, `./.claude/worktrees/*/app/tmp/local_secret.txt`;
-- the ops clone: `./deploy/**` (rider 4);
 - `Read` only, as `app/.claude/settings.json` has them: `*.sqlite3`, `*.sqlite3-wal`, `*.sqlite3-shm`, `*.pem`, `*.key`, `*.p12`, `~/.ssh/**`, `~/.aws/**`, `~/.gem/credentials`, `~/.config/gh/hosts.yml`.
 
 `ask`: `Edit(//**/.github/workflows/**)`. No `allow` list, no hooks, no `Bash` rules. Why: a root session's job is orienting and changing root files; the app's `Bash` allowlist and hooks belong to a session in `app/`, and a hook that runs `bin/rubocop` has no `bin/` at the root. Consequence, stated: a root session gets no `SessionStart` setup and no pre-commit RuboCop, so cloud sessions stay unsupported (decision 1). Whether a relative pattern such as `./.claude/worktrees/*/app/…` matches as written is checked by the maintainer (AC-3.3), as spec 095's rules were.
@@ -123,16 +123,16 @@ A build whose context is the repository root (none exists; the app's builds use 
 
 **Option C: no root settings file**, relying on #485 (sessions start in `app/`). Not recommended: `claude --worktree` doesn't, and until #485 is done nothing does.
 
-**Riders, each a separate yes or no for the maintainer** (recommendation: yes to all four; each is an edit of a settings file, told to the coordinator first, one Edit call each, and the maintainer answers any prompt):
+**Riders, each a separate yes or no** (the maintainer, 2026-12-18: yes to 1, 2 and 3, no to 4; the recommendation had been yes to all four; each is an edit of a settings file, told to the coordinator first, one Edit call each, and the maintainer answers any prompt):
 
 1. **An `ask` rule for the settings files in both settings files:** `Edit(//**/.claude/settings*.json)`. Spec 095's findings: in auto mode an edit of `app/.claude/settings.json` went through with no prompt, and `Edit(../.github/workflows/**)` didn't prompt while `Edit(//**/.github/workflows/**)` did. A settings file is where a deny rule is lifted. The absolute form also matches the home folder's settings, which only means a prompt.
 2. **`ask` rules for getting past the guard, in both files, best effort:** `Bash(git commit *--no-verify*)`, `Bash(git commit -n*)`, `Bash(git commit * -n*)`, `Bash(git push *--no-verify*)` and `Bash(git *hooksPath*)` (which also covers `git -c core.hooksPath=…` and `git config core.hooksPath …`). It can't catch every spelling (`git commit -nm x` and `-an` are only partly matched, and the pattern prompts for a `-n` or `--no-verify` inside a commit message, which this repository's own commits may contain), so it is a tripwire for an agent whose commit the hook refused, not a lock; the guard that holds is CI.
 3. **A deny of `./tmp/local_secret.txt` in `app/.claude/settings.json`.** `.worktreeinclude` lists it as one of the two secrets, and the app's file denies only `config/master.key` (`Read(*.key)` covers the first; nothing covers the second).
-4. **`./deploy/**` in the root file's deny list** (in Option A as written; strike it if the ops clone is to be readable at the root).
+4. **`./deploy/**` in the root file's deny list: NO** (the maintainer, 2026-12-18). The maintainer left it out: a root session may read `deploy/`. `AGENTS.md`'s rule and the ignore files stay as written.
 
-**A limit that holds under every option:** a session in `app/` is not covered by a root `deploy/` deny (a relative pattern anchors at the session's folder, and `..` is not a documented pattern), and any session can reach the main checkout's `deploy/` by its absolute path. `AGENTS.md`'s rule and the `.gitignore` are what keep an `app/` session off `deploy/`. A broad `Read(//**/deploy/**)` in `app/.claude/settings.json` would cover it and would also match every other folder named `deploy` on the machine; the maintainer may add it, and this spec doesn't.
+**A limit that holds under every option:** no settings file denies a read of `deploy/` (rider 4 is no), so `AGENTS.md`'s rule (an agent never reads it) and the `.gitignore` (a search that honours it skips it) are what keep a session off `deploy/`. A deny rule would not have covered a session in `app/` anyway (a relative pattern anchors at the session's folder, and `..` is not a documented pattern).
 
-**Ruling:** provisional: Option A with the four riders, as recommended (see Status). Story 3 is written for it and changes with a different ruling.
+**Ruling (the maintainer, 2026-12-18):** Option A, with riders 1, 2 and 3 and without rider 4. Story 3 is written for it.
 
 ### 8. What the repository's own checks and documents learn
 
@@ -151,10 +151,10 @@ A build whose context is the repository root (none exists; the app's builds use 
 
 **What would follow if it saw the image.** A bump of the `ruby` tag would be a red pull request: spec 095's guard holds the `Dockerfile`'s `RUBY_VERSION` equal to the root `.ruby-version`, and a Ruby upgrade is a coordinated change of `.ruby-version`, the `Dockerfile` and `Gemfile.lock` (`docs/repository-layout.md`, "Work and releases").
 
-**Options for the entry that may be inert (provisionally (i), see Status):**
+**Options for the entry that may be inert. Ruling (the maintainer, 2026-12-18): option (i), plus the issue for (ii): [#508](https://github.com/plainprogrammer/wyrmshoard/issues/508), label `app`, linked from this spec and the pull request description.**
 
-- **(i) Add the entry as ruled, document it, change nothing else (recommended for this pull request).** Honest, safe, and the entry starts working the day the `Dockerfile` carries a literal tag. Cost: no Ruby-image updates until then.
-- **(ii) Also give the `Dockerfile` a literal tag** (`FROM docker.io/library/ruby:4.0.10-slim AS base`, dropping the ARG, and the guard spec reads that line against `.ruby-version`). Dependabot then proposes Ruby-image bumps, each red until `.ruby-version` and the lockfile follow. It edits `app/Dockerfile` (an `ask` rule) and a shipped guard, which the brief says stays out of this pull request ("nothing else changes"); so a separate issue.
+- **(i) Add the entry as ruled, document it, change nothing else (ruled).** Honest, safe, and the entry starts working the day the `Dockerfile` carries a literal tag. Cost: no Ruby-image updates until then.
+- **(ii) Also give the `Dockerfile` a literal tag** (#508, not this pull request) (`FROM docker.io/library/ruby:4.0.10-slim AS base`, dropping the ARG, and the guard spec reads that line against `.ruby-version`). Dependabot then proposes Ruby-image bumps, each red until `.ruby-version` and the lockfile follow. It edits `app/Dockerfile` (an `ask` rule) and a shipped guard, which the brief says stays out of this pull request ("nothing else changes"); so a separate issue.
 - **(iii) Drop the entry** until (ii) is done. Not recommended: the ruling is to add it.
 
 ### 10. Spec documents and the order of work
@@ -310,11 +310,12 @@ None: no table, no migration, no change to the export format.
 
 ## Open Questions
 
-Answered provisionally (see Status); the maintainer may overrule at the prompts and by a PATCH:
+Ruled (the maintainer, 2026-12-18, and the coordinator under the maintainer's delegation); none open:
 
-- **Decision 7:** Option A with riders 1 to 4 all yes.
-- **Decision 9:** option (i): the entry as ruled, probably inert today, `app/Dockerfile` unchanged.
-- **The pre-push hook** (decision 5): in.
+- **Decision 7:** Option A, riders 1, 2 and 3 yes, rider 4 no.
+- **Decision 9:** option (i): the entry as ruled, probably inert today, `app/Dockerfile` unchanged; the literal `FROM` tag is #508.
+- **The pre-push hook, the range check over merge commits and unrelated history, the `.gitmodules` refusal, the five trigger paths** (decision 5): in (the coordinator).
+- **AC-2.16's throwaway draft pull request** with one dummy word in `deploy/probe.txt`: allowed (the maintainer), closed unmerged, branch deleted, the red run linked.
 
 Owed after merge, not blocking: the follow-up pull request that deletes the transitional `.gitignore` and `.dockerignore` lines and their spec lines (decisions 4 and 6); making the root job a required check (it has no filter, so no summary job is needed; a #485 maintainer step); the maintainer's checks AC-3.3, AC-3.4 and AC-4.4.
 
