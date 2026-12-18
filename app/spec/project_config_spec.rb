@@ -10,24 +10,27 @@ RSpec.describe "Worktree project configuration" do
   end
 
   describe ".worktreeinclude" do
+    # The file is at the repository root, where Claude Code and Orca read it, so its entries are repository-relative
+    # paths under app/ (spec 095 decision 9).
     let(:entries) do
-      Rails.root.join(".worktreeinclude").readlines(chomp: true).map(&:strip).reject { |l| l.empty? || l.start_with?("#") }
+      RepositoryRoot.path(".worktreeinclude").readlines(chomp: true).map(&:strip).reject { |l| l.empty? || l.start_with?("#") }
     end
 
-    it "lists exactly the secrets copied into new worktrees" do
-      expect(entries).to eq(%w[config/master.key tmp/local_secret.txt])
+    it "lists exactly the secrets copied into new worktrees, as paths under app/" do
+      expect(entries).to eq(%w[app/config/master.key app/tmp/local_secret.txt])
     end
 
-    it "contains only literal, gitignored paths", :aggregate_failures do
+    it "contains only literal, gitignored paths under app/", :aggregate_failures do
       entries.each do |entry|
         expect(entry).not_to match(/[*?\[\]!]/), "#{entry} must be a literal path (Orca rejects globs)"
-        expect(git_ignored?(entry)).to be(true), "#{entry} must be gitignored"
+        expect(entry).to start_with("app/")
+        expect(git_ignored?(entry, directory: RepositoryRoot.dir)).to be(true), "#{entry} must be gitignored"
       end
     end
   end
 
   describe "orca.yaml" do
-    let(:setup_script) { YAML.load_file(Rails.root.join("orca.yaml")).dig("scripts", "setup") }
+    let(:setup_script) { YAML.load_file(RepositoryRoot.path("orca.yaml")).dig("scripts", "setup") }
 
     it "runs bin/setup without starting a server or resetting data", :aggregate_failures do
       expect(setup_script).to include("bin/setup --skip-server")
@@ -38,6 +41,11 @@ RSpec.describe "Worktree project configuration" do
     # so it goes through script/worktree/with_mise, which finds mise and runs `mise exec --`.
     it "runs bin/setup through with_mise, so it uses the Ruby that .ruby-version names" do
       expect(setup_script).to include("script/worktree/with_mise bin/setup --skip-server")
+    end
+
+    # The app is in app/ and Orca runs the script at the worktree's root (spec 095 decision 9).
+    it "runs it from app/", :aggregate_failures do
+      expect(setup_script.strip).to eq("cd app && script/worktree/with_mise bin/setup --skip-server")
     end
   end
 

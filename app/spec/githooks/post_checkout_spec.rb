@@ -8,7 +8,7 @@ RSpec.describe "post-checkout hook", :git_sandbox do
   let(:stub_setup) { "#!/bin/sh\necho \"$@\" > setup-ran.txt\nexit ${STUB_SETUP_EXIT:-0}\n" }
   let(:main) do
     new_repo(File.join(dir, "main"), extra_files: {
-      ".githooks/post-checkout" => Rails.root.join(".githooks/post-checkout").read,
+      ".githooks/post-checkout" => RepositoryRoot.path(".githooks/post-checkout").read,
       "bin/setup" => stub_setup,
       "script/worktree/with_mise" => Rails.root.join("script/worktree/with_mise").read
     }).tap do |repo|
@@ -126,6 +126,42 @@ RSpec.describe "post-checkout hook", :git_sandbox do
       File.symlink(git_path, File.join(bin_dir, "git"))
       add_worktree(env: { "PATH" => [ bin_dir, *without_mise ].join(File::PATH_SEPARATOR), "WYRMS_HOARD_MISE_SEARCH" => File.join(dir, "empty") })
       expect(File.read(File.join(worktree, "setup-ran.txt")).strip).to eq("--skip-server")
+    end
+  end
+
+  # The app is in app/ and git runs the hook at the worktree's root, so the hook runs app/bin/setup from app/ (spec 095
+  # decision 9); the old layout's examples above stay as they were, for a checkout from before the move.
+  context "when the app is in app/" do
+    let(:stub_app_setup) { "#!/bin/sh\n{ pwd; echo \"$@\"; } > setup-ran.txt\nexit ${STUB_SETUP_EXIT:-0}\n" }
+    let(:main) do
+      new_repo(File.join(dir, "main"), app: true, extra_files: {
+        ".githooks/post-checkout" => RepositoryRoot.path(".githooks/post-checkout").read,
+        "app/bin/setup" => stub_app_setup,
+        "app/script/worktree/with_mise" => Rails.root.join("script/worktree/with_mise").read
+      }).tap do |repo|
+        File.chmod(0o755, File.join(repo, ".githooks/post-checkout"), File.join(repo, "app/bin/setup"), File.join(repo, "app/script/worktree/with_mise"))
+        git!(repo, "add", ".")
+        git!(repo, "commit", "-q", "-m", "exec bits")
+        git!(repo, "config", "core.hooksPath", ".githooks")
+      end
+    end
+
+    it "runs app/bin/setup --skip-server with the worktree's app/ as its directory", :aggregate_failures do
+      add_worktree
+      expect(File.read(File.join(worktree, "app/setup-ran.txt")).lines(chomp: true)).to eq([ File.join(worktree, "app"), "--skip-server" ])
+      expect(File.exist?(File.join(worktree, "setup-ran.txt"))).to be(false)
+    end
+
+    it "does not run in the main checkout even with a new-checkout signature" do
+      status = run_hook(main, "0" * 40, "HEAD", "1")
+      expect([ status.success?, File.exist?(File.join(main, "app/setup-ran.txt")) ]).to eq([ true, false ])
+    end
+
+    it "keeps the worktree and exits 0 when setup fails", :aggregate_failures do
+      _out, err, status = add_worktree(env: { "STUB_SETUP_EXIT" => "1" })
+      expect(status.success?).to be(true)
+      expect(Dir).to exist(worktree)
+      expect(err).to include("bin/setup")
     end
   end
 
