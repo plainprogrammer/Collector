@@ -276,6 +276,18 @@ RSpec.describe "deploy/ guard", :aggregate_failures, :git_sandbox do # rubocop:d
     end
   end
 
+  describe "the tree check and the usage errors" do
+    it "guard: --tree checks one commit's tree, and a wrong call exits 2 with a usage line" do # rubocop:disable RSpec/ExampleLength -- one scenario: a clean and an offending commit, then four wrong calls
+      bad = commit_on_branch(pushed, "bad", "deploy/x", force: true)
+
+      expect_clean(guard(pushed, "--tree", "main"))
+      expect_refused(guard(pushed, "--tree", bad), bad, "deploy/x")
+      wrong = [ [ "--tree" ], [ "--range" ], [ "--bogus" ], [ "--tree", "-x" ] ].map { |args| guard(pushed, *args) }
+      expect(wrong.map { |result| result.last.exitstatus }).to all(eq(2))
+      expect(wrong.map { |result| result[1] }).to all(include("deploy-guard:"))
+    end
+  end
+
   describe "the range check" do
     it "range: added in one commit, removed in the next" do # rubocop:disable RSpec/ExampleLength -- one scenario: two commits, the range check, then a clean branch
       git!(plain, "switch", "-q", "-c", "feature")
@@ -346,6 +358,17 @@ RSpec.describe "deploy/ guard", :aggregate_failures, :git_sandbox do # rubocop:d
     end
   end
 
+  describe "a force-push whose old tip is known here" do
+    it "pre-push: checks only what the rewritten branch adds over the old tip, which isn't its ancestor" do
+      old = commit_on_branch(pushed, "old", "notes.txt")
+      rewritten = commit_on_branch(pushed, "rewritten", "other.txt")
+      bad = commit_on_branch(pushed, "rewritten_bad", "deploy/x", force: true)
+
+      expect_clean(push_hook(existing_branch("rewritten", rewritten, old)))
+      expect_refused(push_hook(existing_branch("rewritten_bad", bad, old)), bad, "deploy/x")
+    end
+  end
+
   describe "a guard that can't run" do
     it "pre-push and pre-commit: a missing or non-executable guard fails the hook" do # rubocop:disable RSpec/ExampleLength -- one scenario: pass with the guard, then fail without it in two ways
       line = new_branch("clean", commit_on_branch(pushed, "clean", "notes.txt"))
@@ -396,6 +419,22 @@ RSpec.describe "deploy/ guard", :aggregate_failures, :git_sandbox do # rubocop:d
       expect(range_step["env"]).to be_present
       expect(range_step["run"]).not_to include("${{")
       expect(path.read).not_to include("bin/ci fast")
+    end
+
+    # Runs the workflow's own range step in a sandbox that holds the real scripts, so the branches of its shell (a pull
+    # request without its base commit, a push's all-zero `before`, a real range) are exercised and not only read.
+    it "root.yml: a pull request without its base commit fails, and a push with no `before` checks the tip only" do # rubocop:disable RSpec/ExampleLength -- one step run four ways
+      step = YAML.load_file(RepositoryRoot.path(".github/workflows/root.yml")).fetch("jobs").values.flat_map { |job| job["steps"] }
+                 .find { |candidate| candidate["run"].to_s.include?("deploy-guard --range") }
+      base = head(repo)
+      bad = commit_on_branch(repo, "bad", "deploy/x", force: true)
+      run_step = ->(env) { Open3.capture3(GitSandbox::ENV_OVERRIDES.merge(env), "sh", "-c", step["run"], chdir: repo) }
+
+      expect_refused(run_step.call("GITHUB_EVENT_NAME" => "pull_request", "BASE_SHA" => base, "HEAD_SHA" => bad), bad, "deploy/x")
+      expect_clean(run_step.call("GITHUB_EVENT_NAME" => "pull_request", "BASE_SHA" => base, "HEAD_SHA" => base))
+      missing = run_step.call("GITHUB_EVENT_NAME" => "pull_request", "BASE_SHA" => "1" * 40, "HEAD_SHA" => bad)
+      expect([ missing.last.exitstatus, missing[1] ]).to match([ 2, a_string_including("base commit") ])
+      expect(run_step.call("GITHUB_EVENT_NAME" => "push", "BASE_SHA" => zero_sha, "HEAD_SHA" => bad).last.exitstatus).to eq(0)
     end
 
     it "modes: the three scripts are executable in the index" do

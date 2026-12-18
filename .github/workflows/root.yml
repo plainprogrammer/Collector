@@ -33,6 +33,10 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            echo "The pull request base commit is not in the checkout, so its commits cannot be checked: failing, because a guard that cannot run must not read as clean." >&2
+            exit 2
+          fi
           zeros=0000000000000000000000000000000000000000
           if [ -z "$BASE_SHA" ] || [ "$BASE_SHA" = "$zeros" ] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
             echo "No base commit to compare with (a new branch, or a force-push dropped it): only the tip was checked."
