@@ -147,7 +147,7 @@ The layout is described here and nowhere else: an area doc or `CLAUDE.md` that n
 - **Site.** `.github/workflows/site.yml` ([#483](https://github.com/plainprogrammer/wyrmshoard/issues/483)). It runs when `site/**` or the workflow changes, and builds the site.
 - **Root.** A small job ([#481](https://github.com/plainprogrammer/wyrmshoard/issues/481)) that fails on a tracked path under `deploy/` and on any gitlink.
 - **Required checks.** `main` is protected with no required status check today, so a pull request that touches no path of the app's filter (`app/**` and the few root files it reads) simply has no app check, and no summary job is needed. If a path-filtered check is ever made required, an always-run summary job has to come first, or the pull requests that skip the filter would wait for a check that never reports.
-- **Hooks.** Claude Code's pre-push hook (`app/.claude/hooks/pre_push_ci.rb` after the move) runs the app's `bin/ci` only when `app/` changed.
+- **Hooks.** Claude Code's pre-push hook (`app/.claude/hooks/pre_push_ci.rb` after the move) runs the app's `bin/ci` only when a path of the app's filter changed (`bin/ci checks` alone for a documentation-only branch).
 
 ## Dependency updates
 

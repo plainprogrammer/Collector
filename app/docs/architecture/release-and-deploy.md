@@ -4,7 +4,7 @@ How Wyrm's Hoard is built into an image, published, deployed and kept safe: the 
 
 ## Scope
 
-A path is the app's, from `app/`, unless it is one of the repository root's: `.github/` (workflows and Dependabot), `.githooks/`, `.ruby-version`, `LICENSE`, `orca.yaml`, `.worktreeinclude`, `.git-blame-ignore-revs` and the root `docs/` (`north-star.md`, `roadmap.md`, `repository-layout.md`). The Rails app moved into `app/` in one commit of renames; the layout and what stays at the root are in the repository layout (`docs/repository-layout.md` at the repository root) and are not restated here (spec 095 decisions 1, 2 and 14; ADR 0034 (`docs/adr/0034-the-repository-is-a-monorepo-in-place.md` at the repository root)).
+A path is the app's, from `app/`, unless it is one of the repository root's: `.github/` (workflows and Dependabot), `.githooks/`, `.ruby-version`, `LICENSE`, `.gitignore`, `orca.yaml`, `.worktreeinclude`, `.git-blame-ignore-revs` and the root `docs/` (`north-star.md`, `roadmap.md`, `repository-layout.md`). The Rails app moved into `app/` in one commit of renames; the layout and what stays at the root are in the repository layout (`docs/repository-layout.md` at the repository root) and are not restated here (spec 095 decisions 1, 2 and 14; ADR 0034 (`docs/adr/0034-the-repository-is-a-monorepo-in-place.md` at the repository root)).
 
 **Covers:**
 
