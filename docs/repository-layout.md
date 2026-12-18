@@ -48,33 +48,33 @@ The reasons are in ADR 0034.
 ```
 wyrmshoard/
 ├── AGENTS.md            [#481]  short, side-neutral rules for every agent; says deploy configuration lives in deploy/
-├── CLAUDE.md                    today: the app's 26 KB instructions, which move to app/CLAUDE.md [#480]; [#481] then makes this a one-line import of AGENTS.md
-├── README.md                    today: the app's README, which moves to app/README.md [#480]; [#481] then makes this a pointer to each side
-├── LICENSE                      AGPL-3.0, today at the root; app/LICENSE is a byte-identical copy for the image [#480]
+├── CLAUDE.md                    today: the app's 26 KB instructions, which move to app/CLAUDE.md; [#481] then makes this a one-line import of AGENTS.md
+├── README.md                    today: the app's README, which moves to app/README.md; [#481] then makes this a pointer to each side
+├── LICENSE                      AGPL-3.0, today at the root; app/LICENSE is a byte-identical copy for the image
 ├── NOTICE               [#481]  the licence map (pending #401; "Licences")
 ├── .ruby-version                the Ruby every Ruby side uses; stays here
-├── .gitignore                   today: the app's, with patterns anchored to the root, which move with the app [#480]; #480 leaves a transitional root one (anchored patterns that keep an old checkout's leftovers and secrets ignored); an app spec reads its `/.claude/worktrees/` pattern, so #481 keeps that pattern (a change to this file runs the app's CI); [#481] makes the root's own, with /deploy/
-├── .dockerignore                today: the app's, which moves to app/.dockerignore [#480]; [#481] makes the root's own, listing deploy/ for any build whose context is the root
-├── .git-blame-ignore-revs [#480]  the SHA of the pure-move commit
-├── .worktreeinclude             gitignored files copied into a new worktree; entries sit under app/ [#480]
-├── orca.yaml                    Orca's worktree setup; runs the app's setup from app/ [#480]
+├── .gitignore                   today: the app's, with patterns anchored to the root, which move with the app; #480 leaves a transitional root one (anchored patterns that keep an old checkout's leftovers and secrets ignored); an app spec reads its `/.claude/worktrees/` pattern, so #481 keeps that pattern (a change to this file runs the app's CI); [#481] makes the root's own, with /deploy/
+├── .dockerignore                today: the app's, which moves to app/.dockerignore; [#481] makes the root's own, listing deploy/ for any build whose context is the root
+├── .git-blame-ignore-revs         the SHA of the pure-move commit
+├── .worktreeinclude             gitignored files copied into a new worktree; entries sit under app/
+├── orca.yaml                    Orca's worktree setup; runs the app's setup from app/
 ├── docs/                        what more than one side relies on
 │   ├── north-star.md            the goal, the 1.0 test, the rules each spec is checked against
 │   ├── roadmap.md               the order of work
 │   ├── repository-layout.md     this document
-│   └── adr/                     the repository-level ADRs: 0034 stays here; [#480] moves 0001 to 0033 out and splits the index
+│   └── adr/                     the repository-level ADRs: 0034 stays here; moves 0001 to 0033 out and splits the index
 ├── deploy/              [maintainer]  the clone of the private ops repository: ignored, never tracked
-├── .githooks/                   Git hooks, for every side (core.hooksPath is per repository); post-checkout runs the app's setup from app/ [#480]; [#481] adds the deploy/ guard
+├── .githooks/                   Git hooks, for every side (core.hooksPath is per repository); post-checkout runs the app's setup from app/; [#481] adds the deploy/ guard
 ├── .github/
-│   ├── dependabot.yml           one entry per manifest ("Dependency updates"); [#480] moves its Bundler entry to /app and labels both entries; [#483] adds the site's
+│   ├── dependabot.yml           one entry per manifest ("Dependency updates"); moves its Bundler entry to /app and labels both entries; [#483] adds the site's
 │   └── workflows/
-│       ├── app.yml      [#480]  today's ci.yml: the app's CI, image and release publishing
-│       ├── serial.yml           the weekly serial run of the app's suite; works in app/ [#480]
-│       ├── advisory-audit.yml   the daily advisory audit; works in app/ [#480]
-│       ├── ghcr-cleanup.yml     the weekly package cleanup; works in app/ [#480]
+│       ├── app.yml              today's ci.yml: the app's CI, image and release publishing
+│       ├── serial.yml           the weekly serial run of the app's suite; works in app/
+│       ├── advisory-audit.yml   the daily advisory audit; works in app/
+│       ├── ghcr-cleanup.yml     the weekly package cleanup; works in app/
 │       ├── site.yml     [#483]  builds the site
 │       └── (a root job) [#481]  fails on a tracked path under deploy/ and on any gitlink
-├── app/                 [#480]  the Rails app: everything the repository held at its root before the move
+├── app/                         the Rails app: everything the repository held at its root before the move
 │   ├── CLAUDE.md  README.md  Gemfile  Gemfile.lock  Rakefile  config.ru
 │   ├── Dockerfile  compose.yaml  .dockerignore  .kamal/  config/deploy.yml
 │   ├── .claude/                 settings, hooks, rules, skills and memory
@@ -84,7 +84,7 @@ wyrmshoard/
 │   ├── .gitignore               the app's ignores, anchored to app/
 │   ├── .rubocop.yml  .rspec  .yardopts  .gitattributes
 │   └── docs/                    the app's documents ("Documents")
-│       ├── adr/  [#480]  the app's ADRs, 0001 to 0033, and their index
+│       ├── adr/          the app's ADRs, 0001 to 0033, and their index
 │       ├── specs/  architecture/  design-system/  export-format/
 │       ├── lessons/  superpowers/  screenshots/
 │       └── git-convention.md  releasing.md  backup-restore.md
