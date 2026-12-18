@@ -117,14 +117,17 @@ module WyrmsHoard
     end
 
     # Plain `git config` writes the shared repository config, so this applies to
-    # every worktree. A different custom hooks path is never replaced.
+    # every worktree. A different custom hooks path is never replaced; the note
+    # for it says that automatic worktree setup and the `deploy/` guard (the
+    # root's pre-commit and pre-push hooks, which live in `.githooks/` and run
+    # only under that path) were not enabled (spec 096 decision 8).
     def enable_worktree_hooks
       return [] if checkout_kind == :none
 
       current = git_output("config", "--get", "core.hooksPath").to_s.strip
       return [] if current == HOOKS_PATH
       unless current.empty?
-        return [ "Note: core.hooksPath is already #{current}; automatic worktree setup was not enabled." ]
+        return [ "Note: core.hooksPath is already #{current}; automatic worktree setup and the deploy/ guard were not enabled." ]
       end
 
       active = active_default_hooks

@@ -105,6 +105,19 @@ RSpec.describe WyrmsHoard::PushScope do
       end
     end
 
+    # The root files the app's specs and the old-name check read start the app's CI; README.md and NOTICE are read by
+    # nothing and don't (spec 096 decision 5).
+    it "matches the root files the app's checks read and not the ones nothing reads (spec 096 AC-2.15)", :aggregate_failures do
+      %w[
+        .github/workflows/root.yml .claude/settings.json .dockerignore AGENTS.md CLAUDE.md
+      ].each do |path|
+        expect(described_class.triggers_app?([ path ], layout: "app/")).to be(true), path
+      end
+      %w[README.md NOTICE .claude/settings.local.json].each do |path|
+        expect(described_class.triggers_app?([ path ], layout: "app/")).to be(false), path
+      end
+    end
+
     it "is true for every path in the old layout" do
       expect(described_class.triggers_app?([ "site/index.html" ], layout: "")).to be(true)
     end

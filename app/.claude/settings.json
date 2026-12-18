@@ -83,9 +83,17 @@
       "Bash(kamal setup *)",
       "Edit(./config/deploy*.yml)",
       "Edit(./Dockerfile)",
-      "Edit(//**/.github/workflows/**)"
+      "Edit(//**/.github/workflows/**)",
+      "Edit(//**/.claude/settings*.json)",
+      "Bash(git commit *--no-verify*)",
+      "Bash(git commit -n*)",
+      "Bash(git commit * -n*)",
+      "Bash(git push *--no-verify*)",
+      "Bash(git *hooksPath*)"
     ],
     "deny": [
+      "Read(./tmp/local_secret.txt)",
+      "Edit(./tmp/local_secret.txt)",
       "Bash(bin/rails db:drop *)",
       "Bash(bin/rails db:reset *)",
       "Bash(bin/rails db:purge *)",

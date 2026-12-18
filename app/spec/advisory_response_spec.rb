@@ -22,6 +22,14 @@ RSpec.describe "Advisory response files" do
       expect(update_for("bundler").except("groups")).to eq(weekly.merge("package-ecosystem" => "bundler", "directory" => "/app", "labels" => [ "app" ]))
       expect(update_for("github-actions")).to eq(weekly.merge("package-ecosystem" => "github-actions", "directory" => "/", "labels" => [ "repo" ]))
     end
+
+    # The base images the Dockerfile names (spec 096 decision 9, AC-4.1, AC-4.2). The Dockerfile is in app/.
+    it "watches the container base images from app/ with the app label (spec 096 AC-4.1)" do
+      expect(update_for("docker")).to eq(
+        "package-ecosystem" => "docker", "directory" => "/app", "labels" => [ "app" ],
+        "schedule" => { "interval" => "weekly" }, "open-pull-requests-limit" => 10
+      )
+    end
   end
 
   describe ".github/workflows/advisory-audit.yml" do
