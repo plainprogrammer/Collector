@@ -26,6 +26,25 @@ RSpec.describe WyrmsHoard::DevPort do
       expect(port).to eq(described_class.for_worktree(File.realpath(linked_worktree)))
     end
 
+    context "when the app is in app/ (spec 095 decision 9)" do
+      def app_in(checkout) = File.join(checkout, "app").tap { |path| FileUtils.mkdir_p(path) }
+
+      it "gives a linked worktree whose root is app/ the port of its repository root", :aggregate_failures do
+        port = described_class.resolve(root: app_in(linked_worktree), env: dev)
+        expect(port).to eq(described_class.for_worktree(File.realpath(linked_worktree)))
+        expect(port).to eq(described_class.resolve(root: linked_worktree, env: dev))
+      end
+
+      it "uses 3000 in the main checkout" do
+        expect(described_class.resolve(root: app_in(main_checkout), env: dev)).to eq(3000)
+      end
+
+      it "uses 3000 outside development and honours PORT", :aggregate_failures do
+        expect(described_class.resolve(root: app_in(linked_worktree), env: { "RAILS_ENV" => "production" })).to eq(3000)
+        expect(described_class.resolve(root: app_in(linked_worktree), env: dev.merge("PORT" => "4567"))).to eq(4567)
+      end
+    end
+
     it "defaults to development when RAILS_ENV is unset" do
       expect(described_class.resolve(root: linked_worktree, env: {})).not_to eq(3000)
     end

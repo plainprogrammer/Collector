@@ -141,6 +141,100 @@ RSpec.describe WyrmsHoard::WorktreeSetup, :git_sandbox do
     end
   end
 
+  # Spec 095 decision 9: the app is in `app/`, `.worktreeinclude` is at the repository root with repository-relative
+  # entries, and setup runs with `root` = the checkout's `app/`.
+  context "when the Rails app is in app/ (the new layout)" do
+    # One memoized helper only (the group is at the helper limit): the main checkout is made with the worktree.
+    let(:app_worktree) do
+      app_main = new_repo(File.join(dir, "app-main"), app: true)
+      path = File.join(dir, "app-wt")
+      git!(app_main, "worktree", "add", "-q", path, "-b", "app-feature")
+      path
+    end
+
+    before { app_worktree }
+
+    def app_main = File.join(dir, "app-main")
+    def app_root = File.join(app_worktree, "app")
+
+    describe "#repository_root" do
+      it "is the checkout's top level, found from the app's folder", :aggregate_failures do
+        expect(setup_for(app_root).repository_root).to eq(app_worktree)
+        expect(setup_for(File.join(app_main, "app")).repository_root).to eq(app_main)
+      end
+
+      it "is the root itself in the old layout, and nil outside git", :aggregate_failures do
+        expect(setup_for(main).repository_root).to eq(main)
+        expect(setup_for(dir).repository_root).to be_nil
+      end
+    end
+
+    describe "#main_checkout" do
+      it "is the main worktree's repository root, not its app/", :aggregate_failures do
+        expect(setup_for(app_root).main_checkout).to eq(app_main)
+        expect(setup_for(File.join(app_main, "app")).main_checkout).to eq(app_main)
+      end
+    end
+
+    describe "#included_paths" do
+      it "reads .worktreeinclude from the repository root" do
+        expect(setup_for(app_root).included_paths).to eq(%w[app/config/master.key app/tmp/local_secret.txt])
+      end
+    end
+
+    describe "#copy_included_files" do
+      it "copies app/config/master.key from the main worktree into the worktree's app/", :aggregate_failures do
+        write_secret(app_main, "app/config/master.key", "k" * 32)
+        messages = setup_for(app_root).copy_included_files
+        copied = File.join(app_root, "config/master.key")
+        expect(File.read(copied)).to eq("k" * 32)
+        expect(mode_of(copied)).to eq(0o600)
+        expect(messages).to include(a_string_including("Copied app/config/master.key"))
+      end
+
+      it "warns for a missing key at the repository-relative path" do
+        output = setup_for(app_root).copy_included_files.join("\n")
+        expect(output).to include("#{app_worktree}/app/config/master.key", "RAILS_MASTER_KEY")
+      end
+
+      it "does not warn about a missing app/tmp/local_secret.txt", :aggregate_failures do
+        output = setup_for(app_root).copy_included_files.join("\n")
+        expect(output).not_to include("local_secret")
+        expect(File).not_to exist(File.join(app_root, "tmp/local_secret.txt"))
+      end
+
+      it "copies nothing in the main checkout and still warns about a missing key", :aggregate_failures do
+        output = setup_for(File.join(app_main, "app")).copy_included_files.join("\n")
+        expect(output).to include("#{app_main}/app/config/master.key")
+        expect(output).not_to include("Copied")
+      end
+    end
+
+    describe "#with_lock" do
+      it "keeps the lock in the app, not at the repository root", :aggregate_failures do
+        setup_for(app_root).with_lock { nil }
+        expect(File).to exist(File.join(app_root, "tmp/setup.lock"))
+        expect(File).not_to exist(File.join(app_worktree, "tmp/setup.lock"))
+      end
+    end
+
+    it "works together with DevPort from a worktree's app/", :aggregate_failures do
+      write_secret(app_main, "app/config/master.key", "k" * 32)
+      setup_for(app_root).copy_included_files
+      expect(File.read(File.join(app_root, "config/master.key"))).to eq("k" * 32)
+      expect(WyrmsHoard::DevPort.resolve(root: app_root, env: { "RAILS_ENV" => "development" }))
+        .to eq(WyrmsHoard::DevPort.for_worktree(File.realpath(app_worktree)))
+    end
+  end
+
+  describe "bin/setup" do
+    it "still hands APP_ROOT to WorktreeSetup and DevPort", :aggregate_failures do
+      text = Rails.root.join("bin/setup").read
+      expect(text).to include("WorktreeSetup.new(root: APP_ROOT")
+      expect(text).to include("DevPort.resolve(root: APP_ROOT")
+    end
+  end
+
   describe "#enable_worktree_hooks" do
     def add_executable(path)
       File.write(path, "#!/bin/sh\n")

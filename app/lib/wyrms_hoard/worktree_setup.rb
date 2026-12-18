@@ -5,10 +5,17 @@ module WyrmsHoard
   # Worktree-aware parts of bin/setup (spec 003): detect the checkout kind, copy
   # the gitignored files listed in .worktreeinclude from the main checkout, enable
   # the versioned git hooks, and serialize concurrent setups. Stdlib only.
+  #
+  # `root` is the Rails app's folder, which is `app/` of the repository (spec 095 decision 9, ADR 0034) or, in the old
+  # layout, the repository root itself. `.worktreeinclude` lives at the repository root and its entries are relative to
+  # it (as Orca and Claude Code read it), so the files are found and copied by repository-relative path; the lock and
+  # `bin/setup` stay in the app.
   class WorktreeSetup
     INCLUDE_LIST = ".worktreeinclude"
-    # Missing from the main checkout without a warning: Rails regenerates it.
-    REGENERATED_IF_MISSING = %w[tmp/local_secret.txt].freeze
+    # Missing from the main checkout without a warning: Rails regenerates it. Named as the new layout has it; an
+    # old-layout checkout's entry (`tmp/local_secret.txt`) is read as this one.
+    REGENERATED_IF_MISSING = %w[app/tmp/local_secret.txt].freeze
+    MASTER_KEY = "app/config/master.key".freeze
     NOT_GIT = "Not a git checkout; skipping file copy and worktree hooks.".freeze
     # Relative, so each worktree runs the hooks versioned with the code it checks out.
     HOOKS_PATH = ".githooks"
@@ -44,12 +51,22 @@ module WyrmsHoard
       CHECKOUT_LABELS.fetch(checkout_kind)
     end
 
-    # The main checkout's path, the source of the files a linked worktree copies.
+    # The repository's top-level folder, where `.worktreeinclude` is and the paths it lists start. Memoized.
     #
-    # @return [String, nil] the root itself in the main checkout; nil in a non-git directory and when the repository is
-    #   bare, where there is nothing to copy
+    # @return [String, nil] `git rev-parse --show-toplevel` from `root`: `root` itself in the old layout, its parent
+    #   in the new one; nil outside Git
+    def repository_root
+      return @repository_root if defined?(@repository_root)
+
+      @repository_root = git_output("rev-parse", "--show-toplevel")&.strip
+    end
+
+    # The main checkout's repository root, the source of the files a linked worktree copies.
+    #
+    # @return [String, nil] the repository root in the main checkout (not its `app/`); nil in a non-git directory and
+    #   when the repository is bare, where there is nothing to copy
     def main_checkout
-      return root if checkout_kind == :main
+      return repository_root if checkout_kind == :main
       return unless checkout_kind == :linked
 
       # The first porcelain entry is the main worktree; a bare repository has no files to copy.
@@ -61,9 +78,9 @@ module WyrmsHoard
 
     # The paths listed in `.worktreeinclude`, without blank lines and comments.
     #
-    # @return [Array<String>] relative paths; empty when the file is missing
+    # @return [Array<String>] paths relative to the repository root; empty when the file is missing
     def included_paths
-      list = File.join(root, INCLUDE_LIST)
+      list = File.join(repository_root || root, INCLUDE_LIST)
       return [] unless File.file?(list)
 
       File.readlines(list, chomp: true).map(&:strip).reject { |line| line.empty? || line.start_with?("#") }
@@ -85,14 +102,14 @@ module WyrmsHoard
       end
 
       included_paths.each do |path|
-        destination = File.join(root, path)
+        destination = File.join(repository_root, path)
         next if File.exist?(destination)
 
         origin = source && File.join(source, path)
         if checkout_kind == :linked && origin && File.file?(origin)
           copy_secret(origin, destination)
           messages << "Copied #{path} from #{source}"
-        elsif !REGENERATED_IF_MISSING.include?(path)
+        elsif !REGENERATED_IF_MISSING.include?(in_new_layout(path))
           messages << missing_warning(path)
         end
       end
@@ -166,8 +183,14 @@ module WyrmsHoard
     end
 
     def missing_warning(path)
-      hint = path == "config/master.key" ? " or set RAILS_MASTER_KEY" : ""
-      "!! #{path} is missing. Credentials are unavailable until you copy it into #{root}/#{path}#{hint}."
+      hint = in_new_layout(path) == MASTER_KEY ? " or set RAILS_MASTER_KEY" : ""
+      "!! #{path} is missing. Credentials are unavailable until you copy it into #{repository_root}/#{path}#{hint}."
+    end
+
+    # An entry of `.worktreeinclude` as the new layout names it, so the two constants above serve both layouts: in the
+    # old one the repository root is the app and its entries have no `app/` in front.
+    def in_new_layout(path)
+      repository_root == root ? "app/#{path}" : path
     end
 
     def orca_root_notice(source)
