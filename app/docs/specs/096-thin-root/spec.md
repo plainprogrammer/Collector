@@ -8,6 +8,7 @@
 **Branch:** `096-thin-root`
 **Issue:** [#481](https://github.com/plainprogrammer/wyrmshoard/issues/481), under the tracking issue [#485](https://github.com/plainprogrammer/wyrmshoard/issues/485)
 **Frozen:** the current rules are in [`release-and-deploy.md`](../../architecture/release-and-deploy.md) (whole spec); see the [specs index](../README.md)
+**Plan:** retired in `be2d830d2dff772a7818b92c61d9a4b5d782b819`; read it with `git show be2d830d2dff772a7818b92c61d9a4b5d782b819^:app/docs/specs/096-thin-root/plan.md`
 
 ---
 
