@@ -61,6 +61,15 @@ RSpec.describe PathReferences::Tokenizer, type: :model do # rubocop:disable RSpe
     expect(tokens("`/.github` and `/rails/LICENSE` and `/docs/x.md`\n")).to be_empty
   end
 
+  # Found by the T11 rewrite (spec 097): `[`docs/roadmap.md`](../../roadmap.md)` is a link whose label names the file;
+  # the label is display text, and rewriting it to `../docs/roadmap.md` would show a path nobody wrote on purpose.
+  it "reads a code span that is a link's whole label as display text, not as a path", :aggregate_failures do
+    found = tokens("[`docs/roadmap.md`](../../roadmap.md) and [see `docs/roadmap.md`](x.md) and `docs/roadmap.md`\n")
+    expect(found.map { [ it.form, it.token ] }).to eq([
+      [ :link, "../../roadmap.md" ], [ :path, "docs/roadmap.md" ], [ :link, "x.md" ], [ :path, "docs/roadmap.md" ]
+    ])
+  end
+
   it "finds only blob and tree addresses", :aggregate_failures do
     found = tokens("[a](#{repository}/blob/main/docs/x.md) #{repository}/issues/482 #{repository}/tree/main/app/docs/ " \
       "#{repository}/pull/3 https://github.com/plainprogrammer/Collector/blob/main/docs/x.md\n")

@@ -85,10 +85,16 @@ module PathReferences
       found.sort_by(&:column)
     end
 
-    # The character ranges of the inline code spans of a line.
+    # The character ranges of the inline code spans of a line, except a span that is a link's whole label,
+    # `[`docs/roadmap.md`](target)`: the label is display text for the link, which is the reference, and rewriting it would
+    # show a path nobody wrote on purpose (found by the rewrite of spec 097's T11).
     # @api private
     def self.code_spans(line)
-      line.to_enum(:scan, /(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)/).map { Regexp.last_match.then { it.begin(2)...it.end(2) } }
+      line.to_enum(:scan, /(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)/).filter_map do
+        match = Regexp.last_match
+        label = match.begin(0).positive? && line[match.begin(0) - 1] == "[" && line[match.end(0), 2] == "]("
+        match.begin(2)...match.end(2) unless label
+      end
     end
 
     # @api private
