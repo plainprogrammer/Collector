@@ -8,6 +8,7 @@
 **Branch:** `095-move-app-into-app`
 **Issue:** [#480](https://github.com/plainprogrammer/wyrmshoard/issues/480), under the tracking issue [#485](https://github.com/plainprogrammer/wyrmshoard/issues/485)
 **Frozen:** the current rules are in [`release-and-deploy.md`](../../architecture/release-and-deploy.md) (whole spec); see the [specs index](../README.md)
+**Plan:** retired in `1ba72fc89dd64b45ba20e7ff0bb5786408351323`; read it with `git show 1ba72fc89dd64b45ba20e7ff0bb5786408351323^:app/docs/specs/095-move-app-into-app/plan.md`
 
 ---
 
