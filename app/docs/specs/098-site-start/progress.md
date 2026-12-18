@@ -28,3 +28,4 @@ Task AC-3.5: complete — commits 14ee0505..14ee0505 — tests: read
 Task AC-2.2: complete — commits cfc59262..7b2e8761 — tests: probe pull request 517 ran Build the site and deploy-guard green and no app.yml job
 Task AC-2.5: complete — commits 6f0c6249..6f0c6249 — tests: pull request 516 Build the site pass on head 6f0c6249, all app.yml and root.yml checks pass
 Phase: execute — complete — 2026-12-18
+Phase: review — started — 2026-12-18
