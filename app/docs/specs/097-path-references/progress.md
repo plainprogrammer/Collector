@@ -16,3 +16,13 @@ Task T2: complete — commits 2d9eb840..94aa72fd — tests: layout and verdict e
 Task T3: complete — commits 94aa72fd..ab40dca4 — tests: check, exempt and KEPT examples green
 Task T4: complete — commits ab40dca4..d0a3a70b — tests: report and flag examples green
 Task T5: complete — commits d0a3a70b..d691b660 — tests: 116 examples, 0 failures
+Task T6: complete — commits d691b660..4004488f — tests: first report 352 moved, 5 with a line, sample of 60 needed no rule change
+Task T7: complete — commits 4004488f..b680284a — tests: 12 entries kept, moved 352 to 340, 0 stale
+Task T8: complete — commits b680284a..4a82e100 — tests: 83 changed in the root documents, every changed link resolves
+Task T9: complete — commits 4a82e100..afae8bb4 — tests: 4 changed in the ADRs, bin/yard doc builds
+Task T10: complete — commits afae8bb4..3e883f1b — tests: 17 changed in memory
+Task T11: complete — commits 3e883f1b..b4fc0814 — tests: 28 links and 203 paths changed in shipped specs, moved 0
+Task T12: complete — commits b4fc0814..feaa72af — tests: 5 line references kept, exit 0
+Finding: the path rewrite changed five link labels (code spans that are a link's whole label); the tokenizer now leaves them alone (commit 19538b54) and the five were put back before the mechanical commit — noted
+Task T13: complete — commits feaa72af..c83b283a — tests: reading; the old-name check passes
+Phase: execute — complete — 2026-12-18
