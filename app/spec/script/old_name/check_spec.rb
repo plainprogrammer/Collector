@@ -137,7 +137,9 @@ RSpec.describe OldName::Check, type: :model do # rubocop:disable RSpec/SpecFileP
     {
       ".githooks/post-checkout" => ".githooks/post-checkout",
       "orca.yaml" => "orca.yaml",
-      ".worktreeinclude" => ".worktreeinclude"
+      ".worktreeinclude" => ".worktreeinclude",
+      "AGENTS.md" => "AGENTS.md",
+      "CLAUDE.md" => "CLAUDE.md"
     }.each do |path, name|
       context "with the old name in #{path}" do
         let(:extra) { { path => "COLLECTOR_HTTPS=1\n" } }
@@ -146,6 +148,16 @@ RSpec.describe OldName::Check, type: :model do # rubocop:disable RSpec/SpecFileP
           expect(root_check.call.map(&:path)).to eq([ name ])
         end
       end
+    end
+
+    # The root's agent instructions are read like the app's (spec 096 FR-1, AC-1.7): a session started at the root takes
+    # them as its instructions, so the old name stays out of them as it stays out of app/CLAUDE.md.
+    it "passes when the root's AGENTS.md and CLAUDE.md are clean", :aggregate_failures do
+      repo.join("AGENTS.md").write("# Agents\nA collector adds cards. Collector numbers stay.\n")
+      repo.join("CLAUDE.md").write("@AGENTS.md\n")
+      system("git", "-C", repo.to_s, "add", ".", exception: true)
+      expect(OldName::ROOT_FILES).to include("AGENTS.md", "CLAUDE.md")
+      expect(root_check.call).to be_empty
     end
 
     it "judges a root file the app's own check doesn't read", :aggregate_failures do

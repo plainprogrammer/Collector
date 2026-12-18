@@ -3,7 +3,8 @@
 # word: "a collector" is the person, collector_number the card's collector line, collector-export the export's
 # identifier, and those stay (decision 10). Run as `ruby script/old_name/check.rb` from app/ (the bin/ci checks step, so a
 # documentation-only push runs it too): it judges the app's files, then the files that stay at the repository's root
-# (the workflows, the Git hooks, orca.yaml, .worktreeinclude; spec 095 decision 11). Development tooling: under script/,
+# (the workflows, the Git hooks, orca.yaml, .worktreeinclude, and the root's AGENTS.md and CLAUDE.md, which a session
+# started at the root takes as its instructions; spec 095 decision 11, spec 096 decision 8). Development tooling: under script/,
 # outside the image.
 return if defined?(OldName)
 
@@ -16,10 +17,10 @@ module OldName
   DIRECTORIES = %w[app/ bin/ config/ db/ lib/ public/ script/ spec/ .claude/hooks/ .claude/rules/ .claude/skills/].freeze
   FILES = %w[.dockerignore .rubocop.yml .yardopts Dockerfile compose.yaml Gemfile Gemfile.lock
     Rakefile config.ru CLAUDE.md .claude/CLAUDE.md].freeze
-  # What the second pass reads at the repository's root, where the move left them (spec 095 decision 11). Paths are
-  # relative to the repository's root.
+  # What the second pass reads at the repository's root: what the move left there (spec 095 decision 11) and the root's
+  # agent instructions, AGENTS.md and CLAUDE.md (spec 096 decision 8). Paths are relative to the repository's root.
   ROOT_DIRECTORIES = %w[.github/ .githooks/].freeze
-  ROOT_FILES = %w[orca.yaml .worktreeinclude].freeze
+  ROOT_FILES = %w[orca.yaml .worktreeinclude AGENTS.md CLAUDE.md].freeze
 
   # One form of the old name (decision 9), named in a failure.
   Form = Data.define(:name, :pattern)
