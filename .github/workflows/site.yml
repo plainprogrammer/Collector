@@ -1,0 +1,50 @@
+# The site's workflow (spec 098, ADR 0034 decision 2): builds the site in site/ and nothing else. It has no deploy step
+# and publishes nothing; where the site is hosted is not decided. The filter is the site's folder, the Ruby pin the
+# build runs on and this file, so a pull request that changes only the site starts this workflow and the root job, and
+# none of the app's CI (app.yml's filter names no path of the site).
+name: Site
+
+on:
+  pull_request:
+    paths:
+      - "site/**"
+      - ".ruby-version"
+      - ".github/workflows/site.yml"
+  push:
+    branches: [ main ]
+    paths:
+      - "site/**"
+      - ".ruby-version"
+      - ".github/workflows/site.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The Ruby version is the repository root's .ruby-version, which setup-ruby does not look for from site/; read
+      # here, from the checkout's root, as the app's workflows do.
+      - name: Read the Ruby version
+        id: ruby-version
+        run: echo "ruby=$(tr -d '[:space:]' < .ruby-version)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          working-directory: site
+          ruby-version: ${{ steps.ruby-version.outputs.ruby }}
+          bundler-cache: true
+
+      # The build check: Jekyll's build, failing also on what Jekyll only warns about (site/bin/build).
+      - name: Build the site
+        working-directory: site
+        run: bin/build
