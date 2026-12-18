@@ -160,6 +160,20 @@ RSpec.describe OldName::Check, type: :model do # rubocop:disable RSpec/SpecFileP
       expect(OldName.check_all(repo.join("app"), repo, exclusions: [])).to be_empty
     end
 
+    # The command `bin/ci` runs, from app/: the main block must run the second pass too, or the check goes inert for the
+    # root's files again with every other example here still green (spec 095 decision 17, AC-4.4). The app's own
+    # written exclusions are stale in a sandbox and fail the run as well, so the example asserts the root file is named.
+    context "when the script is run as a command from app/" do
+      let(:extra) { { ".github/workflows/app.yml" => "name: Collector\n" } }
+
+      it "exits 1 and names the root workflow" do
+        _out, err, status = Open3.capture3(GitSandbox::ENV_OVERRIDES, "ruby", Rails.root.join("script/old_name/check.rb").to_s,
+          chdir: repo.join("app").to_s)
+
+        expect([ status.exitstatus, err ]).to match([ 1, a_string_including(".github/workflows/app.yml:1: the capitalised name") ])
+      end
+    end
+
     it "still fails a stale exclusion of the app's check" do
       stale = [ OldName::Exclusion.new(path: "spec/gone.rb", pattern: nil, reason: "r") ]
       found = OldName.check_all(repo.join("app"), repo, exclusions: stale)
