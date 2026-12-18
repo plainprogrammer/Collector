@@ -1,7 +1,7 @@
 # Implementation Plan: The Thin Root and the `deploy/` Guard
 
 **Goal:** Give the root its instructions, README, licence map, ignore files, a `deploy/` guard (one script behind a pre-commit hook, a pre-push hook and an always-run CI job), a minimal root `.claude/settings.json`, and a `docker` Dependabot entry.
-**Spec:** docs/specs/096-thin-root/spec.md (v1.0.0)
+**Spec:** docs/specs/096-thin-root/spec.md (v1.0.1)
 **Decisions:** none new (ADR 0034 decisions 3 and 4 are the source; no ADR for this spec)
 **Created:** 2026-12-18
 
@@ -14,9 +14,13 @@ All paths are relative to `app/` (where the session runs) unless they start with
 - Specs tag their type explicitly (`type: :request`, none inferred); a multi-expectation example uses `:aggregate_failures`; the guard spec is tagged `:git_sandbox` and uses `spec/support/git_sandbox.rb`. Don't write an RSpec example for a prose document (`AGENTS.md`, the README, `NOTICE`, the layout document); those are verified by reading and recorded in `verification.md`.
 - New public Ruby code needs a YARD summary comment (`.claude/rules/code-documentation.md`); a YARD `{…}` goes in backticks. RuboCop runs on every edited Ruby file (a hook).
 - Targeted spec runs: `bin/rspec <file>[:line]`, expected `0 failures`. Never two test runs at once, and none while a full `bin/ci` runs (the test database is shared). A full `bin/ci` needs a CI slot from the coordinator.
-- Editing `.github/workflows/*`, `app/.claude/settings.json` or the root `.claude/settings.json` prompts the maintainer; the main session (not a subagent) makes those edits, writes a new file in one call, and edits an existing guarded file with one Edit call per change (T9: one per rider), each after telling the coordinator its text, and waits at the prompt. Never answer a prompt, never edit permission settings by another route.
+- Editing `.github/workflows/*`, `app/.claude/settings.json` or the root `.claude/settings.json` prompts the maintainer; the main session (not a subagent) makes those edits, writes a new file in one call, and edits an existing guarded file with one Edit call per change (T9: one in all), each after telling the coordinator its text, and waits at the prompt. Never answer a prompt, never edit permission settings by another route.
 - `docs/repository-layout.md`: remove the `[#481]` tags of what this spec makes and no other tag (#482 owns `[#480]`).
 - The guard script is POSIX `sh`; it never opens a file under `deploy/` and passes no pathspec to Git.
+
+## How the new Git hooks behave for a worker in this worktree
+
+`core.hooksPath` is `.githooks` here, so from T2 on every `git commit` and `git push` in this worktree runs the new hooks beside the Claude Code `PreToolUse` hooks in `app/.claude/settings.json` (which run first, from the command text, and are unchanged). On a clean tree the guard is silent and returns 0 after one `git ls-files -s` of a few thousand lines; `pre-push` runs the range check only on what the push adds. Neither prints on success (AC: the clean examples assert empty output), and Wave 5 records their time on this repository in `verification.md`. A worker's commit is refused only if its index holds a path under `deploy/`, a `.gitmodules` or a gitlink, which no task here stages except inside sandbox repositories; the sandbox specs run in temporary repositories with their own `core.hooksPath`, never in this worktree. A worker never works around a refusal with `--no-verify` (an `ask` rule from T9 on), and a guard failure (exit 2, a git problem) is reported, not bypassed.
 
 ## Review Focus
 
@@ -40,7 +44,7 @@ All paths are relative to `app/` (where the session runs) unless they start with
 - Produces (contracts, spec Interface Contracts): `.githooks/deploy-guard` with no argument (the index), `--tree <commit>`, `--range <rev-list arguments>`; exit 0 silent when clean, 1 with `deploy-guard: [<commit>: ]<path>: <reason>` lines (reasons `under deploy/`, `a .gitmodules`, `a gitlink (mode 160000)`, `a root commit`) and a final remedy line, 2 when it can't run. `.githooks/pre-commit` (no arguments), `.githooks/pre-push <remote> <url>` with Git's lines on standard input.
 
 **Test cases:** (each is one `it`; the names are the identifiers the later tasks cite. Every refusal example asserts the exact exit status, `eq(1)` for the guard, non-zero for Git, and that stderr names the path, and the range examples also name the commit; the exit-2 example and the missing-guard example first show a clean run passing, so a stub that always fails can't satisfy them.)
-- `pre-commit: lets an ordinary file through (first commit and later)` — Given a fresh `git init` repository with the real hooks copied in and `core.hooksPath` set before its first commit, when a file is committed as the first and then as a second commit, then both succeed.
+- `pre-commit: lets an ordinary file through (first commit and later)` — Given a fresh `git init` repository with the real hooks copied in and `core.hooksPath` set before its first commit, when a file is committed as the first and then as a second commit, then both succeed and neither prints anything on standard output or standard error.
 - `pre-commit: refuses a force-added file under deploy/` — Given the same, when `deploy/x` is `git add -f`-ed and committed, then the exit status is non-zero, `git log` shows no new commit and stderr names `deploy/x`.
 - `pre-commit: refuses under commit -a, commit <path> and --amend` — Given a tracked change and `deploy/x` force-added, when `git commit -a`, `git commit -m m deploy/x` and `git commit --amend` each run (a fresh sandbox per form), then each is refused with status non-zero and stderr naming `deploy/x`.
 - `pre-commit: a path-limited commit of another file succeeds and leaves deploy/x out` — Given `deploy/x` staged and a modified tracked file `f`, when `git commit -m m f` runs, then it succeeds and `git show --stat HEAD` lists only `f` (a hook that cleared `GIT_INDEX_FILE` and read `.git/index` would wrongly refuse; this example tells it apart).
@@ -248,10 +252,10 @@ Commit: `chore(096): watch the container base images with Dependabot`.
 
 **Interfaces:**
 - Consumes: `app/.claude/settings.json`'s credential `Read` denies, read in the spec to hold the root's equal.
-- Produces: the root file of spec decision 7, Option A with riders 1 and 2 and 4: `deny` (`Read(p)` and `Edit(p)` for each path of the Option A list), `Read` credential denies identical to the app file's, `ask` with `Edit(//**/.github/workflows/**)`, `Edit(//**/.claude/settings*.json)`, and the five rider-2 `Bash` rules; no `allow`, no `hooks`.
+- Produces: the root file of spec decision 7, Option A with riders 1 and 2 (rider 3 is T9's; rider 4, `./deploy/**`, is ruled no and is not in the file): `deny` (`Read(p)` and `Edit(p)` for each path of the Option A list), `Read` credential denies identical to the app file's, `ask` with `Edit(//**/.github/workflows/**)`, `Edit(//**/.claude/settings*.json)`, and the five rider-2 `Bash` rules; no `allow`, no `hooks`.
 
 **Test cases:**
-- `root settings deny the secrets, the leftovers, the worktree copies and deploy/` — Given the parsed root file, then `deny` includes `Read(p)` and `Edit(p)` for each of `./app/config/master.key`, `./app/config/credentials/*.key`, `./app/.kamal/secrets*`, `./app/.env*`, `./app/storage/**`, `./app/tmp/local_secret.txt`, `./config/master.key`, `./config/credentials/*.key`, `./.env*`, `./storage/**`, `./tmp/local_secret.txt`, `./.claude/worktrees/*/app/config/master.key`, `./.claude/worktrees/*/app/tmp/local_secret.txt` and `./deploy/**`.
+- `root settings deny the secrets, the leftovers and the worktree copies, and leave deploy/ readable` — Given the parsed root file, then `deny` includes `Read(p)` and `Edit(p)` for each of `./app/config/master.key`, `./app/config/credentials/*.key`, `./app/.kamal/secrets*`, `./app/.env*`, `./app/storage/**`, `./app/tmp/local_secret.txt`, `./config/master.key`, `./config/credentials/*.key`, `./.env*`, `./storage/**`, `./tmp/local_secret.txt`, `./.claude/worktrees/*/app/config/master.key` and `./.claude/worktrees/*/app/tmp/local_secret.txt`; and no `deny` entry names `deploy`.
 - `root settings ask before a workflow or a settings edit and before getting past the guard` — `ask` includes the workflow rule, `Edit(//**/.claude/settings*.json)` and the five rider-2 rules.
 - `root settings have no allow list and no hooks, and carry the credential denies` — Given the parsed root file, then it has neither key and its `deny` includes `Read(*.sqlite3)`, `Read(*.sqlite3-wal)`, `Read(*.sqlite3-shm)`, `Read(*.pem)`, `Read(*.key)`, `Read(*.p12)`, `Read(~/.ssh/**)`, `Read(~/.aws/**)`, `Read(~/.gem/credentials)` and `Read(~/.config/gh/hosts.yml)`.
 
@@ -264,7 +268,7 @@ Commit: `feat(096): give a session at the root deny rules on the secrets`.
 
 **Implements:** FR-4 | **Satisfies:** AC-3.4 to AC-3.6
 **Files:**
-- Modify: `.claude/settings.json` (three separate Edit calls, one per rider; main session; each prompts; texts to the coordinator first), `spec/project_config_spec.rb`
+- Modify: `.claude/settings.json` (**one** Edit call: the end of the `ask` list and the start of the `deny` list are adjacent, so riders 1, 2 and 3 are one replacement; every settings edit prompts the maintainer now that rider 1 is in place, so the coordinator is told before it), `spec/project_config_spec.rb`
 
 **Interfaces:**
 - Consumes: T8's root file.
@@ -335,9 +339,10 @@ Commit: `docs(096): update the layout document, the area doc and the specs index
 **Depends on:** All earlier waves
 **Wave:** 5
 
+- Time `.githooks/deploy-guard` on this repository's index and a `--range` of this branch against `origin/main`, and record both in `verification.md` (expected: well under a second).
 - Targeted: `bin/rspec spec/githooks spec/project_config_spec.rb spec/advisory_response_spec.rb spec/image_publishing_spec.rb spec/lib/wyrms_hoard spec/script/old_name` passes; then `bin/ci checks` (ask for a CI slot first), then the full `bin/ci` through the push hook (a slot), expected all green.
 - AC-1.3 was run after T11; record it.
 - AC-2.16: the hook's refusal from a scratch clone, then the throwaway draft pull request (maintainer told first about the permanent `refs/pull` ref), red run linked, closed unmerged, branch deleted.
 - Record every AC's evidence in `verification.md`; list the maintainer's checks (AC-3.3, AC-3.4, AC-4.4) and the owed follow-ups.
-- Implementation review (`sdd-review` Mode B, Opus, read-only) under `## Implementation review` with the verdict first, and `evidence.md` (**Status:** PASS); then `session-wrap` and `distill-feature` (digest to the coordinator before committing); push with a slot; draft pull request saying `Closes #481`; CI green with the root job; `gh pr ready`.
+- Implementation review (`sdd-review` Mode B, Opus, read-only) under `## Implementation review` with the verdict first, and `evidence.md` (**Status:** PASS); then `session-wrap` and `distill-feature` (digest to the coordinator before committing); push with a slot; draft pull request saying `Closes #481`, linking issue #508 (the literal `FROM` tag, spec decision 9) and saying it is a pull request that needs both a root file and a side; CI green with the root job; `gh pr ready`.
 - Commit: `docs(096): verification and evidence`.
