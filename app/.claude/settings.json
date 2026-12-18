@@ -83,7 +83,7 @@
       "Bash(kamal setup *)",
       "Edit(./config/deploy*.yml)",
       "Edit(./Dockerfile)",
-      "Edit(../.github/workflows/**)"
+      "Edit(//**/.github/workflows/**)"
     ],
     "deny": [
       "Bash(bin/rails db:drop *)",

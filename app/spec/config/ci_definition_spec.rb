@@ -226,7 +226,7 @@ RSpec.describe "The CI definition", type: :config do # rubocop:disable RSpec/Des
     let(:permissions) { JSON.parse(Rails.root.join(".claude/settings.json").read).fetch("permissions") }
 
     it "asks before an edit of the Dockerfile, the workflows and the deploy configuration", :aggregate_failures do
-      expect(permissions["ask"]).to include("Edit(./config/deploy*.yml)", "Edit(./Dockerfile)", "Edit(../.github/workflows/**)")
+      expect(permissions["ask"]).to include("Edit(./config/deploy*.yml)", "Edit(./Dockerfile)", "Edit(//**/.github/workflows/**)")
     end
 
     it "still denies reading and editing the secrets", :aggregate_failures do
