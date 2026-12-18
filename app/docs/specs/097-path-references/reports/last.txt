@@ -1,11 +1,11 @@
 Path references (spec 097)
 
 By kind (swept documents)
-  ok                  10273
+  ok                  10310
   pinned              255
   pattern             219
   history             439
-  exempt              659
+  exempt              684
   kept                17
   moved               0
   moved, with a line  0
@@ -14,14 +14,14 @@ By kind (swept documents)
   stale KEPT entries  0
 
 By folder
-  app/docs/specs/         ok 8284, pinned 253, pattern 179, history 407, exempt 553, kept 17
+  app/docs/specs/         ok 8321, pinned 253, pattern 179, history 407, exempt 578, kept 17
   app/docs/adr/           ok 268, pattern 6, history 11
   app/docs/architecture/  ok 1269, pattern 17, history 4, exempt 106
   app/.claude/memory/     ok 365, pinned 2, pattern 17, history 17
   docs/roadmap.md         ok 82
   docs/north-star.md      ok 5
 
-Exempt documents: 299 references would have been moved (--list prints them)
+Exempt documents: 319 references would have been moved (--list prints them)
 
 Outside the sweep (reported, never changed): 173 references in 16 files
     0  app/.claude/rules/
@@ -43,7 +43,7 @@ Outside the sweep (reported, never changed): 173 references in 16 files
     1  docs/adr/README.md
   109  docs/repository-layout.md
 
-Exempt documents' references that would have been moved (299)
+Exempt documents' references that would have been moved (319)
   app/docs/architecture/release-and-deploy.md:7: .github/ -> .github
   app/docs/architecture/release-and-deploy.md:7: .githooks/ -> .githooks
   app/docs/architecture/release-and-deploy.md:7: .ruby-version -> .ruby-version
@@ -343,6 +343,26 @@ Exempt documents' references that would have been moved (299)
   app/docs/specs/097-path-references/verification.md:96: .github/workflows/ci.yml -> .github/workflows/app.yml
   app/docs/specs/097-path-references/verification.md:96: docs/roadmap.md -> docs/roadmap.md
   app/docs/specs/097-path-references/verification.md:102: orca.yaml -> orca.yaml
+  app/docs/specs/097-path-references/verification.md:112: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/097-path-references/verification.md:114: .githooks -> .githooks
+  app/docs/specs/097-path-references/verification.md:114: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/097-path-references/verification.md:114: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/097-path-references/verification.md:114: .ruby-version -> .ruby-version
+  app/docs/specs/097-path-references/verification.md:136: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/097-path-references/verification.md:136: docs/north-star.md -> docs/north-star.md
+  app/docs/specs/097-path-references/verification.md:154: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/verification.md:154: .github/workflows/ -> .github/workflows
+  app/docs/specs/097-path-references/verification.md:154: orca.yaml -> orca.yaml
+  app/docs/specs/097-path-references/verification.md:154: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/097-path-references/verification.md:154: .githooks/ -> .githooks
+  app/docs/specs/097-path-references/verification.md:154: .ruby-version -> .ruby-version
+  app/docs/specs/097-path-references/verification.md:154: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/097-path-references/verification.md:154: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/verification.md:154: orca.yaml -> orca.yaml
+  app/docs/specs/097-path-references/verification.md:154: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/verification.md:154: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/verification.md:154: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/097-path-references/verification.md:160: orca.yaml -> orca.yaml
 
 Outside the sweep: references (173)
   AGENTS.md:8: ambiguous: app/
