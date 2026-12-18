@@ -1,0 +1,4 @@
+#!/bin/sh
+# .githooks/deploy-guard: a stub until the real guard lands (spec 096 T1)
+echo "deploy-guard: not implemented" >&2
+exit 2
