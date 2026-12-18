@@ -4,3 +4,24 @@ Phase: specify — complete — 2026-12-18
 Phase: execute — started — 2026-12-18
 Ruling: the spec is numbered 098 and not the 486 that sdd new chose — sdd new counted the stale remote branch 485-lift-ask-rules-for-the-move; the spec counter stood at 097 — a renamed branch and folder before any commit, nothing to undo
 Ruling: the baseline bin/ci runs in the background while the site's files are written — nothing under site/ is read by the app's suite, and no RSpec of this branch runs beside it — if the baseline is red, work stops and nothing is pushed
+Ruling: spec PATCH v1.0.1: AC-1.7 allows bigdecimal in the site's Gemfile beside Jekyll — Liquid 4 requires bigdecimal undeclared and Ruby 4.0 no longer ships it, so Jekyll alone does not load — one extra gem line to remove if the maintainer prefers a pinned google-protobuf or another route
+Ruling: bin/build is a Ruby file that loads the jekyll program under the bundle and counts what Jekyll's logger warns or errors — Jekyll prints no level on a line, so a shell filter over its output could not tell its warnings from a gem's notices; the program run is the one bundle exec jekyll runs — a different wrapper of the same build if the maintainer wants a shell script
+Task AC-1.1..AC-1.8: complete — commits 2ec96f70..2ec96f70 — tests: build-check probe 6 of 6 cases as expected (clean exit 0; missing layout, Liquid syntax, undefined variable, undefined filter, invalid front matter exit 1); _site holds 4 files
+Task AC-3.6: complete — commits 2ec96f70..2ec96f70 — tests: read; site/CLAUDE.md imports AGENTS.md; bin/build exit 0 with the three documents excluded
+Task AC-1.1: complete — commits 2ec96f70..2ec96f70 — tests: build-check probe 6 of 6 as expected (clean exit 0, five broken inputs exit 1)
+Task AC-1.2: complete — commits 2ec96f70..2ec96f70 — tests: build-check probe 6 of 6 as expected (clean exit 0, five broken inputs exit 1)
+Task AC-1.3: complete — commits 2ec96f70..2ec96f70 — tests: bin/build exit 0 and _site holds 4 files, built pages and sources read
+Task AC-1.4: complete — commits 2ec96f70..2ec96f70 — tests: bin/build exit 0 and _site holds 4 files, built pages and sources read
+Task AC-1.5: complete — commits 2ec96f70..2ec96f70 — tests: bin/build exit 0 and _site holds 4 files, built pages and sources read
+Task AC-1.6: complete — commits 2ec96f70..2ec96f70 — tests: bin/build exit 0 and _site holds 4 files, built pages and sources read
+Task AC-1.7: complete — commits 2ec96f70..2ec96f70 — tests: bin/build exit 0 and _site holds 4 files, built pages and sources read
+Task AC-1.8: complete — commits 2ec96f70..2ec96f70 — tests: bin/build exit 0 and _site holds 4 files, built pages and sources read
+Task AC-3.6: complete — commits 2ec96f70..2ec96f70 — tests: bin/build exit 0 and _site holds 4 files, built pages and sources read
+Task AC-2.1: complete — commits 498cfb1f..498cfb1f — tests: filters and pins compared with app.yml by script, 209 examples and 0 failures in the specs that read .github
+Task AC-2.3: complete — commits 498cfb1f..498cfb1f — tests: filters and pins compared with app.yml by script, 209 examples and 0 failures in the specs that read .github
+Task AC-2.4: complete — commits 498cfb1f..498cfb1f — tests: filters and pins compared with app.yml by script, 209 examples and 0 failures in the specs that read .github
+Task AC-3.1: complete — commits 3079737e..3079737e — tests: 209 examples and 0 failures, spec/advisory_response_spec.rb among them
+Task AC-3.2: complete — commits e46ced1b..e46ced1b — tests: read, old-name check clean
+Task AC-3.3: complete — commits e46ced1b..e46ced1b — tests: read, old-name check clean
+Task AC-3.4: complete — commits e46ced1b..e46ced1b — tests: read, old-name check clean
+Task AC-3.5: complete — commits 14ee0505..14ee0505 — tests: read
