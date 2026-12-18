@@ -74,7 +74,25 @@ module PathReferences
   ].freeze
 
   # The hand rulings (decision 6): a reference left as it is, on purpose. Filled in once the first report has been read.
-  KEPT = [].freeze
+  KEPT = [
+    # The specs index's rows for 092 and 095 were written by #480 after the move: they name the old workflow on purpose
+    # ("where it names `ci.yml`: 095 (... `app.yml`)") and the root's files in the repository's frame ("the repository
+    # root's `.github/`"), the same reason that puts spec 095's folder on EXEMPT.
+    Kept.new(file: "app/docs/specs/README.md", context: "Where it names `ci.yml`", token: "ci.yml", count: 2,
+      reason: "the 001 and 012 rows say what 095 changes where those specs name the old workflow (written after the move)"),
+    Kept.new(file: "app/docs/specs/README.md", context: "where they name `ci.yml`", token: "ci.yml", count: 1,
+      reason: "the 095 row says what it supersedes in specs 001 and 012, which name the old workflow (written after the move)"),
+    *%w[.github/ .githooks/ orca.yaml .worktreeinclude].flat_map do |token|
+      [ "the repository root's `.github/`", "also the root's `.github/`" ].map do |context|
+        Kept.new(file: "app/docs/specs/README.md", context:, token:, count: 1,
+          reason: "the 092 and 095 rows name the root's files in the repository's frame; the sentence says \"root\" (written after the move)")
+      end
+    end,
+    # A verification file's RSpec output quotes the workflow's name as the example group printed it; the record stays.
+    Kept.new(file: "app/docs/specs/014-active-storage-vips/verification.md", context: "  .github/workflows/ci.yml",
+      token: ".github/workflows/ci.yml", count: 1,
+      reason: "the example group's printed name inside a recorded RSpec output block")
+  ].freeze
 
   # Reads the swept documents and gives a verdict on each reference in them.
   #

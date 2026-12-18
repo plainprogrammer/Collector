@@ -59,8 +59,9 @@ RSpec.describe PathReferences::Check, :git_sandbox, type: :model do # rubocop:di
       expect(PathReferences::EXEMPT.map(&:reason)).to all(match(/#480|own examples/))
     end
 
-    it "keeps no hand ruling until the first report has been read" do
-      expect(PathReferences::KEPT).to eq([])
+    it "gives every hand ruling a file, a piece of its line, a token, a count and a reason (decision 6)", :aggregate_failures do
+      expect(PathReferences::KEPT).to all(have_attributes(file: start_with("app/"), context: be_present, token: be_present,
+        count: be_positive, reason: be_present))
     end
 
     it "sweeps the folders and the two root documents of decision 1" do
