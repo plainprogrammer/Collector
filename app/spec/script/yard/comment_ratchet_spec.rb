@@ -33,7 +33,7 @@ RSpec.describe YardRatchet::Check, :git_sandbox, type: :model do # rubocop:disab
     run_git("checkout", "-q", "-b", "topic")
   end
 
-  def check = described_class.new(root:).call
+  def check(dir = root) = described_class.new(root: dir).call
 
   def widget
     <<~RUBY
@@ -715,6 +715,68 @@ RSpec.describe YardRatchet::Check, :git_sandbox, type: :model do # rubocop:disab
 
       expect(status.exitstatus).to eq(0)
       expect(out).to include("all with a comment")
+    end
+  end
+
+  # Spec 095 decision 11, AC-4.1: the move puts the app in app/, and the check runs from there against a base that may
+  # hold it at the repository root.
+  describe "the layout of the base" do
+    def commented = "# Spins things.\nclass Thing\n  # Turns once.\n  def turn = 1\nend\n"
+
+    # Moves everything the base has under app/, as the move commit does, and returns the app's folder.
+    def move_into_app
+      run_git("mv", "app", "old_app") if root.join("app").exist?
+      root.join("new").mkpath
+      Dir.children(root).reject { %w[.git new old_app].include?(it) }.each { run_git("mv", it, "new/#{it}") }
+      run_git("mv", "old_app", "new/app") if root.join("old_app").exist?
+      run_git("mv", "new", "app")
+      root.join("app")
+    end
+
+    it "judges a head in app/ equal to a base with the app at the root, whatever the folders are named", :aggregate_failures do
+      base_with("Gemfile" => "", "lib/x.rb" => commented, "app/models/y.rb" => commented)
+      app = move_into_app
+
+      result = check(app)
+
+      expect(result).to be_ok
+      expect(result.lines).to eq([ "Found no added or changed public code in scope (compared with #{run_git('rev-parse', 'origin/main').strip[0, 8]})." ])
+    end
+
+    it "reports an uncommented public method added in app/ against a base at the root, by its app-relative path", :aggregate_failures do
+      base_with("Gemfile" => "", "lib/x.rb" => commented, "app/models/y.rb" => commented)
+      app = move_into_app
+      write("lib/x.rb", commented.sub(/^end\n\z/, "\n  def spin = 2\nend\n"), dir: app)
+
+      result = check(app)
+
+      expect(result).not_to be_ok
+      expect(result.lines).to include("lib/x.rb:6: Thing#spin has no comment (added)")
+    end
+
+    it "reads app-relative paths from a base that holds the app in app/", :aggregate_failures do
+      base_with("app/Gemfile" => "", "app/lib/x.rb" => commented)
+      app = root.join("app")
+
+      expect(check(app)).to be_ok
+      write("lib/x.rb", commented.sub(/^end\n\z/, "\n  def spin = 2\nend\n"), dir: app)
+
+      result = check(app)
+      expect(result).not_to be_ok
+      expect(result.lines).to include("lib/x.rb:6: Thing#spin has no comment (added)")
+    end
+
+    it "exports the base's files from the layout's prefix, not from the working folder", :aggregate_failures do
+      base_with("Gemfile" => "", "lib/x.rb" => commented)
+      app = move_into_app
+      git = YardRatchet::Git.new(app)
+      base = git.base
+
+      Dir.mktmpdir do |tmp|
+        expect(git.base_files(base)).to eq(%w[lib/x.rb])
+        git.export(base, %w[lib/x.rb], tmp)
+        expect(File.read(File.join(tmp, "lib/x.rb"))).to eq(commented)
+      end
     end
   end
 

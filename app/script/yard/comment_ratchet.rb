@@ -7,9 +7,16 @@
 #
 # It doesn't read a diff. It parses the judged files at the head (the working tree) and at the base (the merge base
 # with origin/main) with YARD and compares each object's text by name, so a rename, a move, a deletion next to a
-# method or the place Git puts a hunk can't matter. Run as `ruby script/yard/comment_ratchet.rb` from the repository
-# root (the bin/ci step). Development tooling: outside app/ and lib/ (the app never loads it) and, under script/,
+# method or the place Git puts a hunk can't matter. Run as `ruby script/yard/comment_ratchet.rb` from the app's folder
+# (the bin/ci step). Development tooling: outside app/ and lib/ (the app never loads it) and, under script/,
 # outside the image.
+#
+# Two layouts (spec 095 decision 11, ADR 0034). The head is the working tree, read from the folder the check runs in,
+# which is `app/` of the repository since the move, so its paths are app-relative. The base may hold the app at the
+# repository root (every commit before the move) or in `app/`, so the base's files are listed from the root of its
+# tree (`--full-tree`: a plain `ls-tree` from `app/` would list the old Rails `app/` folder) and read through the
+# prefix `WyrmsHoard::RepositoryLayout` reports for that commit, which is stripped so both sides compare by
+# app-relative path. Without that, a branch that renames every file would be judged as adding all of it.
 return if defined?(YardRatchet)
 
 require "bundler/setup" if $PROGRAM_NAME == __FILE__
@@ -19,6 +26,7 @@ require "pathname"
 require "ripper"
 require "tmpdir"
 require "yard"
+require_relative "../../lib/wyrms_hoard/repository_layout"
 
 module YardRatchet
   RULE = ".claude/rules/code-documentation.md".freeze
@@ -65,19 +73,29 @@ module YardRatchet
     end
 
     # Judged files at the base, symlinks left out for the reason `head_files` gives.
+    #
+    # @param base [String] the merge base's commit id
+    # @return [Array<String>] the files' app-relative paths: the ones under the base's layout prefix, with it stripped
     def base_files(base)
-      run("ls-tree", "-r", "-z", base).split("\0").filter_map do |entry|
+      prefix = prefix(base)
+      run("ls-tree", "-r", "-z", "--full-tree", base).split("\0").filter_map do |entry|
         meta, path = entry.split("\t", 2)
-        path if !meta.start_with?(SYMLINK_MODE) && Scope.include?(path)
+        next if !path.start_with?(prefix) || meta.start_with?(SYMLINK_MODE)
+
+        path = path.delete_prefix(prefix)
+        path if Scope.include?(path)
       end.sort
     end
 
     # Writes the base's version of each path under `into`, through one `git cat-file --batch`.
+    #
+    # @param paths [Array<String>] app-relative paths, as `base_files` returns them
     def export(base, paths, into)
+      prefix = prefix(base)
       Open3.popen3(CLEARED, "git", "cat-file", "--batch", chdir: @root) do |stdin, stdout, stderr, _thread|
         stdout.binmode
         paths.each do |path|
-          stdin.puts("#{base}:#{path}")
+          stdin.puts("#{base}:#{prefix}#{path}")
           stdin.flush
           header = stdout.gets or raise Unseen, "git cat-file stopped: #{stderr.read}"
           size = Integer(header.split.last, exception: false) or raise Unseen, "#{path} is not in #{base}"
@@ -90,6 +108,15 @@ module YardRatchet
     end
 
     private
+
+    # The base's layout prefix (`app/` or empty), asked once per commit. A base with neither `app/Gemfile` nor
+    # `Gemfile` has no app to move, so its paths are taken as they are.
+    def prefix(base)
+      @prefixes ||= {}
+      @prefixes[base] ||= WyrmsHoard::RepositoryLayout.of(@root, base)
+    rescue WyrmsHoard::RepositoryLayout::Unknown
+      @prefixes[base] = ""
+    end
 
     def run(*args, fail_with: nil)
       out, err, status = Open3.capture3(CLEARED, "git", *args, chdir: @root)
