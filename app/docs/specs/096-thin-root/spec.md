@@ -1,8 +1,8 @@
 # Feature 096: The Thin Root: Agent Instructions, README, Licence Map, and `deploy/` Ignored and Guarded
 
 **Type:** architectural
-**Status:** Draft
-**Version:** 0.2.0
+**Status:** Approved (by the worker, on the coordinator's instruction of 2026-12-18 to decide the Gate A questions itself after the coordinator stopped without answering; the rulings on decisions 7 and 9 and the pre-push hook are **provisional**, the recommendations, for the maintainer to confirm or change at the prompts for the settings files and `app.yml`, which stay)
+**Version:** 1.0.0
 **Created:** 2026-12-18
 **Last Updated:** 2026-12-18
 **Branch:** `096-thin-root`
@@ -14,6 +14,7 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.0.0 | 2026-12-18 | Approved as written, with the open questions answered provisionally by the recommendations: decision 7 Option A with riders 1 to 4 all yes; decision 9 option (i); the pre-push hook in. The maintainer's prompts on the settings files and `app.yml` are the confirmation, and a different ruling is a PATCH |
 | 0.2.0 | 2026-12-18 | Revised after the first Opus review (verdict REVISE): the guard reads Git's listing without pathspecs or NULs and refuses `.gitmodules`, a file named `deploy` and a gitlink; the CI job also checks every commit of the pull request and the hook set gains a `pre-push` (decision 5, with what it still can't do); the root files the app's specs and checks read join `APP_TRIGGERS` (decision 5); the deny rules cover the unmoved leftovers and the worktree copies, and the settings riders are listed one by one (decision 7); `NOTICE` names the third-party files (decision 3); the root `.dockerignore` is complete (decision 6); statements about Dependabot are hedged as readings (decision 9); more criteria and their verification. After the second review (APPROVE WITH CHANGES): the range check includes merge commits and refuses unrelated history, the pre-push hook survives a force-push of a rewrite, rider 2's rules are exact and called best effort, Option A's patterns are spelled out, and more limits and consequences are stated |
 | 0.1.0 | 2026-12-18 | Draft from #481, ADR 0034 (decisions 3 and 4), `docs/repository-layout.md` and spec 095 (decisions 3, 5, 10 and 16), with the maintainer's addition of a `docker` Dependabot entry (decision 9) |
 
@@ -131,7 +132,7 @@ A build whose context is the repository root (none exists; the app's builds use 
 
 **A limit that holds under every option:** a session in `app/` is not covered by a root `deploy/` deny (a relative pattern anchors at the session's folder, and `..` is not a documented pattern), and any session can reach the main checkout's `deploy/` by its absolute path. `AGENTS.md`'s rule and the `.gitignore` are what keep an `app/` session off `deploy/`. A broad `Read(//**/deploy/**)` in `app/.claude/settings.json` would cover it and would also match every other folder named `deploy` on the machine; the maintainer may add it, and this spec doesn't.
 
-**Ruling:** pending. Recommendation: Option A with the four riders. Story 3 is written for that recommendation and changes with the ruling.
+**Ruling:** provisional: Option A with the four riders, as recommended (see Status). Story 3 is written for it and changes with a different ruling.
 
 ### 8. What the repository's own checks and documents learn
 
@@ -150,7 +151,7 @@ A build whose context is the repository root (none exists; the app's builds use 
 
 **What would follow if it saw the image.** A bump of the `ruby` tag would be a red pull request: spec 095's guard holds the `Dockerfile`'s `RUBY_VERSION` equal to the root `.ruby-version`, and a Ruby upgrade is a coordinated change of `.ruby-version`, the `Dockerfile` and `Gemfile.lock` (`docs/repository-layout.md`, "Work and releases").
 
-**Options for the entry that may be inert (a question for the maintainer, Gate A):**
+**Options for the entry that may be inert (provisionally (i), see Status):**
 
 - **(i) Add the entry as ruled, document it, change nothing else (recommended for this pull request).** Honest, safe, and the entry starts working the day the `Dockerfile` carries a literal tag. Cost: no Ruby-image updates until then.
 - **(ii) Also give the `Dockerfile` a literal tag** (`FROM docker.io/library/ruby:4.0.10-slim AS base`, dropping the ARG, and the guard spec reads that line against `.ruby-version`). Dependabot then proposes Ruby-image bumps, each red until `.ruby-version` and the lockfile follow. It edits `app/Dockerfile` (an `ask` rule) and a shipped guard, which the brief says stays out of this pull request ("nothing else changes"); so a separate issue.
@@ -309,10 +310,13 @@ None: no table, no migration, no change to the export format.
 
 ## Open Questions
 
-- [NEEDS CLARIFICATION: **the maintainer's ruling on decision 7**: Option A (recommended), B or C for the root `.claude/settings.json`, and a yes or no on each of the four riders (settings-file `ask`; `--no-verify` `ask`; the `local_secret.txt` deny in the app's file; `deploy/**` in the root's deny).]
-- [NEEDS CLARIFICATION: **the maintainer's ruling on decision 9**: option (i), the entry as ruled and probably inert today (recommended), (ii) with a literal `FROM` tag in a separate issue, or (iii).]
-- [NEEDS CLARIFICATION: **the pre-push hook** (decision 5) goes beyond the brief's pre-commit hook and CI job: it is the only guard that acts before the push publishes. Recommended in; strike it and its criteria (AC-2.13) if the maintainer wants only the two.]
-- Owed after merge, not blocking: the follow-up pull request that deletes the transitional `.gitignore` and `.dockerignore` lines and their spec lines (decisions 4 and 6); making the root job a required check (it has no filter, so no summary job is needed; a #485 maintainer step); the maintainer's checks AC-3.3, AC-3.4 and AC-4.4.
+Answered provisionally (see Status); the maintainer may overrule at the prompts and by a PATCH:
+
+- **Decision 7:** Option A with riders 1 to 4 all yes.
+- **Decision 9:** option (i): the entry as ruled, probably inert today, `app/Dockerfile` unchanged.
+- **The pre-push hook** (decision 5): in.
+
+Owed after merge, not blocking: the follow-up pull request that deletes the transitional `.gitignore` and `.dockerignore` lines and their spec lines (decisions 4 and 6); making the root job a required check (it has no filter, so no summary job is needed; a #485 maintainer step); the maintainer's checks AC-3.3, AC-3.4 and AC-4.4.
 
 ## Supersedes
 
