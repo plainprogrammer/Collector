@@ -273,7 +273,7 @@ The README says in its Components section that the design system is the project'
 
 ### Hosted door
 
-Checked against the hosted-door rules ([north star](../../north-star.md)): the spec adds no collector-owned data, so there is nothing to export, no per-account state, no sign-up, email or billing, and no data of a source that a hosted instance would have to expose. Cost per account: none (documents, one stylesheet and one class).
+Checked against the hosted-door rules ([north star](../../../../docs/north-star.md)): the spec adds no collector-owned data, so there is nothing to export, no per-account state, no sign-up, email or billing, and no data of a source that a hosted instance would have to expose. Cost per account: none (documents, one stylesheet and one class).
 
 ### Documentation
 

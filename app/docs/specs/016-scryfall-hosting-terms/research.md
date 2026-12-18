@@ -2,7 +2,7 @@
 
 **Status:** Findings, ruled on 2026-10-11 ([section 7](#7-the-maintainers-ruling))
 **Date:** 2026-10-11
-**Roadmap:** [item 1](../../roadmap.md#theme-a-data-safety), for the [north star](../../north-star.md#hosted-door-rules)'s first hosted-door rule ("source terms allow hosting")
+**Roadmap:** [item 1](../../../../docs/roadmap.md#theme-a-data-safety), for the [north star](../../../../docs/north-star.md#hosted-door-rules)'s first hosted-door rule ("source terms allow hosting")
 **Frozen:** the current rules are in [`catalog-core.md`](../../architecture/catalog-core.md) (the whole note); see the [specs index](../README.md)
 
 This is a research note with no spec or plan. It reads the published terms against what Collector does today and reports. It is not legal advice: where the terms leave a question open, the note says so and doesn't settle it.
@@ -105,7 +105,7 @@ What already complies:
 
 ## 7. The maintainer's ruling
 
-Given on 2026-10-11 and recorded in the [roadmap's decision log](../../roadmap.md#decision-log) (rulings 27–29).
+Given on 2026-10-11 and recorded in the [roadmap's decision log](../../../../docs/roadmap.md#decision-log) (rulings 27–29).
 
 - **Recommendation 1 is accepted, with an addition.** Scryfall passes the rule for a free hosted service. Any Wizards of the Coast or Scryfall data will be publicly accessible on a hosted instance: search is open to everyone, including unauthenticated visitors. No paid plan is built until Wizards' position on charging is settled.
 - **Recommendation 2 is accepted** as two pieces of work: a footer notice on every page ([#34](https://github.com/plainprogrammer/Collector/issues/34)) and the image-fit fix ([#35](https://github.com/plainprogrammer/Collector/issues/35)).

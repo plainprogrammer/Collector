@@ -121,7 +121,7 @@ Nothing new is stored: the move changes lots' places, which the export already c
 | [`docs/architecture/data-portability.md`](../../architecture/data-portability.md) | None: no new data or working state (decision 7) |
 | [`docs/design-system/components/BulkForm.md`](../../design-system/components/BulkForm.md) | Its markup and list of the bulk bar's buttons gain "Move to…"; `CollectionTable.md` already names it |
 | [`docs/design-system/components/Form.md`](../../design-system/components/Form.md) | A line for a required select whose blank first option is a "Choose…" prompt, not "Not specified" |
-| [`docs/specs/README.md`](../README.md), [`docs/roadmap.md`](../../roadmap.md) | This spec's row and the supersession pointers on rows 006, 032 and 037; item 13 |
+| [`docs/specs/README.md`](../README.md), [`docs/roadmap.md`](../../../../docs/roadmap.md) | This spec's row and the supersession pointers on rows 006, 032 and 037; item 13 |
 | [`CLAUDE.md`](../../../CLAUDE.md) | The status paragraph (bulk Move to…); its "four places build a `lot_key`" sentence if the move adds a key builder (FR-2) |
 | Specs 006, 032 and 037 | Not edited; the index records the supersessions above |
 

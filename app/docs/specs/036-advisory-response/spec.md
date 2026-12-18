@@ -56,7 +56,7 @@ When several advisories land together, a fix pull request per gem cannot pass: e
 **Usage context:** advisories are published on the ecosystems' own schedule, at any hour, in batches. The maintainer works in short sessions and reads GitHub's failed-run emails and the pull request list, not a dashboard.
 **User mental model:** "Dependabot keeps things up to date, and CI tells me when something is wrong." The 2026-11-03 blockade broke the first half: Dependabot did not produce the fix, and CI told the maintainer only by failing five unrelated pull requests at once.
 
-**Hosted-door rules ([north star](../../north-star.md#hosted-door-rules)):** the first three don't apply (no catalog source, no admin page, no collector choice). The fourth is stated in Non-Functional Requirements: the feature costs nothing per account.
+**Hosted-door rules ([north star](../../../../docs/north-star.md#hosted-door-rules)):** the first three don't apply (no catalog source, no admin page, no collector choice). The fourth is stated in Non-Functional Requirements: the feature costs nothing per account.
 
 **Area docs this changes:** [`release-and-deploy.md`](../../architecture/release-and-deploy.md) (the Dependabot bullet, the workflow list in Scope, the Named constants table). **Also changes:** the roadmap's housekeeping lane (a line for #164). **Supersedes:** nothing; the area doc's sentence "Dependabot covers gems and GitHub Actions" (spec 001 AC-2.6, FR-4) stays true.
 

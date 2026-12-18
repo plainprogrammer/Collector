@@ -24,7 +24,7 @@
 
 ## Problem Statement
 
-The design system says players need "where is it" as much as "what is it", and the 1.0 test's first check is that the family's real cards are in a deployed instance, "each with a location" ([north star](../../north-star.md)). Spec 029 gave a collector places to name (a binder, a box) but nothing can be in one: a lot is a quantity of one printing with a finish, a condition and a price paid (spec 004, [ADR 0019](../../adr/0019-lot-as-the-unit-of-ownership.md)), and that is all it knows.
+The design system says players need "where is it" as much as "what is it", and the 1.0 test's first check is that the family's real cards are in a deployed instance, "each with a location" ([north star](../../../../docs/north-star.md)). Spec 029 gave a collector places to name (a binder, a box) but nothing can be in one: a lot is a quantity of one printing with a finish, a condition and a price paid (spec 004, [ADR 0019](../../adr/0019-lot-as-the-unit-of-ownership.md)), and that is all it knows.
 
 This spec lets a collector record which location a lot's copies are in. ADR 0019 names the difficulty: the design system says a physical copy is in exactly one place at a time, yet a lot is many identical copies, and four copies of one printing can sit in two binders. Decision 1 rules how a lot sits in more than one place. The rest follows from it: how copies are added to a place, moved between places, seen, and kept when a location is removed; how typed entry, the scanner and the bulk actions behave until their own specs; and what the export, the import preview and the apply do with places.
 

@@ -103,7 +103,7 @@ Ruled by the maintainer on 2026-10-11, from a finding made while planning. On th
 **Usage context:** every page that shows a card image, on a phone or a desktop, in either theme.
 **User mental model:** "the picture of my card is the card": all of it, the right shape, nothing shaved off.
 
-**Hosted-door rules** ([north star](../../north-star.md#hosted-door-rules)): this closes a gap against the first rule (source terms). It adds no admin page, no setting and no stored data, so the other three don't apply; its cost per account is nil.
+**Hosted-door rules** ([north star](../../../../docs/north-star.md#hosted-door-rules)): this closes a gap against the first rule (source terms). It adds no admin page, no setting and no stored data, so the other three don't apply; its cost per account is nil.
 
 ## User Stories
 
