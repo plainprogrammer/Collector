@@ -22,7 +22,7 @@ To look at the pages while you work, run `bundle exec jekyll serve` and open the
 
 ## Where things are
 
-- `index.md`, `self-hosting.md`, `licence.md`: the pages.
+- `index.md`, `self-hosting.md`, `licence.md`: the pages, written in Markdown, which Jekyll turns into HTML.
 - `_layouts/default.html`: the one layout every page uses.
 - `assets/site.css`: the one stylesheet.
 - `_config.yml`: Jekyll's settings. A new file that is not a page or an asset must be added to its `exclude` list, or
