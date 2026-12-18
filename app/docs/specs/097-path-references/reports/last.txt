@@ -1,11 +1,11 @@
 Path references (spec 097)
 
 By kind (swept documents)
-  ok                  10318
-  pinned              255
-  pattern             220
+  ok                  10241
+  pinned              257
+  pattern             215
   history             439
-  exempt              685
+  exempt              646
   kept                17
   moved               0
   moved, with a line  0
@@ -14,14 +14,14 @@ By kind (swept documents)
   stale KEPT entries  0
 
 By folder
-  app/docs/specs/         ok 8329, pinned 253, pattern 180, history 407, exempt 579, kept 17
+  app/docs/specs/         ok 8252, pinned 255, pattern 175, history 407, exempt 540, kept 17
   app/docs/adr/           ok 268, pattern 6, history 11
   app/docs/architecture/  ok 1269, pattern 17, history 4, exempt 106
   app/.claude/memory/     ok 365, pinned 2, pattern 17, history 17
   docs/roadmap.md         ok 82
   docs/north-star.md      ok 5
 
-Exempt documents: 319 references would have been moved (--list prints them)
+Exempt documents: 307 references would have been moved (--list prints them)
 
 Outside the sweep (reported, never changed): 173 references in 16 files
     0  app/.claude/rules/
@@ -43,7 +43,7 @@ Outside the sweep (reported, never changed): 173 references in 16 files
     1  docs/adr/README.md
   109  docs/repository-layout.md
 
-Exempt documents' references that would have been moved (319)
+Exempt documents' references that would have been moved (307)
   app/docs/architecture/release-and-deploy.md:7: .github/ -> .github
   app/docs/architecture/release-and-deploy.md:7: .githooks/ -> .githooks
   app/docs/architecture/release-and-deploy.md:7: .ruby-version -> .ruby-version
@@ -208,47 +208,35 @@ Exempt documents' references that would have been moved (319)
   app/docs/specs/095-move-app-into-app/verification.md:93: .worktreeinclude -> .worktreeinclude
   app/docs/specs/095-move-app-into-app/verification.md:99: orca.yaml -> orca.yaml
   app/docs/specs/095-move-app-into-app/verification.md:108: docs/repository-layout.md -> docs/repository-layout.md
-  app/docs/specs/096-thin-root/plan.md:18: docs/repository-layout.md -> docs/repository-layout.md
-  app/docs/specs/096-thin-root/plan.md:23: .githooks -> .githooks
-  app/docs/specs/096-thin-root/plan.md:85: .githooks -> .githooks
-  app/docs/specs/096-thin-root/plan.md:195: .ruby-version -> .ruby-version
-  app/docs/specs/096-thin-root/plan.md:195: orca.yaml -> orca.yaml
-  app/docs/specs/096-thin-root/plan.md:195: .worktreeinclude -> .worktreeinclude
-  app/docs/specs/096-thin-root/plan.md:195: .github/dependabot.yml -> .github/dependabot.yml
-  app/docs/specs/096-thin-root/plan.md:195: .github/workflows/serial.yml -> .github/workflows/serial.yml
-  app/docs/specs/096-thin-root/plan.md:195: .github/workflows/advisory-audit.yml -> .github/workflows/advisory-audit.yml
-  app/docs/specs/096-thin-root/plan.md:195: .github/workflows/ghcr-cleanup.yml -> .github/workflows/ghcr-cleanup.yml
-  app/docs/specs/096-thin-root/plan.md:195: docs/north-star.md -> docs/north-star.md
-  app/docs/specs/096-thin-root/plan.md:195: docs/roadmap.md -> docs/roadmap.md
-  app/docs/specs/096-thin-root/spec.md:23: docs/repository-layout.md -> docs/repository-layout.md
-  app/docs/specs/096-thin-root/spec.md:51: docs/repository-layout.md -> docs/repository-layout.md
-  app/docs/specs/096-thin-root/spec.md:53: .worktreeinclude -> .worktreeinclude
-  app/docs/specs/096-thin-root/spec.md:56: docs/repository-layout.md -> docs/repository-layout.md
-  app/docs/specs/096-thin-root/spec.md:62: docs/repository-layout.md -> docs/repository-layout.md
-  app/docs/specs/096-thin-root/spec.md:76: docs/repository-layout.md -> docs/repository-layout.md
-  app/docs/specs/096-thin-root/spec.md:92: .githooks -> .githooks
-  app/docs/specs/096-thin-root/spec.md:114: docs/repository-layout.md -> docs/repository-layout.md
-  app/docs/specs/096-thin-root/spec.md:120: .worktreeinclude -> .worktreeinclude
-  app/docs/specs/096-thin-root/spec.md:133: .worktreeinclude -> .worktreeinclude
-  app/docs/specs/096-thin-root/spec.md:142: .githooks/ -> .githooks
-  app/docs/specs/096-thin-root/spec.md:142: .github/ -> .github
-  app/docs/specs/096-thin-root/spec.md:143: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/096-thin-root/spec.md:24: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/096-thin-root/spec.md:52: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/096-thin-root/spec.md:54: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/096-thin-root/spec.md:57: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/096-thin-root/spec.md:63: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/096-thin-root/spec.md:77: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/096-thin-root/spec.md:93: .githooks -> .githooks
+  app/docs/specs/096-thin-root/spec.md:115: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/096-thin-root/spec.md:121: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/096-thin-root/spec.md:134: .worktreeinclude -> .worktreeinclude
   app/docs/specs/096-thin-root/spec.md:143: .githooks/ -> .githooks
-  app/docs/specs/096-thin-root/spec.md:149: .github/dependabot.yml -> .github/dependabot.yml
-  app/docs/specs/096-thin-root/spec.md:155: .ruby-version -> .ruby-version
-  app/docs/specs/096-thin-root/spec.md:155: .ruby-version -> .ruby-version
-  app/docs/specs/096-thin-root/spec.md:155: docs/repository-layout.md -> docs/repository-layout.md
-  app/docs/specs/096-thin-root/spec.md:160: .ruby-version -> .ruby-version
-  app/docs/specs/096-thin-root/spec.md:160: .ruby-version -> .ruby-version
-  app/docs/specs/096-thin-root/spec.md:165: docs/repository-layout.md -> docs/repository-layout.md
-  app/docs/specs/096-thin-root/spec.md:165: docs/repository-layout.md -> docs/repository-layout.md
-  app/docs/specs/096-thin-root/spec.md:187: docs/repository-layout.md -> docs/repository-layout.md
-  app/docs/specs/096-thin-root/spec.md:190: docs/repository-layout.md -> docs/repository-layout.md
-  app/docs/specs/096-thin-root/spec.md:241: .github/dependabot.yml -> .github/dependabot.yml
-  app/docs/specs/096-thin-root/spec.md:243: docs/repository-layout.md -> docs/repository-layout.md
-  app/docs/specs/096-thin-root/spec.md:256: .worktreeinclude -> .worktreeinclude
-  app/docs/specs/096-thin-root/spec.md:337: .github/dependabot.yml -> .github/dependabot.yml
-  app/docs/specs/096-thin-root/spec.md:337: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/096-thin-root/spec.md:143: .github/ -> .github
+  app/docs/specs/096-thin-root/spec.md:144: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/096-thin-root/spec.md:144: .githooks/ -> .githooks
+  app/docs/specs/096-thin-root/spec.md:150: .github/dependabot.yml -> .github/dependabot.yml
+  app/docs/specs/096-thin-root/spec.md:156: .ruby-version -> .ruby-version
+  app/docs/specs/096-thin-root/spec.md:156: .ruby-version -> .ruby-version
+  app/docs/specs/096-thin-root/spec.md:156: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/096-thin-root/spec.md:161: .ruby-version -> .ruby-version
+  app/docs/specs/096-thin-root/spec.md:161: .ruby-version -> .ruby-version
+  app/docs/specs/096-thin-root/spec.md:166: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/096-thin-root/spec.md:166: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/096-thin-root/spec.md:188: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/096-thin-root/spec.md:191: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/096-thin-root/spec.md:242: .github/dependabot.yml -> .github/dependabot.yml
+  app/docs/specs/096-thin-root/spec.md:244: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/096-thin-root/spec.md:257: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/096-thin-root/spec.md:338: .github/dependabot.yml -> .github/dependabot.yml
+  app/docs/specs/096-thin-root/spec.md:338: docs/repository-layout.md -> docs/repository-layout.md
   app/docs/specs/096-thin-root/verification.md:17: docs/repository-layout.md -> docs/repository-layout.md
   app/docs/specs/097-path-references/plan.md:44: docs/north-star.md -> docs/north-star.md
   app/docs/specs/097-path-references/plan.md:44: docs/roadmap.md -> docs/roadmap.md
