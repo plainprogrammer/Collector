@@ -1,4 +1,5 @@
 # Gitignored files copied from the main checkout into new worktrees (spec 003, FR-2).
 # Read by Claude Code, Orca, and bin/setup. Literal paths only: no globs or negation.
-config/master.key
-tmp/local_secret.txt
+# Repository-relative: the file is at the repository root and the Rails app is in app/ (spec 095 decision 9).
+app/config/master.key
+app/tmp/local_secret.txt

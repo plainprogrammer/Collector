@@ -21,9 +21,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      # The Ruby version is the repository root's .ruby-version, which no working folder of the app reads (spec 095
+      # decision 6); read here, from the checkout's root, for setup-ruby to take.
+      - name: Read the Ruby version
+        id: ruby-version
+        run: echo "ruby=$(tr -d '[:space:]' < .ruby-version)" >> "$GITHUB_OUTPUT"
+
       - name: Set up Ruby
         uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
+          working-directory: app
+          ruby-version: ${{ steps.ruby-version.outputs.ruby }}
           bundler-cache: true
 
       # A workflow's `env` context doesn't hold the runner's own variables, so the cache key gets the image from a shell.
@@ -68,6 +76,7 @@ jobs:
           if ls /var/cache/apt/archives/*.deb > /dev/null 2>&1; then cp /var/cache/apt/archives/*.deb ~/apt-archives/; fi
 
       - name: Run bin/ci rspec serial
+        working-directory: app
         run: bin/ci rspec serial
 
       - name: Keep screenshots from failed system specs
@@ -75,5 +84,5 @@ jobs:
         if: failure()
         with:
           name: screenshots-serial
-          path: tmp/capybara
+          path: app/tmp/capybara
           if-no-files-found: ignore

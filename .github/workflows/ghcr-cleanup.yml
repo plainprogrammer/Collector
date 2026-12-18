@@ -27,10 +27,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Read the Ruby version
+        id: ruby-version
+        run: echo "ruby=$(tr -d '[:space:]' < .ruby-version)" >> "$GITHUB_OUTPUT"
+
       - name: Set up Ruby
         uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          working-directory: app
+          ruby-version: ${{ steps.ruby-version.outputs.ruby }}
 
       - name: Dry run
+        working-directory: app
         run: bin/ghcr-cleanup
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -45,10 +53,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Read the Ruby version
+        id: ruby-version
+        run: echo "ruby=$(tr -d '[:space:]' < .ruby-version)" >> "$GITHUB_OUTPUT"
+
       - name: Set up Ruby
         uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          working-directory: app
+          ruby-version: ${{ steps.ruby-version.outputs.ruby }}
 
       - name: Delete orphans
+        working-directory: app
         run: bin/ghcr-cleanup --delete
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -11,7 +11,14 @@ case "$1" in "" | *[!0]*) exit 0 ;; esac
 git_dir=$(git rev-parse --path-format=absolute --git-dir 2>/dev/null) || exit 0
 common_dir=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || exit 0
 [ "$git_dir" != "$common_dir" ] || exit 0
-[ -x bin/setup ] || exit 0
+
+# The Rails app is in app/ since spec 095 (ADR 0034), and git runs this hook at the worktree's root, so setup runs from
+# app/. A checkout from before the move has bin/setup at the root, and keeps working.
+if [ -x app/bin/setup ]; then
+  cd app || exit 0
+elif [ ! -x bin/setup ]; then
+  exit 0
+fi
 
 # The caller's environment may carry another Ruby, or none and no mise on the PATH (Orca's: #225, #268).
 # script/worktree/with_mise finds mise and runs setup on the Ruby that .ruby-version names; with no mise
