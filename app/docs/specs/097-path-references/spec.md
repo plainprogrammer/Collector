@@ -2,7 +2,7 @@
 
 **Type:** bounded (a plan is written anyway: the coordinator confirmed "spec 097 plus a short plan.md, no ADR" on 2026-12-18)
 **Status:** Approved by the coordinator under the maintainer's delegation (2026-12-18, v0.3.0, after two Opus review rounds)
-**Version:** 0.3.1
+**Version:** 0.3.2
 **Created:** 2026-12-18
 **Last Updated:** 2026-12-18
 **Branch:** `097-path-references`
@@ -15,6 +15,7 @@
 
 | Version | Date | Change |
 |---------|------|--------|
+| 0.3.2 | 2026-12-18 | PATCH, after #481 landed (spec 096): spec 096's folder `app/docs/specs/096-thin-root/` joins the exempt list (decision 1): it was written after the move, in the new layout, and its plan says paths are relative to `app/`, so its 42 bare names of root files were never broken by the move; they stay listed under "would have been moved" for the maintainer. A tracked symbolic link to a document (the root's `CLAUDE.md`, a link to `AGENTS.md`) is read once, as its target. The root `AGENTS.md`, `README.md` and `NOTICE` stay outside the sweep; the script's four `ambiguous` findings in `AGENTS.md` (`app/`, `.gitignore`, `docs/adr/` twice) are root-relative and right |
 | 0.3.1 | 2026-12-18 | PATCH, found when the rewrite ran on the real tree and reviewed in the implementation review: a code span that is a link's whole label (`[` before the backticks, `](` after) is display text, not a path (decision 2); no criterion changes |
 | 0.3.0 | 2026-12-18 | Revised after the second Opus review (no blocking finding; verdict APPROVE WITH CHANGES): a `KEPT` entry is keyed on file, line text and token, with an expected count; exit-1 conditions listed; a kept token is one whose verdict would have been `moved`, `moved, with a line`, `gone` or ambiguous; an `ambiguous` verdict for root documents (a name that now exists on both sides); `--form` beside `--only`; the architecture steering file and the memory index line join the places that get a clause; the sandbox criteria are exact |
 | 0.2.0 | 2026-12-18 | Revised after the first Opus review: this spec's own folder is exempt; a renamed basename resolves to the renamed file (4.6); a leading `/` is not a reference; every `<rev>:` prefix pins, not only a hex SHA; a written `KEPT` list lets a hand ruling leave a reference, so the script can exit 0 (decision 6); replacement is by column offset; the shipped-spec rule is restated in more places and each gets a clause (decision 7); tokenizer and top-level names defined; GitHub addresses limited to `blob`/`tree` |
@@ -34,7 +35,7 @@ Swept (read, and rewritten where the move broke a reference): every tracked `.md
 
 Reported, never changed: every other tracked `.md` file in the repository (the app's `CLAUDE.md`, `README.md`, `docs/lessons/`, `docs/superpowers/`, `docs/design-system/`, `docs/export-format/`, `.claude/rules/`, `.claude/skills/`, the root `docs/repository-layout.md` and `docs/adr/`), under the heading "outside the sweep", with a count per file. #480 fixed what a check reads; the rest is the maintainer's to rule on.
 
-Exempt by name, counted and reported, never changed: the folder `app/docs/specs/095-move-app-into-app/`, `app/docs/architecture/release-and-deploy.md` and this spec's own folder `app/docs/specs/097-path-references/`. #480 wrote or rewrote the first two for the new layout, and their bare names of root files ("Stays at the root: `.ruby-version`, `orca.yaml`") are written in the repository's frame on purpose; the brief for this work leaves what #480 fixed to #480. This spec's folder holds the rule's own examples (`ci.yml:136`, `orca.yaml`), which a rewrite would corrupt. The list is one constant in the script (`EXEMPT`), with each entry's reason.
+Exempt by name, counted and reported, never changed: the folders `app/docs/specs/095-move-app-into-app/` and `app/docs/specs/096-thin-root/`, `app/docs/architecture/release-and-deploy.md` and this spec's own folder `app/docs/specs/097-path-references/`. #480 wrote or rewrote the first two for the new layout, and their bare names of root files ("Stays at the root: `.ruby-version`, `orca.yaml`") are written in the repository's frame on purpose; the brief for this work leaves what #480 fixed to #480. This spec's folder holds the rule's own examples (`ci.yml:136`, `orca.yaml`), which a rewrite would corrupt. The list is one constant in the script (`EXEMPT`), with each entry's reason.
 
 ### 2. What a reference is
 
@@ -162,7 +163,7 @@ Story 4: the rules in words.
 
 By the coordinator, under the maintainer's delegation, taking the recommendations:
 
-1. **Exempt list.** Spec 095's folder, `release-and-deploy.md` and this spec's folder, as written. Reason to record: the tool can't make `release-and-deploy.md` consistent anyway, because a root file #480 created (`app.yml`) is "history" by decision 4 and would stay bare beside a rewritten `../orca.yaml`. The report **lists**, and does not only count, the would-be-moved references of the exempt files, so the maintainer can rule on that frame afterwards (AC-3.7).
+1. **Exempt list.** Spec 095's folder, spec 096's folder (added at 0.3.2: written after the move, in the new layout), `release-and-deploy.md` and this spec's folder, as written. Reason to record: the tool can't make `release-and-deploy.md` consistent anyway, because a root file #480 created (`app.yml`) is "history" by decision 4 and would stay bare beside a rewritten `../orca.yaml`. The report **lists**, and does not only count, the would-be-moved references of the exempt files, so the maintainer can rule on that frame afterwards (AC-3.7).
 2. **Reported-only set.** As written. The "outside the sweep" section of `reports/last.txt` is usable on its own (file, count, and with `--list` the references), and names `.claude/rules/` and `.claude/skills/` first: agents act on those, and the coordinator takes that list to the maintainer (AC-3.8).
 3. **Root-file names in app prose** take `../` (`../orca.yaml`): it follows from the maintainer's ruling.
 4. **The shipped-spec exception** reaches a shipped spec's whole folder and the ADRs, with `KEPT` for quoted evidence. The five clauses of decision 7 are approved as documentation a change requires: one clause each, nothing else in those files.
