@@ -57,3 +57,21 @@ old-name check, deploy guard) ran alone: 209 examples, 0 failures. `ruby script/
 
 ## Checks on the pull request
 
+On #516 at head `6f0c6249` (the verification record's commit; the head with the last change under `site/` is the
+probe's merge, `7b2e8761`, one commit earlier), every check passed:
+
+- `Build the site` (site.yml), run 50403315239: AC-2.5.
+- `deploy-guard` (root.yml), run 50403315334.
+- `checks`, `RSpec (1/4)` to `(4/4)`, `ci`, `Image (linux/amd64)` and `Image (linux/arm64)` (app.yml), run 50403315288.
+  The app's CI runs here because the pull request changes `.github/dependabot.yml`, `AGENTS.md` and files under
+  `app/docs/` (Contracts, "This pull request's reach").
+
+## Rulings and deviations
+
+- **Spec PATCH 1.0.1.** The `Gemfile` names `bigdecimal` beside Jekyll; the spec's changelog has the reason.
+- **`bin/build` is Ruby, not a shell line.** It loads the same `jekyll` program `bundle exec jekyll` runs and counts
+  what Jekyll's logger warns or errors. Jekyll prints no level on a line, so a filter over its output could not tell
+  Jekyll's warnings from a gem's notices, which the contract says must not fail the check.
+- **The spec's number.** `sdd new` chose 486 from a stale remote branch (`485-lift-ask-rules-for-the-move`); the
+  folder and branch were renamed to 098 before the first commit.
+- **Not done here, by the spec:** `site/.claude/settings.json` (#514) and the old-name check reading `site/` (#515).
