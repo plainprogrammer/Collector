@@ -6,7 +6,7 @@ require "tmpdir"
 # data, as spec/image_publishing_spec.rb reads app.yml.
 RSpec.describe "Spec 093 workflows", type: :model do
   let(:ci) { YAML.load_file(RepositoryRoot.path(".github/workflows/app.yml")) }
-  let(:serial) { YAML.load_file(Rails.root.join(".github/workflows/serial.yml")) }
+  let(:serial) { YAML.load_file(RepositoryRoot.path(".github/workflows/serial.yml")) }
   let(:triggers) { serial[true] || serial["on"] } # Psych reads the YAML key `on` as true
 
   def uses(workflow) = workflow["jobs"].values.flat_map { |job| job["steps"].filter_map { |step| step["uses"] } }
@@ -91,10 +91,19 @@ RSpec.describe "Spec 093 workflows", type: :model do
       upload = job["steps"].find { |step| step["uses"].to_s.start_with?("actions/upload-artifact@") }
 
       expect(job["steps"].filter_map { |step| step["run"] }).to include("bin/ci rspec serial")
+      expect(job["steps"].find { |step| step["run"] == "bin/ci rspec serial" }).to include("working-directory" => "app")
       expect(upload["if"]).to eq("failure()")
       expect(upload.dig("with", "name")).to eq("screenshots-serial")
-      expect(upload.dig("with", "path")).to eq(Pathname(Capybara.save_path).relative_path_from(Rails.root).to_s)
-      expect(Rails.root.join(".github/workflows/serial.yml").read).not_to match(/docker|ghcr|bin\/kamal/i)
+      expect(upload.dig("with", "path")).to eq(Pathname(Capybara.save_path).relative_path_from(RepositoryRoot.dir).to_s)
+      expect(RepositoryRoot.path(".github/workflows/serial.yml").read).not_to match(/docker|ghcr|bin\/kamal/i)
+    end
+
+    it "works in app/ with the root's Ruby version, and has no path filter (spec 095 AC-2.6)", :aggregate_failures do
+      setup = job["steps"].find { |step| step["uses"].to_s.start_with?("ruby/setup-ruby@") }
+
+      expect(setup["with"]).to include("working-directory" => "app", "ruby-version" => "${{ steps.ruby-version.outputs.ruby }}")
+      expect(job["steps"].index { |step| step["id"] == "ruby-version" }).to be < job["steps"].index(setup)
+      expect(triggers.values.grep(Hash).flat_map(&:keys)).not_to include("paths")
     end
 
     it "uses the same pinned actions as app.yml, with the same image, cache and install steps", :aggregate_failures do
@@ -108,7 +117,7 @@ RSpec.describe "Spec 093 workflows", type: :model do
   end
 
   it "has no workflow or push hook that runs bin/ci fast", :aggregate_failures do
-    files = Dir[Rails.root.join(".github/workflows/*.yml").to_s] + [ Rails.root.join(".claude/hooks/pre_push_ci.rb").to_s ]
+    files = Dir[RepositoryRoot.path(".github/workflows").join("*.yml").to_s] + [ Rails.root.join(".claude/hooks/pre_push_ci.rb").to_s ]
     expect(files.size).to be > 1
     files.each { |file| expect(File.read(file)).not_to include("bin/ci fast"), file }
   end

@@ -20,18 +20,28 @@ jobs:
         id: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # The Ruby version is the repository root's .ruby-version, which no working folder of the app reads (spec 095
+      # decision 6); read here, from the checkout's root, for setup-ruby to take.
+      - name: Read the Ruby version
+        id: ruby-version
+        run: echo "ruby=$(tr -d '[:space:]' < .ruby-version)" >> "$GITHUB_OUTPUT"
+
       - name: Set up Ruby
         id: ruby
         uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
+          working-directory: app
+          ruby-version: ${{ steps.ruby-version.outputs.ruby }}
           bundler-cache: true
 
       # --update fetches the Ruby advisory database on every run, whatever a runner kept (AC-2.11).
       - name: Gem audit
+        working-directory: app
         run: bin/bundler-audit check --update
 
       # Runs whichever way the gem audit ended, but only after a good setup (AC-2.3, AC-2.9). While no pin in
       # config/importmap.rb carries a version it checks nothing (spec 036 FR-2).
       - name: Importmap vulnerability audit
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' && steps.ruby.outcome == 'success' }}
+        working-directory: app
         run: bin/importmap audit

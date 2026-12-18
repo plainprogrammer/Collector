@@ -1,7 +1,9 @@
 version: 2
 updates:
+# The gems are in app/ (ADR 0034); the labels say which part of the repository an update touches.
 - package-ecosystem: bundler
-  directory: "/"
+  directory: "/app"
+  labels: ["app"]
   schedule:
     interval: weekly
   open-pull-requests-limit: 10
@@ -14,6 +16,7 @@ updates:
         - "*"
 - package-ecosystem: github-actions
   directory: "/"
+  labels: ["repo"]
   schedule:
     interval: weekly
   open-pull-requests-limit: 10

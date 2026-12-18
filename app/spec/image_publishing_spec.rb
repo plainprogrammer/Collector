@@ -335,7 +335,7 @@ RSpec.describe "Image publishing files" do
   end
 
   describe ".github/workflows/ghcr-cleanup.yml" do
-    let(:workflow) { YAML.load_file(Rails.root.join(".github/workflows/ghcr-cleanup.yml")) }
+    let(:workflow) { YAML.load_file(RepositoryRoot.path(".github/workflows/ghcr-cleanup.yml")) }
     let(:triggers) { workflow[true] || workflow["on"] } # Psych reads the YAML key `on` as true
 
     def job(name) = workflow.dig("jobs", name)
@@ -361,7 +361,19 @@ RSpec.describe "Image publishing files" do
       expect(workflow["permissions"]).to eq("contents" => "read")
     end
 
-    it "passes the workflow token as GH_TOKEN and uses only GitHub's or ci.yml's actions (FR-4, NFR Security)", :aggregate_failures do
+    it "works in app/ with the root's Ruby version, and has no path filter (spec 095 AC-2.6)", :aggregate_failures do
+      %w[dry-run delete].each do |name|
+        job_steps = job(name)["steps"]
+        setup = job_steps.find { |candidate| candidate["uses"].to_s.start_with?("ruby/setup-ruby@") }
+
+        expect(command(name)).to include("working-directory" => "app")
+        expect(setup["with"]).to include("working-directory" => "app", "ruby-version" => "${{ steps.ruby-version.outputs.ruby }}")
+        expect(job_steps.index { |candidate| candidate["id"] == "ruby-version" }).to be < job_steps.index(setup)
+      end
+      expect(triggers.keys).not_to include("push", "pull_request")
+    end
+
+    it "passes the workflow token as GH_TOKEN and uses only GitHub's or app.yml's actions (FR-4, NFR Security)", :aggregate_failures do
       expect(%w[dry-run delete].map { |name| command(name).dig("env", "GH_TOKEN") }).to all(eq("${{ secrets.GITHUB_TOKEN }}"))
       uses = workflow["jobs"].values.flat_map { |each_job| each_job["steps"].filter_map { |candidate| candidate["uses"] } }
       expect(uses).to all(start_with("actions/").or(start_with("ruby/setup-ruby@")))

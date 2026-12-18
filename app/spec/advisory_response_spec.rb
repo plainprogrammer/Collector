@@ -6,7 +6,7 @@ require "yaml"
 # docs/specs/036-advisory-response/verification.md; the document criteria (Story 3) are verified by reading.
 RSpec.describe "Advisory response files" do
   describe ".github/dependabot.yml" do
-    let(:config) { YAML.load_file(Rails.root.join(".github/dependabot.yml")) }
+    let(:config) { YAML.load_file(RepositoryRoot.path(".github/dependabot.yml")) }
 
     def update_for(ecosystem) = config["updates"].find { |entry| entry["package-ecosystem"] == ecosystem }
 
@@ -15,16 +15,17 @@ RSpec.describe "Advisory response files" do
         .to include("applies-to" => "security-updates", "patterns" => [ "*" ])
     end
 
-    it "leaves the schedule, the limit and the github-actions entry as they were (AC-1.2, FR-1)", :aggregate_failures do
-      weekly = { "directory" => "/", "schedule" => { "interval" => "weekly" }, "open-pull-requests-limit" => 10 }
+    # The gems are in app/, so Dependabot looks there; the workflows are at the repository root (spec 095 decision 8).
+    it "leaves the schedule and the limit as they were, and points each ecosystem at its folder (AC-1.2, FR-1; spec 095 AC-2.7)", :aggregate_failures do
+      weekly = { "schedule" => { "interval" => "weekly" }, "open-pull-requests-limit" => 10 }
 
-      expect(update_for("bundler").except("groups")).to eq(weekly.merge("package-ecosystem" => "bundler"))
-      expect(update_for("github-actions")).to eq(weekly.merge("package-ecosystem" => "github-actions"))
+      expect(update_for("bundler").except("groups")).to eq(weekly.merge("package-ecosystem" => "bundler", "directory" => "/app", "labels" => [ "app" ]))
+      expect(update_for("github-actions")).to eq(weekly.merge("package-ecosystem" => "github-actions", "directory" => "/", "labels" => [ "repo" ]))
     end
   end
 
   describe ".github/workflows/advisory-audit.yml" do
-    let(:path) { Rails.root.join(".github/workflows/advisory-audit.yml") }
+    let(:path) { RepositoryRoot.path(".github/workflows/advisory-audit.yml") }
     let(:workflow) { YAML.load_file(path) }
 
     def triggers = workflow[true] || workflow["on"] # Psych reads the YAML key `on` as true
@@ -58,7 +59,7 @@ RSpec.describe "Advisory response files" do
       first, second = audits
       setup = steps.select { |candidate| candidate["id"] }
 
-      expect(setup.map { |candidate| candidate["id"] }).to eq(%w[checkout ruby])
+      expect(setup.map { |candidate| candidate["id"] }).to eq(%w[checkout ruby-version ruby])
       expect(setup.last.dig("with", "bundler-cache")).to be(true) # the gem installation is part of the setup
       expect(first).not_to have_key("if") # the default, success(), runs it only after every earlier step succeeded
       expect(second["if"]).to include("!cancelled()", "steps.checkout.outcome == 'success'", "steps.ruby.outcome == 'success'")
@@ -69,6 +70,15 @@ RSpec.describe "Advisory response files" do
       expect(job.fetch("permissions", { "contents" => "read" })).to eq("contents" => "read")
       expect(path.read.scan(/\buses:/).size).to eq(pinned_uses(path).size) # every `uses:` line is a SHA with a version comment
       expect(pinned_uses(path)).to all(satisfy { |action| ci_pins.include?(action) })
+    end
+
+    it "works in app/ with the root's Ruby version, and has no path filter (spec 095 AC-2.6)", :aggregate_failures do
+      setup = steps.find { |candidate| candidate["id"] == "ruby" }
+
+      expect(audits).to all(include("working-directory" => "app"))
+      expect(setup["with"]).to include("working-directory" => "app", "ruby-version" => "${{ steps.ruby-version.outputs.ruby }}")
+      expect(steps.find { |candidate| candidate["id"] == "ruby-version" }["run"]).to include("tr -d '[:space:]' < .ruby-version")
+      expect(triggers.values.grep(Hash).flat_map(&:keys)).not_to include("paths")
     end
 
     it "stops a hung run within 10 minutes (AC-2.5, FR-2)" do
