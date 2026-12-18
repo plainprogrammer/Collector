@@ -7,10 +7,12 @@
 return if defined?(PathReferences::Check)
 
 require "open3"
+require "optparse"
 require "pathname"
 require_relative "tokenizer"
 require_relative "layout"
 require_relative "verdict"
+require_relative "report"
 
 module PathReferences
   # One path found in a document (decision 2). Every path is repository-relative.
@@ -217,15 +219,84 @@ module PathReferences
     def call(only: [], form: nil) = raise(NotImplementedError, "PathReferences::Rewrite#call")
   end
 
-  # The command line.
+  # The call is wrong (a flag, a prefix or a form); the message says how.
+  class UsageError < StandardError; end
+
+  # The forms `--form` takes (decision 2).
+  FORMS = %w[link path address].freeze
+
+  # The command line: `ruby script/path_references/check.rb [--list] [--rewrite [--only PREFIX]... [--form FORM]]`.
+  #
+  # Prints the report, or with `--rewrite` the number of references changed, and gives the exit status of the Contracts:
+  # 0 when nothing the move broke is left, 1 when any of `moved`, `moved, with a line`, `gone`, `ambiguous` or a stale
+  # `KEPT` entry is above 0, and 2 for a call that can't be run (an unknown flag, a prefix that matches no swept file, a
+  # form other than `link`, `path` or `address`, or no move commit). A rewrite that ran gives 0.
   #
   # @param argv [Array<String>] the flags
   # @param out [IO] where the report goes
   # @param root [String, nil] the repository's root; nil asks Git (`git rev-parse --show-toplevel`)
   # @param exempt [Array<Exemption>]
   # @param kept [Array<Kept>]
+  # @param err [IO] where a message about an invalid call goes (so a report sent to a file stays a report)
   # @return [Integer] the exit status
-  def self.main(argv, out: $stdout, root: nil, exempt: EXEMPT, kept: KEPT) = raise(NotImplementedError, "PathReferences.main")
+  def self.main(argv, out: $stdout, root: nil, exempt: EXEMPT, kept: KEPT, err: $stderr)
+    options = parse_options(argv)
+    check = Check.new(root || repository_root, exempt:, kept:)
+    if options[:rewrite]
+      check_prefixes(check, options[:only])
+      changed = Rewrite.new(check).call(only: options[:only], form: options[:form])
+      out.puts "Changed #{changed} #{changed == 1 ? 'reference' : 'references'}."
+      return 0
+    end
+
+    result = check.call
+    out.print Report.new(result).to_s(list: options[:list])
+    result.exit_status
+  rescue UsageError, OptionParser::ParseError, NoMoveCommit => error
+    err.puts "path_references: #{error.message}"
+    2
+  end
+
+  # @api private
+  def self.parse_options(argv)
+    options = { list: false, rewrite: false, only: [], form: nil }
+    parser = OptionParser.new
+    parser.require_exact = true
+    parser.on("--list") { options[:list] = true }
+    parser.on("--rewrite") { options[:rewrite] = true }
+    parser.on("--only PREFIX") { options[:only] << it }
+    parser.on("--form FORM") do |form|
+      raise UsageError, "--form takes #{FORMS.join(', ')} (got #{form.inspect})" unless FORMS.include?(form)
+
+      options[:form] = form.to_sym
+    end
+    stray = parser.parse(argv)
+    raise UsageError, "unexpected argument #{stray.first.inspect}" unless stray.empty?
+    raise UsageError, "--only and --form limit a --rewrite" if !options[:rewrite] && (options[:only].any? || options[:form])
+    raise UsageError, "--rewrite changes files and prints a count; --list belongs to a report run" if options[:rewrite] && options[:list]
+
+    options
+  end
+
+  # A prefix that matches no swept file is an invalid call, not a silent rewrite of nothing.
+  # @api private
+  def self.check_prefixes(check, prefixes)
+    swept = check.swept_files
+    prefixes.each do |prefix|
+      raise UsageError, "--only #{prefix}: no swept document starts with it" if swept.none? { it.start_with?(prefix) }
+    end
+  end
+
+  # The repository's root from the folder the script runs in, with the variables of an enclosing hook cleared.
+  # @api private
+  def self.repository_root
+    out, err, status = Open3.capture3(Layout::GIT_ENV, "git", "rev-parse", "--show-toplevel")
+    raise UsageError, "not inside a Git repository: #{err.strip}" unless status.success?
+
+    out.strip
+  end
+
+  private_class_method :parse_options, :check_prefixes, :repository_root
 end
 
 exit PathReferences.main(ARGV) if $PROGRAM_NAME == __FILE__
