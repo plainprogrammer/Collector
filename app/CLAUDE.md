@@ -14,7 +14,7 @@ Ruby 4.0.10, Rails 8.1.4, SQLite in every environment (including production), Ho
 
 ## Commands
 
-Every command runs from `app/`, and so does a session (spec 095 decision 5): a session started at the repository root loads none of `.claude/` (this file, the rules, the hooks) and has none of its deny rules on the secrets, and a cloud session, which starts at the root, gets none of the setup hook's work, so cloud sessions are unsupported until #481 and #485. A brief for a worker says `cd app`.
+Every command runs from `app/`, and so does a session (spec 095 decision 5): a session started at the repository root loads none of the app's `.claude/` (this file, the rules, the hooks, the skills), only the root's own small `settings.json` (deny rules on the secrets, asks before a guard bypass; spec 096, [release and deploy](docs/architecture/release-and-deploy.md)) and the root `AGENTS.md`, and a cloud session, which starts at the root, gets none of the setup hook's work, so cloud sessions are unsupported until #485. A brief for a worker says `cd app`.
 
 - Setup: `bin/setup` (idempotent; works in clones and worktrees, copies the repository root's `.worktreeinclude` files from the main checkout, enables the root's `.githooks/` auto-setup; starts the server afterwards, `--skip-server` to not)
 - Run: `bin/dev` (just `bin/rails server`; port 3000, or the worktree's port printed by `bin/setup`)
