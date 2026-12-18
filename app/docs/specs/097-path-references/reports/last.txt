@@ -1,11 +1,11 @@
 Path references (spec 097)
 
 By kind (swept documents)
-  ok                  10310
+  ok                  10318
   pinned              255
-  pattern             219
+  pattern             220
   history             439
-  exempt              684
+  exempt              685
   kept                17
   moved               0
   moved, with a line  0
@@ -14,7 +14,7 @@ By kind (swept documents)
   stale KEPT entries  0
 
 By folder
-  app/docs/specs/         ok 8321, pinned 253, pattern 179, history 407, exempt 578, kept 17
+  app/docs/specs/         ok 8329, pinned 253, pattern 180, history 407, exempt 579, kept 17
   app/docs/adr/           ok 268, pattern 6, history 11
   app/docs/architecture/  ok 1269, pattern 17, history 4, exempt 106
   app/.claude/memory/     ok 365, pinned 2, pattern 17, history 17
