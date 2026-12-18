@@ -13,6 +13,7 @@ require_relative "tokenizer"
 require_relative "layout"
 require_relative "verdict"
 require_relative "report"
+require_relative "rewrite"
 
 module PathReferences
   # One path found in a document (decision 2). Every path is repository-relative.
@@ -204,19 +205,6 @@ module PathReferences
     def outside_first(findings)
       findings.each_with_index.sort_by { |finding, index| [ OUTSIDE_FIRST.any? { finding.reference.file.start_with?(it) } ? 0 : 1, index ] }.map(&:first)
     end
-  end
-
-  # Fixes the `:moved` references a check found, by column, and writes the files (decision 5).
-  class Rewrite
-    # @param check [Check]
-    def initialize(check)
-      @check = check
-    end
-
-    # @param only [Array<String>] repository-relative path prefixes the rewrite is limited to (all when empty)
-    # @param form [Symbol, nil] `:link`, `:path` or `:address` to limit it to one form
-    # @return [Integer] the number of tokens changed
-    def call(only: [], form: nil) = raise(NotImplementedError, "PathReferences::Rewrite#call")
   end
 
   # The call is wrong (a flag, a prefix or a form); the message says how.
