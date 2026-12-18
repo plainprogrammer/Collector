@@ -31,3 +31,17 @@ Red first means the new or changed example was run and failed for the stated rea
 ## T20: `bin/ci` from `app/` at `b111181a` (2026-12-17)
 
 Every step passed: Setup, Upgrade guard ("v0.4.0: its 40 migrations are unchanged", not the 0 of the first check), Style, YARD, comment ratchet, Brakeman, gem audit, importmap audit, licences, old-name check, and RSpec in 4 workers (1361, 1356, 1490 and 1314 examples, 0 failures, 1 pending). Total 6 m 26 s. Log: scratchpad `ci-t20.log`.
+
+## T21 and T22: how they were proved
+
+- **T21** (`4c46aa44`): checks, no spec. `git blame --ignore-revs-file ../.git-blame-ignore-revs app/app/models/lot.rb` names commits from before the move (`db69b5692`, `8223c8b36`) for unchanged lines; `git log --follow --oneline app/app/models/lot.rb` lists 7 commits, down to `8223c8b3 feat(collection): add lots with merge-on-identity…`; `bin/yard doc` builds with no warning (the app's ADR index links the root index and the roadmap by `../../../docs/…`).
+- **T22** (`73431231`, `3788c953`): read, no spec. The app-side documents (CLAUDE.md, release-and-deploy.md, releasing.md, README.md, the specs index) were written by an implementer against the real files and read by the supervisor in diff; `bin/yard doc` has no warning and `ruby script/old_name/check.rb` passes. The root `docs/repository-layout.md` was updated by the supervisor ("What #480 decided"). The line references in release-and-deploy.md's tables were re-derived from `app.yml`.
+
+## T25: the existing-checkout procedure, run once (2026-12-17)
+
+Run in the scratchpad, from a `git clone` of this repository's local `main` (the pre-move head `06a2f89b`, no remote access), with `script/worktree/with_mise bin/setup --skip-server` first in the old layout (it made the development databases, `tmp/local_secret.txt`, `vendor/ocr` (a copy from this worktree, so no download), `log/`; it warned that `config/master.key` was missing).
+
+- `git pull origin 095-move-app-into-app` fast-forwarded to `3788c953`. **`git status` at the root printed nothing** between the pull and step 3, and `git status --ignored` listed the leftovers: `log/`, `storage/`, `tmp/`, `vendor/` (AC-6.2). The transitional root `.gitignore` hid them.
+- Step 3: the contents of `tmp/local_secret.txt`, `storage/*.sqlite3`, `vendor/ocr` and `log/*` were moved into `app/tmp`, `app/storage`, `app/vendor`, `app/log` (the folders themselves exist after the pull, with their `.keep` files); the empty `log/`, `storage/`, `vendor/` and the cache-only `tmp/` were removed. The root then holds exactly the tracked paths.
+- Step 4: `cd app && script/worktree/with_mise bin/setup --skip-server` exited 0 ("OCR engine v7.0.0 already installed", databases prepared, no copy, the master-key warning now names `app/config/master.key`). `git status --short` printed nothing at the root and in `app/`.
+- **Deviation (stand-in key):** the plan says to use stand-ins for `config/master.key`. A stand-in file, well-formed (32 hex characters) or not, makes the app fail to boot (`key must be 16 bytes`, then `AEAD authentication tag verification failed`), because the committed credentials can't be decrypted with it. So the run had no key at all, which boots in development with the warning; moving `config/master.key` is the same `mv` as the other files and was not exercised. Step 5 (`git config blame.ignoreRevsFile`) and step 6 (Orca) are not exercisable in a scratch clone.
