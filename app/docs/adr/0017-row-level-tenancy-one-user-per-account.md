@@ -9,7 +9,7 @@ Accepted (recorded 2026-10-11, after the fact; decided in spec 004). The one-use
 
 ## Context
 
-Collector is multi-tenant: several collectors share one instance. [Spec 004](../specs/004-design-system-collection/spec.md) added accounts and sign-in, and listed "multiple users sharing one account, or seeing another collector's items" as a non-goal. The tenancy rule was recorded in `.claude/rules/multi-tenancy.md`, with no ADR. This one records it as the [north star](../north-star.md) is written, because the maintainer ruled on 2026-10-11 that personal and household collections side by side come after 1.0, with no early decision on the ownership model.
+Collector is multi-tenant: several collectors share one instance. [Spec 004](../specs/004-design-system-collection/spec.md) added accounts and sign-in, and listed "multiple users sharing one account, or seeing another collector's items" as a non-goal. The tenancy rule was recorded in `.claude/rules/multi-tenancy.md`, with no ADR. This one records it as the [north star](../../../docs/north-star.md) is written, because the maintainer ruled on 2026-10-11 that personal and household collections side by side come after 1.0, with no early decision on the ownership model.
 
 ## Decision
 

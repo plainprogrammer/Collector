@@ -9,7 +9,7 @@ Accepted (recorded 2026-10-11, after the fact; decided in spec 002)
 
 ## Context
 
-Foundation principle 3 asks for a core that is independent of any single collectible type, and principle 4 treats external sources as unreliable. [Spec 002](../specs/002-scryfall-catalog-search/spec.md) built the catalog on both, with Magic: The Gathering as the only type. The boundary was recorded in `CLAUDE.md` and `.claude/rules/`, with no ADR. This one records it as the [north star](../north-star.md) is written, because comics are the second type and their source research is starting.
+Foundation principle 3 asks for a core that is independent of any single collectible type, and principle 4 treats external sources as unreliable. [Spec 002](../specs/002-scryfall-catalog-search/spec.md) built the catalog on both, with Magic: The Gathering as the only type. The boundary was recorded in `CLAUDE.md` and `.claude/rules/`, with no ADR. This one records it as the [north star](../../../docs/north-star.md) is written, because comics are the second type and their source research is starting.
 
 ## Decision
 

@@ -27,7 +27,9 @@ RSpec.describe "The extension in a YARD run", type: :model do
       expect(beta).to include('id="What_it_keeps"')
       expect(beta).to include('href="file.alpha.html#Option_A__The__VACUUM_INTO__step"')
       expect(alpha).to include('id="Option_A__The__VACUUM_INTO__step"')
-      expect(alpha).to include('href="https://github.com/plainprogrammer/wyrmshoard/blob/main/notes/outside.md#what-each-trigger-publishes"')
+      # The address is repository-relative (spec 095 decision 11): the fixture sits in the repository, so its folder is in front.
+      folder = fixture.relative_path_from(RepositoryRoot.dir)
+      expect(alpha).to include(%(href="https://github.com/plainprogrammer/wyrmshoard/blob/main/#{folder}/notes/outside.md#what-each-trigger-publishes"))
       expect(alpha).to include('href="https://example.com/page"')
     end
   end

@@ -65,6 +65,72 @@ RSpec.describe YardLinks::Rewriter, type: :model do # rubocop:disable RSpec/Spec
     expect(rewrite("a.md#not-a-heading")).to eq("See [x](file.a.html#not-a-heading).")
   end
 
+  describe "with the app below the repository's root (spec 095 decision 11)" do
+    let(:repo) { Pathname(Dir.mktmpdir) }
+    let(:pages) { { "docs/adr/0016-x.md" => "0016-x" } }
+    let(:rewriter) { described_class.new(root: app, pages:, warn: ->(message) { warnings << message }, repository_root: repo) }
+
+    before do
+      { "docs/north-star.md" => "# North star\n", "docs/roadmap.md" => "# Roadmap\n" }.each do |path, body|
+        repo.join(path).dirname.mkpath
+        repo.join(path).write(body)
+      end
+      { "docs/adr/0016-x.md" => "# 0016\n", "docs/specs/x.md" => "# X\n", ".claude/rules/testing.md" => "# T\n" }.each do |path, body|
+        app.join(path).dirname.mkpath
+        app.join(path).write(body)
+      end
+    end
+
+    after { FileUtils.remove_entry(repo) }
+
+    def app = repo.join("app")
+
+    def rewrite_adr(target) = rewriter.rewrite("See [x](#{target}).", from: "docs/adr/0016-x.md")
+
+    it "turns a link out of the root to an existing root document into its GitHub address", :aggregate_failures do
+      expect(rewrite_adr("../../../docs/north-star.md")).to eq("See [x](https://github.com/plainprogrammer/wyrmshoard/blob/main/docs/north-star.md).")
+      expect(rewrite_adr("../../../docs")).to eq("See [x](https://github.com/plainprogrammer/wyrmshoard/tree/main/docs).")
+      expect(warnings).to be_empty
+    end
+
+    it "carries the app/ prefix on a link inside the root", :aggregate_failures do
+      expect(rewrite_adr("../specs/x.md")).to eq("See [x](https://github.com/plainprogrammer/wyrmshoard/blob/main/app/docs/specs/x.md).")
+      expect(rewrite_adr("../../.claude/rules/testing.md")).to eq("See [x](https://github.com/plainprogrammer/wyrmshoard/blob/main/app/.claude/rules/testing.md).")
+    end
+
+    it "still maps a link to a page of the site to the page" do
+      expect(rewriter.rewrite("See [x](0016-x.md).", from: "docs/adr/0016-x.md")).to eq("See [x](file.0016-x.html).")
+    end
+
+    it "warns about a link out of the root to nothing, and leaves it as written", :aggregate_failures do
+      expect(rewrite_adr("../../../docs/missing.md")).to eq("See [x](../../../docs/missing.md).")
+      expect(warnings.size).to eq(1)
+      expect(warnings.first).to include("docs/adr/0016-x.md", "../../../docs/missing.md", "doesn't exist")
+    end
+
+    it "warns about a link that leaves the repository", :aggregate_failures do
+      FileUtils.touch(repo.join("..", "#{repo.basename}-outside.md"))
+      expect(rewrite_adr("../../../../#{repo.basename}-outside.md")).to include("#{repo.basename}-outside.md")
+      expect(warnings.size).to eq(1)
+    ensure
+      FileUtils.rm_f(repo.join("..", "#{repo.basename}-outside.md"))
+    end
+  end
+
+  describe ".repository_root" do
+    it "is the nearest folder upward that holds .git, a file in a worktree, and the start folder when there is none", :aggregate_failures do
+      repo = Pathname(Dir.mktmpdir)
+      repo.join("app/docs").mkpath
+      repo.join(".git").write("gitdir: elsewhere\n")
+      expect(YardLinks.repository_root(repo.join("app"))).to eq(repo)
+      expect(YardLinks.repository_root(repo.join("app/docs"))).to eq(repo)
+      FileUtils.rm(repo.join(".git"))
+      expect(YardLinks.repository_root(repo.join("app"))).to eq(repo.join("app"))
+    ensure
+      FileUtils.remove_entry(repo)
+    end
+  end
+
   describe ".slug and .yard_id" do
     it "give GitHub's anchor and YARD's id of a heading", :aggregate_failures do
       expect(YardLinks.slug("Option A: The `VACUUM INTO` step")).to eq("option-a-the-vacuum-into-step")

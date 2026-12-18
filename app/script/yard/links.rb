@@ -2,7 +2,10 @@
 # ADRs keep plain relative links for GitHub; at generation this rewrites them in the text a page is rendered from,
 # never on disk: a link to another page of the site becomes that page, any other relative link becomes the file on
 # GitHub's main branch, and a link to a file that doesn't exist is a warning (so `bin/yard doc` fails); a fragment
-# that matches no heading is left as written. Loaded by .yardopts (`--load`); the app never loads it (it is outside
+# that matches no heading is left as written. Since the app moved into `app/` (spec 095 decision 11, ADR 0034) YARD's
+# root is below the repository's root: a link that leaves YARD's root and names an existing repository file becomes that
+# file on GitHub, and every GitHub address is built from the repository-relative path, `app/` in front for a file under
+# YARD's root, so it works on `main`. Loaded by .yardopts (`--load`); the app never loads it (it is outside
 # app/ and lib/). Standard library only, apart from the hook at the end, which needs YARD.
 # `yard doc` parses its options a second time for its statistics, which loads this file again: once is enough.
 return if defined?(YardLinks)
@@ -21,11 +24,22 @@ module YardLinks
   # "A workflow run (`ci.yml`)" is "A_workflow_run___ci_yml__".
   def self.yard_id(text) = text.gsub(/[^A-Za-z0-9]/, "_")
 
+  # The repository's root: the nearest folder upward from `start` that holds `.git` (a file in a worktree), or `start`
+  # itself when none does.
+  def self.repository_root(start)
+    start = Pathname(start).expand_path
+    start.ascend.find { it.join(".git").exist? } || start
+  end
+
   class Rewriter
-    # root: the repository's directory; pages: { "docs/architecture/a.md" => "a" }, each page's path and the name YARD
-    # gives its file (a live hash: YARD adds to it as it reads the file list); warn: called with a message.
-    def initialize(root:, pages:, warn:)
+    # root: YARD's directory, where the pages are read from (the app's); pages: { "docs/architecture/a.md" => "a" }, each
+    # page's path below root and the name YARD gives its file (a live hash: YARD adds to it as it reads the file list);
+    # warn: called with a message; repository_root: the repository's root, which holds root (nil means root itself, the
+    # layout before the move).
+    def initialize(root:, pages:, warn:, repository_root: nil)
       @root = Pathname(root).expand_path
+      @repository_root = Pathname(repository_root || root).expand_path
+      @prefix = (relative = @root.relative_path_from(@repository_root).to_s) == "." ? "" : "#{relative}/"
       @pages = pages
       @warn = warn
       @warned = {}
@@ -48,17 +62,25 @@ module YardLinks
 
       path, fragment = target.split("#", 2)
       resolved = (Pathname(from).dirname + path).cleanpath.to_s
-      if resolved.start_with?("..") || !@root.join(resolved).exist?
+      file = @root.join(resolved).cleanpath
+      repository_path = repository_path_of(file)
+      if repository_path.nil? || !file.exist?
         warn_once(from, target, "the link #{target} points at #{resolved}, which doesn't exist")
         return target
       end
 
-      if (name = @pages[resolved])
+      if (name = !resolved.start_with?("..") && @pages[resolved])
         "file.#{name}.html#{page_anchor(resolved, fragment)}"
       else
-        kind = @root.join(resolved).directory? ? "tree" : "blob"
-        "#{GITHUB}/#{kind}/main/#{resolved}#{"##{fragment}" if fragment}"
+        kind = file.directory? ? "tree" : "blob"
+        "#{GITHUB}/#{kind}/main/#{repository_path}#{"##{fragment}" if fragment}"
       end
+    end
+
+    # The path of a file relative to the repository's root, or nil when the file is outside the repository.
+    def repository_path_of(file)
+      relative = file.relative_path_from(@repository_root).to_s
+      relative.start_with?("..") ? nil : relative
     end
 
     def page_anchor(page, fragment)
@@ -96,7 +118,8 @@ if defined?(YARD::CodeObjects::ExtraFileObject)
       def pages = (@pages ||= {})
 
       def rewriter
-        @rewriter ||= Rewriter.new(root: Dir.pwd, pages:, warn: ->(message) { YARD::Logger.instance.warn(message) })
+        @rewriter ||= Rewriter.new(root: Dir.pwd, pages:, repository_root: YardLinks.repository_root(Dir.pwd),
+          warn: ->(message) { YARD::Logger.instance.warn(message) })
       end
     end
 
