@@ -237,7 +237,7 @@ Listed so the plan can name them; the plan decides the code.
 - `app/views/catalog/entries/_copies.html.erb` (one class and span on the Location cell), `spec/system/deck_additions_spec.rb` (two clicks scoped).
 - `app/models/catalog/card_overview.rb` (the reads), a deck-reading query object for the table rows, `app/views/catalog/entries/show.html.erb` and a partial for the section, a helper for the head count, and their specs (model, request, system, a statement-count example, a tenancy example, a no-script example).
 - `docs/design-system/components/ItemPage.md`, `ItemPagePhone.md`, `docs/design-system/previews/ItemPage.html`, `ItemPagePhone.html`.
-- `docs/architecture/collection-and-lots.md`, `catalog-core.md`, `CLAUDE.md`, `docs/roadmap.md`, `docs/specs/README.md`, `spec/deck_core_spec.rb`.
+- `docs/architecture/collection-and-lots.md`, `catalog-core.md`, `CLAUDE.md`, `../docs/roadmap.md`, `docs/specs/README.md`, `spec/deck_core_spec.rb`.
 
 ## Verification
 

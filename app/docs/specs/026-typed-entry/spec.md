@@ -342,4 +342,4 @@ None. Decisions 3, 4 and 7 were ruled on 2026-10-15, as recommended.
 - `docs/export-format/README.md`: the Coverage tables gain the list's tables, as "Left out".
 - `docs/design-system/`: a doc for the number entry page's new pattern under `components/`, listed in the README's app additions.
 - `CLAUDE.md`: a line on number entry.
-- `docs/roadmap.md`: item 8 marked done, with the spec and the PR.
+- `../docs/roadmap.md`: item 8 marked done, with the spec and the PR.

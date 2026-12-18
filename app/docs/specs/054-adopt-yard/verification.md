@@ -52,7 +52,7 @@ Evidence for each criterion of [spec.md](spec.md) (v1.2.1). Commands were run at
 | AC-4.3 | `docs/architecture/release-and-deploy.md`: the `bin/ci` steps line, "The image carries only what it runs", "`bin/image-smoke` fails an image", "The suite checks no prose document" (names `spec/project_config_spec.rb` and `spec/config/ci_definition_spec.rb`), Sources and Distillation log |
 | AC-4.4 | `.claude/rules/conventions.md` lines 9–10: the `@see file:` form, Markdown comments, `{…}` in backticks, and that an unresolved `{…}` fails `bin/ci checks` |
 | AC-4.5 | `docs/architecture/README.md`: a paragraph saying the area docs and ADRs are pages of the generated documentation (how to build it), with the known limits (an unmatched fragment is passed through, a dead `@see file:` isn't caught, `doc/` isn't cleared); its links stay plain relative ones |
-| AC-4.6 | `docs/specs/README.md`: row 054, and spec 027's Superseded-by cell; `docs/roadmap.md`'s #103 line names spec 054 and ADR 0027 |
+| AC-4.6 | `docs/specs/README.md`: row 054, and spec 027's Superseded-by cell; `../docs/roadmap.md`'s #103 line names spec 054 and ADR 0027 |
 | AC-4.7 | spec 027's file is not edited (`git diff origin/main -- docs/specs/027-architecture-area-docs` is empty) |
 
 ## Observations

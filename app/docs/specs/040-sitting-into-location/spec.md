@@ -191,6 +191,6 @@ Recorded here and in the specs index; neither spec is edited (`.claude/rules/doc
 | Document | Change |
 |---|---|
 | `docs/specs/README.md` | A row for 040; supersession of 009 and 032 recorded both ways in the index |
-| `docs/roadmap.md` | Item 21a marked built; the note that it ran before the spikes by ruling (decision 1) |
+| `../docs/roadmap.md` | Item 21a marked built; the note that it ran before the spikes by ruling (decision 1) |
 | `docs/architecture/collection-and-lots.md` | The scope line and "Only some ways of adding choose a place" (the scanner adds into the sitting's place); the open item for #56; that removing an empty location clears a sitting's place |
 | `docs/architecture/data-portability.md` | None expected: the sitting stays left out; checked at distillation |

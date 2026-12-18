@@ -94,7 +94,7 @@ Tasks 9 and 10 are acceptance examples that pass on arrival, as the plan says.
   - "Only some ways of adding choose a place", with spec 042 superseding spec 040 decision 4's "condition (none)";
   - a Sources bullet for spec 042, and #57 in the issues.
 - **`docs/architecture/data-portability.md`** puts the sitting's condition in the working-state invariant and its summary line, and adds a Sources bullet. The distillation-log rows wait for the pull request number (`distill-feature`).
-- **`docs/roadmap.md`** has item 21a's order sentence amended ("only 21c keeps the order"), and item 21b built, with decision 1's ruling.
+- **`../docs/roadmap.md`** has item 21a's order sentence amended ("only 21c keeps the order"), and item 21b built, with decision 1's ruling.
 - **`docs/specs/README.md`** has the 042 row, and the supersessions are recorded both ways in rows 009, 040 and 042. Specs 009 and 040 are not edited.
 
 ## Screenshots

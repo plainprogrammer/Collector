@@ -55,7 +55,7 @@ Evidence cells name a spec file and the example's wording (all under `spec/` unl
 | AC-4.4 | Reading: README "Backup and restore" > "What to keep outside the backup" (README.md line 373); see the Phase 7 reading |
 | AC-5.1 | Reading: README "Backup and restore" (README.md line 358); see the Phase 7 reading |
 | AC-5.2 | `bin/backup-smoke`, run locally (Smoke test section): the first step prints "back up while /up is polled (AC-5.2)"; CI on both architectures is the further evidence and has not happened |
-| AC-5.3 | `spec/image_publishing_spec.rb` "runs bin/backup-smoke after bin/image-smoke and before the push, on each architecture (spec 030 AC-5.3)"; `.github/workflows/ci.yml` step "Backup smoke test" (`run: bin/backup-smoke collector:smoke`, line 120) after "Smoke test", in the matrix job "Image (${{ matrix.platform }})"; the first CI run is not yet available |
+| AC-5.3 | `spec/image_publishing_spec.rb` "runs bin/backup-smoke after bin/image-smoke and before the push, on each architecture (spec 030 AC-5.3)"; `../.github/workflows/app.yml` step "Backup smoke test" (`run: bin/backup-smoke collector:smoke`, line 120) after "Smoke test", in the matrix job "Image (${{ matrix.platform }})"; the first CI run is not yet available |
 | AC-5.4 | The support layer `spec/support/backup_helpers.rb` and every non-container example above, run under `bin/ci` (result under `## bin/ci`) |
 | AC-5.5 | `spec/backup_guards_spec.rb` "knows every collector-owned attachment: only ImportUpload's, listed as transient (AC-5.5)" with its negative control "would notice a new attachment (a negative control for the guard above)", and "knows exactly the four production databases (AC-5.5)" |
 | AC-5.6 | **OWED** to the maintainer; see `## NAS restore (AC-5.6)`. Not done |
@@ -99,8 +99,8 @@ All bars were met, so no fallback (`quick_check` instead of `integrity_check`, o
 
 ## Phase 7 reading (documents)
 
-Read: plan.md 1-163 and Phase 7 (2971-3209); spec 030 AC-4.4, AC-5.1, AC-5.6, AC-5.7, AC-6.1, FR-7, FR-9, "Documents that change"; ADR 0024; plan-review N2 and m4; .claude/rules/documentation.md, testing.md, sqlite-and-migrations.md; README.md, CLAUDE.md, docs/releasing.md, docs/roadmap.md, docs/specs/README.md (030 row present), docs/adr/README.md (0024 line present; its "Expected" line names no backup mechanism, so nothing to remove).
-Checked against the code: lib/collector/backup.rb, backup/{archive,manifest,create,restore,snapshot,databases}.rb, lib/tasks/backup.rake, bin/backup-smoke, config/deploy.yml (alias `backup`, commented `/srv/collector-backups:/backups` volume), .github/workflows/ci.yml (Backup smoke test step after Smoke test), config/database.yml (production.sqlite3 and the three others), compose.yaml (service `web`, volume `collector_storage`).
+Read: plan.md 1-163 and Phase 7 (2971-3209); spec 030 AC-4.4, AC-5.1, AC-5.6, AC-5.7, AC-6.1, FR-7, FR-9, "Documents that change"; ADR 0024; plan-review N2 and m4; .claude/rules/documentation.md, testing.md, sqlite-and-migrations.md; README.md, CLAUDE.md, docs/releasing.md, ../docs/roadmap.md, docs/specs/README.md (030 row present), docs/adr/README.md (0024 line present; its "Expected" line names no backup mechanism, so nothing to remove).
+Checked against the code: lib/collector/backup.rb, backup/{archive,manifest,create,restore,snapshot,databases}.rb, lib/tasks/backup.rake, bin/backup-smoke, config/deploy.yml (alias `backup`, commented `/srv/collector-backups:/backups` volume), ../.github/workflows/app.yml (Backup smoke test step after Smoke test), config/database.yml (production.sqlite3 and the three others), compose.yaml (service `web`, volume `collector_storage`).
 
 | Criterion | What was read / checked |
 |---|---|

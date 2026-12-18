@@ -146,4 +146,4 @@ As spec 019's decision 1, for the same reasons. One block, headed `Unowned tile 
 
 ## Out of Scope
 
-`docs/roadmap.md`, `Gemfile`, the export format, the muted rows (`c-list li.is-unowned`, `c-table tr.is-unowned`), wishlists and set checklists (not built; `ItemTile.md` names them as the modifier's other uses, and they inherit this pattern when they are).
+`../docs/roadmap.md`, `Gemfile`, the export format, the muted rows (`c-list li.is-unowned`, `c-table tr.is-unowned`), wishlists and set checklists (not built; `ItemTile.md` names them as the modifier's other uses, and they inherit this pattern when they are).

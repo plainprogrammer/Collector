@@ -5,7 +5,7 @@ metadata:
   type: project
 ---
 
-Spec 036 (issue #164, pull request #163, merge commit `8d54059`) merged on 2026-11-03: Dependabot's security updates for the Ruby gems as one group, a daily audit workflow (`.github/workflows/advisory-audit.yml`, 05:17 UTC), and the response to a red audit in `docs/architecture/release-and-deploy.md`. Reviewed SPEC-ALIGNED, distilled, its plan retired in `3ebd563429e487d6f03f5bf33c2490664a7d353b` and the roadmap line marked Done (both in the follow-up pull request that opened after the merge).
+Spec 036 (issue #164, pull request #163, merge commit `8d54059`) merged on 2026-11-03: Dependabot's security updates for the Ruby gems as one group, a daily audit workflow (`../.github/workflows/advisory-audit.yml`, 05:17 UTC), and the response to a red audit in `docs/architecture/release-and-deploy.md`. Reviewed SPEC-ALIGNED, distilled, its plan retired in `3ebd563429e487d6f03f5bf33c2490664a7d353b` and the roadmap line marked Done (both in the follow-up pull request that opened after the merge).
 
 **Still open, all the maintainer's:**
 

@@ -26,7 +26,7 @@ Collector is meant to be easy to self-host, but both supported paths make the se
 
 This feature publishes ready-made, public, multi-architecture images from CI, so that running Collector is a pull, and gives the project its first release names.
 
-> **Inputs.** The scope and the decisions come from the approved [prd.md](prd.md) and the accepted ADRs [0008](../../adr/0008-public-images-from-the-private-repository.md) (public images from the private repository), [0009](../../adr/0009-image-tags-and-release-channels.md) (tags and release channels) and [0010](../../adr/0010-native-multi-architecture-image-builds.md) (native per-architecture builds). The registry (GitHub Container Registry, `ghcr.io/plainprogrammer/collector`), the CI service (GitHub Actions, the existing `ci.yml`) and the two deployment paths (Compose, Kamal) are fixed inputs, as spec 001's stack was, so this spec names them. Everything else here is behaviour, not implementation.
+> **Inputs.** The scope and the decisions come from the approved [prd.md](prd.md) and the accepted ADRs [0008](../../adr/0008-public-images-from-the-private-repository.md) (public images from the private repository), [0009](../../adr/0009-image-tags-and-release-channels.md) (tags and release channels) and [0010](../../adr/0010-native-multi-architecture-image-builds.md) (native per-architecture builds). The registry (GitHub Container Registry, `ghcr.io/plainprogrammer/collector`), the CI service (GitHub Actions, the existing `app.yml`) and the two deployment paths (Compose, Kamal) are fixed inputs, as spec 001's stack was, so this spec names them. Everything else here is behaviour, not implementation.
 >
 > **Terms.** A *release* is a git tag `vX.Y.Z`, optionally with a semver pre-release suffix `-<suffix>` where the suffix matches `[0-9A-Za-z.-]+` (for example `-rc.1`). The *`main` channel* is the image published from every push to `main`. A *manifest list* is one image name that resolves to the right architecture on pull. A *build* produces one per-architecture image and, on `main` and release tags, pushes it to the registry by digest, untagged. *Publish* means creating the tagged manifest list from those digests. Pull requests build without pushing anything.
 
@@ -138,7 +138,7 @@ This feature publishes ready-made, public, multi-architecture images from CI, so
 
 **Acceptance criteria:**
 
-- [ ] **AC-6.1** Given the built image When its filesystem is listed Then none of these exist under `/rails`: `docs/`, `spikes/`, `spec/`, `script/`, `.claude/`, `CLAUDE.md`, `.githooks/`, `orca.yaml`, `.worktreeinclude`.
+- [ ] **AC-6.1** Given the built image When its filesystem is listed Then none of these exist under `/rails`: `docs/`, `spikes/`, `spec/`, `script/`, `.claude/`, `CLAUDE.md`, `../.githooks/`, `../orca.yaml`, `../.worktreeinclude`.
 - [ ] **AC-6.2** Given the built image When it starts with a `SECRET_KEY_BASE` Then it boots, migrates, serves the home page, serves `/scanner` to a signed-in user, and serves the OCR engine files under `/ocr/v7.0.0/`.
 - [ ] **AC-6.3** Given the built image When `bin/rails "catalog:status[mtg]"` and `bin/rails "collector:user[you@example.com]"` run in it Then `catalog:status` prints its status (`No mtg refresh runs yet.` on a fresh instance) and `collector:user`, with `COLLECTOR_PASSWORD` set, prints that it created the admin.
 - [ ] **AC-6.4** Given the built image When `config/master.key`, `.env*`, `storage/` and `.kamal/` are checked Then none are present (unchanged from today's `.dockerignore`, re-asserted because the image is now public).
@@ -189,7 +189,7 @@ The workflow publishes images only after `bin/ci` has passed on the same commit,
 ### FR-3: Image contents
 
 **Must:**
-- Exclude from the build context: `docs/`, `spikes/`, `spec/`, `script/`, `.claude/`, `CLAUDE.md`, `.githooks/`, `orca.yaml`, `.worktreeinclude`, in addition to everything `.dockerignore` excludes today.
+- Exclude from the build context: `docs/`, `spikes/`, `spec/`, `script/`, `.claude/`, `CLAUDE.md`, `../.githooks/`, `../orca.yaml`, `../.worktreeinclude`, in addition to everything `.dockerignore` excludes today.
 - Keep the runtime unchanged: Thruster in front of Puma, non-root uid 1000, `db:prepare` on boot, the OCR engine fetched and verified during the build.
 - Keep the `-j 1` bootsnap precompile workaround (ADR 0010).
 

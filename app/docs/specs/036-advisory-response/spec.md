@@ -56,7 +56,7 @@ When several advisories land together, a fix pull request per gem cannot pass: e
 **Usage context:** advisories are published on the ecosystems' own schedule, at any hour, in batches. The maintainer works in short sessions and reads GitHub's failed-run emails and the pull request list, not a dashboard.
 **User mental model:** "Dependabot keeps things up to date, and CI tells me when something is wrong." The 2026-11-03 blockade broke the first half: Dependabot did not produce the fix, and CI told the maintainer only by failing five unrelated pull requests at once.
 
-**Hosted-door rules ([north star](../../north-star.md#hosted-door-rules)):** the first three don't apply (no catalog source, no admin page, no collector choice). The fourth is stated in Non-Functional Requirements: the feature costs nothing per account.
+**Hosted-door rules ([north star](../../../../docs/north-star.md#hosted-door-rules)):** the first three don't apply (no catalog source, no admin page, no collector choice). The fourth is stated in Non-Functional Requirements: the feature costs nothing per account.
 
 **Area docs this changes:** [`release-and-deploy.md`](../../architecture/release-and-deploy.md) (the Dependabot bullet, the workflow list in Scope, the Named constants table). **Also changes:** the roadmap's housekeeping lane (a line for #164). **Supersedes:** nothing; the area doc's sentence "Dependabot covers gems and GitHub Actions" (spec 001 AC-2.6, FR-4) stays true.
 
@@ -70,8 +70,8 @@ When several advisories land together, a fix pull request per gem cannot pass: e
 
 **Acceptance criteria:**
 
-- [ ] **AC-1.1** Given `.github/dependabot.yml` When it is parsed Then its `bundler` entry defines a group whose `applies-to` is `security-updates` and whose `patterns` is `["*"]`
-- [ ] **AC-1.2** Given `.github/dependabot.yml` When it is parsed Then the `bundler` entry's `schedule.interval` is still `weekly` and its `open-pull-requests-limit` is still `10` and the `github-actions` entry is unchanged
+- [ ] **AC-1.1** Given `../.github/dependabot.yml` When it is parsed Then its `bundler` entry defines a group whose `applies-to` is `security-updates` and whose `patterns` is `["*"]`
+- [ ] **AC-1.2** Given `../.github/dependabot.yml` When it is parsed Then the `bundler` entry's `schedule.interval` is still `weekly` and its `open-pull-requests-limit` is still `10` and the `github-actions` entry is unchanged
 - [ ] **AC-1.3** Given the change is merged When Dependabot next reads the repository Then Insights, Dependency graph, Dependabot shows the `bundler` ecosystem's last job with no configuration error (recorded by reading, in `verification.md`). This shows that the file is valid, not that the group works; editing the file also starts a version-update run, which may open pull requests
 - [ ] **AC-1.4** Given two or more locked gems have advisories and Dependabot opens security-update pull requests for them When the pull requests appear Then the Ruby gems' security updates are in one pull request (observed when it next happens and then recorded in `verification.md`; the spec does not wait for it, because it needs an advisory)
 
@@ -86,7 +86,7 @@ When several advisories land together, a fix pull request per gem cannot pass: e
 - [ ] **AC-2.1** Given the new workflow file When it is parsed Then its triggers are exactly one `schedule` entry that runs once a day, at a minute other than 0, and `workflow_dispatch`, and it does not run on `push` or `pull_request`
 - [ ] **AC-2.2** Given the workflow When it is parsed Then one job runs `bin/bundler-audit` and `bin/importmap audit` as separate steps, neither step has `continue-on-error`, and neither command is followed by anything that hides its exit status
 - [ ] **AC-2.3** Given the workflow When it is parsed Then the second audit step runs after the first even when the first fails, and runs only when every setup step succeeded and the run was not cancelled, so one run lists the advisories of both
-- [ ] **AC-2.4** Given the workflow When it is parsed Then its top-level `permissions` are exactly `contents: read` and its job asks for nothing wider, every `uses:` line is pinned to a full commit SHA with its version in a trailing comment, and every action is one `ci.yml` already uses at the same SHA
+- [ ] **AC-2.4** Given the workflow When it is parsed Then its top-level `permissions` are exactly `contents: read` and its job asks for nothing wider, every `uses:` line is pinned to a full commit SHA with its version in a trailing comment, and every action is one `app.yml` already uses at the same SHA
 - [ ] **AC-2.5** Given the workflow When it is parsed Then the job has a timeout of 10 minutes or less
 - [ ] **AC-2.6** Given a throwaway branch cut from `main` after the merge, pushed by the maintainer, whose `Gemfile.lock` locks a gem version with a published advisory When the workflow is started by hand against that branch Then the run fails and its log lists the gem, its locked version, the advisory and the fixed version (verified after merge, and recorded in `verification.md`; GitHub documents that a workflow started by hand must exist on the default branch, which the merge satisfies, and the run of AC-2.7 comes first as a precaution, not a documented rule)
 - [ ] **AC-2.7** Given `main` has no advisories When the workflow is started by hand on `main`, the first run after the merge Then the run passes
@@ -112,7 +112,7 @@ When several advisories land together, a fix pull request per gem cannot pass: e
 
 ### FR-1: Security updates for the Ruby gems are one group
 
-`.github/dependabot.yml`'s `bundler` entry groups every security update into one pull request.
+`../.github/dependabot.yml`'s `bundler` entry groups every security update into one pull request.
 
 **Must:**
 - Group all dependencies by pattern, so the group holds a direct gem and a transitive one together.
@@ -126,7 +126,7 @@ When several advisories land together, a fix pull request per gem cannot pass: e
 
 ### FR-2: A daily run of both audits
 
-A workflow file, separate from `ci.yml`, runs the two audits once a day and on request, at the same two commands as `config/ci.rb`'s security audit steps.
+A workflow file, separate from `app.yml`, runs the two audits once a day and on request, at the same two commands as `config/ci.rb`'s security audit steps.
 
 **Must:**
 - Audit the commit the run is on: for a scheduled run, the default branch's head; for a run started by hand, the ref it was started on.
@@ -137,7 +137,7 @@ A workflow file, separate from `ci.yml`, runs the two audits once a day and on r
 - Run at a minute other than 0 (GitHub delays scheduled runs at the start of every hour).
 
 **Must not:**
-- Run on pushes or pull requests (`ci.yml` does).
+- Run on pushes or pull requests (`app.yml` does).
 - Build, test, publish or push anything, or write to the repository, issues or packages.
 - Pass when `bin/bundler-audit` could not run.
 - Claim that the importmap audit checks anything while no pin carries a version (`bin/importmap audit` then reports no vulnerable packages without checking one).
@@ -171,7 +171,7 @@ A workflow file, separate from `ci.yml`, runs the two audits once a day and on r
 
 - `bin/bundler-audit` fails closed: no network, or an unreadable lockfile, is a red run, never a pass.
 - The importmap audit's result is whatever `bin/importmap audit` reports; no fail-closed behaviour is claimed for it, because with no versioned pin it checks nothing.
-- The daily run is independent of `ci.yml`: it cannot delay, or be blocked by, a pull request's checks.
+- The daily run is independent of `app.yml`: it cannot delay, or be blocked by, a pull request's checks.
 
 ### Cost per account (hosted-door rule 4)
 
@@ -179,7 +179,7 @@ A workflow file, separate from `ci.yml`, runs the two audits once a day and on r
 
 ### Testability
 
-- The file criteria (AC-1.1, AC-1.2, AC-2.1 to AC-2.5, AC-2.9, AC-2.11) are RSpec examples that parse the YAML, as spec 012's criteria for `ci.yml` and `ghcr-cleanup.yml` are (`spec/image_publishing_spec.rb`). The criteria that need GitHub (AC-1.3, AC-1.4, AC-2.6 to AC-2.8, AC-2.10) are verified by reading or observing, and recorded in `verification.md`. The document criteria (Story 3) are verified by reading (`.claude/rules/testing.md`).
+- The file criteria (AC-1.1, AC-1.2, AC-2.1 to AC-2.5, AC-2.9, AC-2.11) are RSpec examples that parse the YAML, as spec 012's criteria for `app.yml` and `ghcr-cleanup.yml` are (`spec/image_publishing_spec.rb`). The criteria that need GitHub (AC-1.3, AC-1.4, AC-2.6 to AC-2.8, AC-2.10) are verified by reading or observing, and recorded in `verification.md`. The document criteria (Story 3) are verified by reading (`.claude/rules/testing.md`).
 
 ## Error Scenarios
 

@@ -17,13 +17,13 @@
 | Version | Date | Change |
 |---------|------|--------|
 | 0.2.0 | 2026-11-03 | Spec review round 1 (`review.md`) fixed: no price code reads the instance default, with a guard spec (M1); the price places corrected (M2); a desktop account-menu link (M3); the Coverage table's `accounts` mark (M4); supersessions of 030, 032 and the north star (M5); 400 for a missing parameter (M6); `currency_unit` (M7); and the minor findings m1–m10. |
-| 0.1.0 | 2026-11-03 | Written from issue #64, [north star](../../north-star.md) hosted-door rule 3, specs 004, 017, 022, 025, 028 and the area docs on [data portability](../../architecture/data-portability.md) and [collection and lots](../../architecture/collection-and-lots.md), with the maintainer's four rulings. |
+| 0.1.0 | 2026-11-03 | Written from issue #64, [north star](../../../../docs/north-star.md) hosted-door rule 3, specs 004, 017, 022, 025, 028 and the area docs on [data portability](../../architecture/data-portability.md) and [collection and lots](../../architecture/collection-and-lots.md), with the maintainer's four rulings. |
 
 ---
 
 ## Problem Statement
 
-The currency a collector's prices paid are shown in is an instance setting: `COLLECTOR_CURRENCY`, read once at boot into `Rails.configuration.x.currency` (spec 004 FR-6). It is a collector's choice, so it is the one known breach of hosted-door rule 3 ("collector choices are stored per account or user", [north star](../../north-star.md)). On an instance with two collectors, one who prices in euros and one in dollars cannot both be right; and an operator who changes the setting relabels every collector's prices at once. The setting also makes an export from a euro instance impossible to restore onto a dollar one: spec 025 decision 3 refuses a file in another currency, and says #64 "revisits this".
+The currency a collector's prices paid are shown in is an instance setting: `COLLECTOR_CURRENCY`, read once at boot into `Rails.configuration.x.currency` (spec 004 FR-6). It is a collector's choice, so it is the one known breach of hosted-door rule 3 ("collector choices are stored per account or user", [north star](../../../../docs/north-star.md)). On an instance with two collectors, one who prices in euros and one in dollars cannot both be right; and an operator who changes the setting relabels every collector's prices at once. The setting also makes an export from a euro instance impossible to restore onto a dollar one: spec 025 decision 3 refuses a file in another currency, and says #64 "revisits this".
 
 **Outcome (issue #64):** a collector chooses the currency their prices paid are shown in.
 
@@ -127,7 +127,7 @@ Recorded here and in the [specs index](../README.md), never by editing the earli
 | [017](../017-export-format/spec.md) | FR-4's "Record the instance's currency at the moment of export, for as long as currency is an instance setting", decision 13's "today the instance's setting", Non-Goal "Per-account currency (#64)", and AC-3.5's "every column of `accounts` is left out" (one column is now exported) | decisions 1, 6 (the field and the version are unchanged, as 017 said they would be) |
 | [030](../030-backup-restore/spec.md) | The decision and error-scenario row that say a restored instance with another `COLLECTOR_CURRENCY` shows the same prices with another symbol: each account's currency now restores with its row | AC-7.1 |
 | [032](../032-lot-in-a-location/spec.md) | Its Out of Scope and Non-Goal line "Currency per account (#64). It extends the export after this spec; the format version after 3 is its": it extends the export without a version | decision 6 |
-| [north star](../../north-star.md) | The hosted-door note "Currency is a collector's choice stored as an instance setting … the one known breach": the breach is closed | decisions 1–2 |
+| [north star](../../../../docs/north-star.md) | The hosted-door note "Currency is a collector's choice stored as an instance setting … the one known breach": the breach is closed | decisions 1–2 |
 | [022](../022-export-collection/spec.md) | Decision 4's source for `currency` (`Rails.configuration.x.currency.code`) | decision 6 |
 | [025](../025-import-preview/spec.md) | Decision 3 (a file in another currency is refused), the Goals line listing "another currency" among refusals, and decision 10's `other_currency` row | decision 7 |
 | [028](../028-apply-import/spec.md) | AC-6.4's "the spec's instance currency set to the example's": an example's currency becomes the account's; decision 5's "lots and the profile only", decision 2's fingerprint list, decision 11's notice and decision 12's "nothing to change" all gain the currency | decision 7 |
@@ -268,9 +268,9 @@ None. The four decisions that the issue left open were ruled on 2026-11-03.
 |---|---|
 | [`docs/export-format/README.md`](../../export-format/README.md) | Currency and Versions prose; Coverage table row for `accounts.currency`; "`currency` comes from no table yet" replaced. No schema, example or version change |
 | [`docs/architecture/data-portability.md`](../../architecture/data-portability.md) | Export source of `currency`; refusal row 8 becomes `unsupported_currency`; the plan, fingerprint, preview and notice gain the currency; the #64 lines under "Decisions not in an ADR" and in Sources rewritten; Sources add spec 038 |
-| [`docs/north-star.md`](../../north-star.md) | The hosted-door note on currency as the one known breach is rewritten: closed by spec 038 |
+| [`docs/north-star.md`](../../../../docs/north-star.md) | The hosted-door note on currency as the one known breach is rewritten: closed by spec 038 |
 | [`docs/backup-restore.md`](../../backup-restore.md) | Only if it repeats the sentence that a restore with another `COLLECTOR_CURRENCY` shows another symbol |
 | [`docs/architecture/collection-and-lots.md`](../../architecture/collection-and-lots.md) | "Price paid … shown in the one instance currency" and the `COLLECTOR_CURRENCY` row rewritten for the account's currency and the default; #64 source line |
 | `README.md` | The `COLLECTOR_CURRENCY` row and the sentence after the table (default for new accounts; collectors change it from More; changing converts nothing); the backup paragraph that says a restored instance with another currency shows the same prices with another symbol |
 | `compose.yaml`, `config/deploy.yml` | Comment on `COLLECTOR_CURRENCY`: the default for new accounts |
-| `docs/specs/README.md`, `docs/roadmap.md` | A row for 038 and the supersession columns of 004, 006, 017, 022, 025 and 028; the roadmap's #64 line marked built |
+| `docs/specs/README.md`, `../docs/roadmap.md` | A row for 038 and the supersession columns of 004, 006, 017, 022, 025 and 028; the roadmap's #64 line marked built |

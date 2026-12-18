@@ -178,7 +178,7 @@ The maintainer approved decisions 1–4 as recommended (2026-10-26). No question
 ## Documents that change
 
 - `docs/specs/README.md`: this spec's row and the supersessions above, in both directions (a small edit; `main` is merged in before the pull request).
-- `docs/roadmap.md`: item 11 built with this spec (a small edit).
+- `../docs/roadmap.md`: item 11 built with this spec (a small edit).
 - `docs/design-system/components/ItemTile.md`, `CollectionTable.md` (and the README's app additions if a class is added): the place line, "+N more", "No location", the column and the phone line.
 - `CLAUDE.md`: one clause in the Project Status or the locations bullet, only if it stays small.
 - A collection-and-lots area doc (#105) does not exist and is not written here; raised with the maintainer.

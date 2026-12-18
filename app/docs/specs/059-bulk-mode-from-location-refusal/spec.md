@@ -92,7 +92,7 @@ The selection is working state (a `bulk_selections` row, deleted by `Done`, the 
 |---|---|
 | [`docs/architecture/collection-and-lots.md`](../../architecture/collection-and-lots.md) | The locations table's "holding lots / Remove" row and the paragraph after it ("a shortcut from the refusal page is #187"); the Glossary's *Bulk mode* ("entered with `Edit many`") and the Bulk mode section's opening ("`Edit many` clears any stored selection …"), which gain the shortcut as a second way in; the invariant on prefetch (the shortcut is a POST, never a link); Accepted limits (#187 leaves); Sources; Distillation log |
 | [`docs/design-system/components/Locations.md`](../../design-system/components/Locations.md) | The refusal page's actions: the primary button first, "Back to locations" after it, the form and the hidden tail |
-| [`docs/specs/README.md`](../README.md), [`docs/roadmap.md`](../../roadmap.md) | This spec's row and the "Superseded by" pointers on rows 006, 032 and 041 (written with the spec); item 14c |
+| [`docs/specs/README.md`](../README.md), [`docs/roadmap.md`](../../../../docs/roadmap.md) | This spec's row and the "Superseded by" pointers on rows 006, 032 and 041 (written with the spec); item 14c |
 | [`CLAUDE.md`](../../../CLAUDE.md) | The status paragraph's locations sentence (the refusal page's shortcut) |
 | Specs 006, 032 and 041 | Not edited; the index records the supersessions above |
 

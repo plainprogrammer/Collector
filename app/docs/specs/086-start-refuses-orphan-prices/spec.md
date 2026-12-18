@@ -111,7 +111,7 @@ Today the documents tell the operator never to start Collector on such a volume.
 
 - [ ] **AC-4.1** Given a built image and a fresh volume onto which a backup with price rows was restored and which was never started, with its primary removed (the state a killed restore leaves, made without killing anything) When a foreground container is run on it with the image's default command Then the run returns a non-zero status, its captured output holds the message of AC-1.2, and a one-off `test ! -e` on the volume shows no primary
 - [ ] **AC-4.2** Given that volume after the prices file and its sidecars were removed When a container is started with the default command Then `/up` answers 200, and a `runner` on it reports no user and no current price, and every one of the five databases' files exists
-- [ ] **AC-4.3** Given `bin/backup-smoke` with the new leg When it is run once against an image built from `main` (which doesn't refuse the state) Then it fails at the leg of AC-4.1 and names this spec; the run is recorded in `verification.md`. `bin/backup-smoke` is the script CI already runs (`.github/workflows/ci.yml`, step "bin/backup-smoke collector:smoke"), so no workflow changes
+- [ ] **AC-4.3** Given `bin/backup-smoke` with the new leg When it is run once against an image built from `main` (which doesn't refuse the state) Then it fails at the leg of AC-4.1 and names this spec; the run is recorded in `verification.md`. `bin/backup-smoke` is the script CI already runs (`../.github/workflows/app.yml`, step "bin/backup-smoke collector:smoke"), so no workflow changes
 
 ## Functional Requirements
 

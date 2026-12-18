@@ -211,7 +211,7 @@ Recorded here and in the specs index; neither spec is edited (`.claude/rules/doc
 | Document | Change |
 |---|---|
 | `docs/specs/README.md` | A row for 042; the supersessions of 009 and 040 recorded both ways |
-| `docs/roadmap.md` | Item 21b marked built, with decision 1's ruling; item 21a's "21b and 21c keep the order" amended (only 21c does) |
+| `../docs/roadmap.md` | Item 21b marked built, with decision 1's ruling; item 21a's "21b and 21c keep the order" amended (only 21c does) |
 | `docs/architecture/collection-and-lots.md` | The scope line on the scanner and "Every way of adding … merges into the identity" and their Sources (spec 040 decision 4 is frozen there, and this spec supersedes its "condition (none)"): the scanner adds with the sitting's condition and place |
 | `docs/architecture/data-portability.md` | The working-state invariant: the sitting's condition, like its place, adds no coverage entry or format version |
 | `docs/design-system/components/Scanner.md` | The sitting control: its legend and two fields, that every collector sees it before the first add, the "Cards you scan now: …" copy in the panel and the status line, the condition in the add notice and the entry line |

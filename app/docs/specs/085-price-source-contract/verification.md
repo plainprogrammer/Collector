@@ -42,7 +42,7 @@ Timing, `SCANNER_TIMING=1 bin/rspec spec/models/mtg/scryfall/price_quotes_spec.r
 ## Verified by reading
 
 - **AC-1.1's comment:** `app/models/prices/sources.rb` opens with the contract: the member table (`.key`, `.collectible_type`, `.title`, `.attribution`, `.attribution_url`, `.hosted_paid_allowed?`, `.series`, `#reported_on`, `#each_quote`), what `#each_quote` must and must not do, what each kind of `Malformed` means for absence, and the errors. Its examples are neutral ("widget_prices").
-- **AC-4.3:** `docs/architecture/prices.md` (Scope, Glossary, nine new invariants, five constants rows, Decisions not in an ADR, Sources, each statement with its source), `CLAUDE.md` (status paragraph), `docs/roadmap.md` (#364 "Done: spec 085"), `docs/specs/README.md` (the 085 row from the plan commit; the 083 row now says ruling 41 is distilled into prices.md).
+- **AC-4.3:** `docs/architecture/prices.md` (Scope, Glossary, nine new invariants, five constants rows, Decisions not in an ADR, Sources, each statement with its source), `CLAUDE.md` (status paragraph), `../docs/roadmap.md` (#364 "Done: spec 085"), `docs/specs/README.md` (the 085 row from the plan commit; the 083 row now says ruling 41 is distilled into prices.md).
 - **Race in `sync!` and `ensure!` (spec NFR):** read, not tested (a race can't be forced without stubbing the code under test): `PriceSeries.ensure!` is `find_by || create_or_find_by!` against the unique index; `PriceSource.sync!` retries a `RecordNotUnique` once.
 
 ## Deviations from the spec and plan

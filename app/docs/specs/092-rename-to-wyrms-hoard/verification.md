@@ -152,7 +152,7 @@ Each document of decision 15 was renamed in B, C or D and read in D. What each s
 - `README.md`, `CLAUDE.md`, `.claude/CLAUDE.md`, `.claude/rules/`, `.claude/skills/`: the application is Wyrm's Hoard; old forms only where decision 10 keeps them (the collector number, the person) and the 0.3.0 upgrade steps' old names.
 - `docs/architecture/*.md`: issue, pull request and commit links to `plainprogrammer/Collector` (decision 15); the release and deploy doc's old-package and old-prefix rules (decisions 12, 13); tenancy's "Collector / visitor" and catalog core's "Collector-number order" (the person and the card's label, decision 10).
 - `docs/releasing.md`: the 0.3.0-and-earlier notes and the 0.4.0 notes' "before" names.
-- `docs/roadmap.md`: its dated decision-log rows. `docs/north-star.md`: "Collector choices are stored …" (the person).
+- `../docs/roadmap.md`: its dated decision-log rows. `../docs/north-star.md`: "Collector choices are stored …" (the person).
 - `docs/export-format/`: the identifier `collector-export`, `urn:collector:`, and the fixtures' `"generator": "Collector 0.2.1"` (a file 0.2.1 wrote).
 - `docs/design-system/`: none.
 - `.claude/memory/`: what a memory says happened (pulls from the frozen old package, kept with a note), checkout paths and the memory files' own names.

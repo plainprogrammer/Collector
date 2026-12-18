@@ -22,9 +22,9 @@ Only three (one orphaned manifest list from a release re-run and its two childre
   matters.
 - **Self-hosters**, who pull `latest`, `X.Y.Z`, `edge` or `sha-*` and must never notice the cleanup.
 
-This touches a new workflow under `.github/workflows/`, a new class under `lib/collector/` with a `bin/` entry
+This touches a new workflow under `../.github/workflows/`, a new class under `lib/collector/` with a `bin/` entry
 point and specs under `spec/lib/collector/`, `.dockerignore` (keep the script out of the image), and
-`docs/releasing.md` (how the cleanup runs and how to run it by hand). The publish workflow in `ci.yml` is not
+`docs/releasing.md` (how the cleanup runs and how to run it by hand). The publish workflow in `app.yml` is not
 changed. Release facts from spec 012 that bear on this are in `docs/releasing.md` and ADRs 0008–0010.
 
 ## Goals
@@ -48,7 +48,7 @@ changed. Release facts from spec 012 that bear on this are in `docs/releasing.md
 ## Non-Goals
 
 - Pruning tagged versions, including old `sha-*` tags or old releases.
-- Changing how `ci.yml` builds, tags or publishes images.
+- Changing how `app.yml` builds, tags or publishes images.
 - Cleaning up any package other than `ghcr.io/plainprogrammer/collector`.
 - Adding attestations, provenance or SBOM entries (deferred by ADR 0008).
 

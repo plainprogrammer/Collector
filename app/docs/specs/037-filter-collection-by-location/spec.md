@@ -208,7 +208,7 @@ None. (A link from the locations page to the filtered collection is a Non-Goal; 
 | [`docs/architecture/collection-and-lots.md`](../../architecture/collection-and-lots.md) | The collection page (the filter, the counts, the tiles, bulk mode's selection context); drops "no filter … by location" from #47 in "Not yet"; Sources |
 | [`docs/architecture/data-portability.md`](../../architecture/data-portability.md) | None: it doesn't list the bulk selection's columns (decision 8) |
 | [`docs/design-system/components/FilterSelect.md`](../../design-system/components/FilterSelect.md) | A line that the collection page uses it, in bulk mode too, if the plan adds a rule |
-| [`docs/specs/README.md`](../README.md), [`docs/roadmap.md`](../../roadmap.md) | This spec's row; item 12 |
+| [`docs/specs/README.md`](../README.md), [`docs/roadmap.md`](../../../../docs/roadmap.md) | This spec's row; item 12 |
 | [spec 004 Story 11](../004-design-system-collection/spec.md), [spec 006 FR-4](../006-collection-list-view/spec.md), [spec 033](../033-location-on-tiles-and-rows/spec.md) | Not edited; the index records the supersessions below and what this spec adds (a second filter, the selection's context) |
 
 ## Supersedes

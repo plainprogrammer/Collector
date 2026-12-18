@@ -135,7 +135,7 @@ After it the full suite: **1456 examples, 0 failures, 1 pending** (seed 12618), 
 | 8. Explicit spec types | `visitors_spec` is `type: :request`, `visitor_catalog_spec` is `type: :system`; multi-expectation examples carry `:aggregate_failures` |
 | 9. The initializer's comment | By reading `config/initializers/public_catalog.rb` (see AC-1.2) |
 
-**Verified only by reading:** AC-1.2's initializer half, AC-1.3's two comment lines, AC-1.4, AC-5.6, FR-1, FR-5, amendments 3, 6 and 9, and `docs/roadmap.md`'s #59 line, which now names spec 023 and the branch ("**In progress:** spec 023, branch `023-signed-out-catalog-browsing`"; the PR isn't open yet). Not tried: a real phone (the 390px frame stands in for it) and a deployed instance with the variable set in Compose or Kamal (the file checks and the parser's examples stand in for it).
+**Verified only by reading:** AC-1.2's initializer half, AC-1.3's two comment lines, AC-1.4, AC-5.6, FR-1, FR-5, amendments 3, 6 and 9, and `../docs/roadmap.md`'s #59 line, which now names spec 023 and the branch ("**In progress:** spec 023, branch `023-signed-out-catalog-browsing`"; the PR isn't open yet). Not tried: a real phone (the 390px frame stands in for it) and a deployed instance with the variable set in Compose or Kamal (the file checks and the parser's examples stand in for it).
 
 ## Screenshots
 

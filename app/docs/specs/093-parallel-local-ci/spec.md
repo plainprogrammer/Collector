@@ -118,7 +118,7 @@ The log is re-recorded with `script/ci/record_runtime_log`, which stays a serial
 
 ### 7. The weekly single-process run (recommended; the schedule was ruled 2026-12-13)
 
-`.github/workflows/serial.yml` runs `bin/ci rspec serial` every Monday at 06:00 UTC and on manual dispatch, on `main`, with the same pinned action versions and the same libvips and ImageMagick install as the shards, and a 30-minute job timeout.
+`../.github/workflows/serial.yml` runs `bin/ci rspec serial` every Monday at 06:00 UTC and on manual dispatch, on `main`, with the same pinned action versions and the same libvips and ImageMagick install as the shards, and a 30-minute job timeout.
 
 - It uploads failure screenshots as `screenshots-serial`.
 - It gates nothing: it publishes no image, isn't a required check and has read-only `contents` permission.
@@ -129,7 +129,7 @@ The log is re-recorded with `script/ci/record_runtime_log`, which stays a serial
 
 The 35 s before RSpec starts in a shard were, on 2026-12-13: job start and checkout 4 s, Ruby and the bundle cache 9 s, the apt install of libvips and ImageMagick 9 s, `bin/setup` 9 s (6 s of it preparing the development database), and loading RSpec 4 s.
 
-- **`bin/setup --ci`:** `bin/ci`'s setup step runs `bin/setup --skip-server --ci`. With `--ci`, `bin/setup` prepares no development or test database (decision 4's step prepares the test databases) and keeps `tmp/cache`, so the workers don't each rebuild Bootsnap's cache. Without `--ci`, `bin/setup` behaves as today, for developers, `.githooks/post-checkout` and `orca.yaml`.
+- **`bin/setup --ci`:** `bin/ci`'s setup step runs `bin/setup --skip-server --ci`. With `--ci`, `bin/setup` prepares no development or test database (decision 4's step prepares the test databases) and keeps `tmp/cache`, so the workers don't each rebuild Bootsnap's cache. Without `--ci`, `bin/setup` behaves as today, for developers, `../.githooks/post-checkout` and `../orca.yaml`.
 - **Schema drift fails loudly (ruled):** because `bin/ci` no longer migrates the development database, it no longer regenerates `db/schema.rb` from a branch's migrations. A branch whose migrations aren't reflected in its committed `db/schema.rb` fails `bin/ci` locally as it fails on GitHub.
 - **`checks` needs no development database:** every step of `checks` passes on a checkout with no `storage/development*.sqlite3` (AC-5.1).
 - **The package cache:** the `rspec` job and the weekly workflow keep the downloaded `.deb` archives of libvips, ImageMagick and their dependencies in an `actions/cache` entry keyed by the runner image (`ImageOS`, `ImageVersion`) and the package list. On a hit they install from those archives without `apt-get update`; on a miss, or if installing from the archives fails, they install as today, with #306's resolver check, and save the archives.
@@ -177,7 +177,7 @@ The 35 s before RSpec starts in a shard were, on 2026-12-13: job start and check
 
 - [ ] **AC-2.1** Given `bin/ci fast` When it runs Then it runs setup, the database step, and every `*_spec.rb` file not under `spec/system/` exactly once across W workers, and no file under `spec/system/` and no check
 - [ ] **AC-2.2** Given a machine without Firefox When `bin/ci fast` runs Then no example fails for want of a browser
-- [ ] **AC-2.3** Given `.claude/hooks/pre_push_ci.rb` and `.github/workflows/` When they are read Then neither runs `bin/ci fast`
+- [ ] **AC-2.3** Given `.claude/hooks/pre_push_ci.rb` and `../.github/workflows/` When they are read Then neither runs `bin/ci fast`
 
 ### Story 3: The single-process run stays, on demand and weekly
 
@@ -189,7 +189,7 @@ The 35 s before RSpec starts in a shard were, on 2026-12-13: job start and check
 
 - [ ] **AC-3.1** Given `bin/ci rspec serial` When it runs Then it runs setup, the database step for worker 1 and the whole suite in one process with worker 1's names, and prints the seed before the examples run
 - [ ] **AC-3.2** Given `bin/ci rspec serial 1/4`, `bin/ci fast 1/4`, `bin/ci serial` or `bin/ci rspec 5/4` When `bin/ci` runs Then it exits non-zero before any step runs and names the accepted forms, which include `rspec serial` and `fast`
-- [ ] **AC-3.3** Given `.github/workflows/serial.yml` When it is read Then it runs on a schedule of every Monday at 06:00 UTC and on manual dispatch, has read-only `contents` permission, a 30-minute timeout and the same pinned action versions as `ci.yml`, runs `bin/ci rspec serial` after installing libvips and ImageMagick, uploads `tmp/capybara` as `screenshots-serial` on failure, and has no job that builds or publishes an image
+- [ ] **AC-3.3** Given `../.github/workflows/serial.yml` When it is read Then it runs on a schedule of every Monday at 06:00 UTC and on manual dispatch, has read-only `contents` permission, a 30-minute timeout and the same pinned action versions as `app.yml`, runs `bin/ci rspec serial` after installing libvips and ImageMagick, uploads `tmp/capybara` as `screenshots-serial` on failure, and has no job that builds or publishes an image
 - [ ] **AC-3.4** Given the workflow with a temporary `push` trigger for this branch When it has run once Then its run and duration are recorded in `verification.md`, and the trigger is gone from the merged file
 
 ### Story 4: GitHub's shards run their files in parallel workers
@@ -201,7 +201,7 @@ The 35 s before RSpec starts in a shard were, on 2026-12-13: job start and check
 **Acceptance criteria:**
 
 - [ ] **AC-4.1** Given `bin/ci rspec N/M` When it runs Then it runs the same files spec 035 decision 6 assigns to shard N (spec 035 AC-1.5 and AC-2.6 still hold), the worker groups together hold exactly those files, and it prints the shard's file count, grouping, seed and one-process replay before the examples run
-- [ ] **AC-4.2** Given `.github/workflows/ci.yml` When it is read Then the `rspec` job sets `PARALLEL_TEST_PROCESSORS` to `4` and still runs `bin/ci rspec N/${{ strategy.job-total }}` with `fail-fast: false` and 4 shards
+- [ ] **AC-4.2** Given `../.github/workflows/app.yml` When it is read Then the `rspec` job sets `PARALLEL_TEST_PROCESSORS` to `4` and still runs `bin/ci rspec N/${{ strategy.job-total }}` with `fail-fast: false` and 4 shards
 - [ ] **AC-4.3** Given a pull request run with a cold Selenium driver cache When a shard's log is read Then it shows 4 workers, each worker's output as one block, and no system example failing on starting the browser driver
 
 ### Story 5: Shard setup is shorter, and the run-time log is current

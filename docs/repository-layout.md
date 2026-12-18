@@ -48,34 +48,34 @@ The reasons are in ADR 0034.
 ```
 wyrmshoard/
 ├── AGENTS.md                    short, side-neutral rules for every agent; says deploy configuration lives in deploy/ (spec 096)
-├── CLAUDE.md                    a symbolic link to AGENTS.md, which Claude Code reads and loads for a session in app/ (the app's own instructions are app/CLAUDE.md [#480])
-├── README.md                    for a visitor: what the project is, a table of the sides, where contributors start; the app's README is app/README.md [#480]
-├── LICENSE                      AGPL-3.0, today at the root; app/LICENSE is a byte-identical copy for the image [#480]
+├── CLAUDE.md                    a symbolic link to AGENTS.md, which Claude Code reads and loads for a session in app/ (the app's own instructions are app/CLAUDE.md)
+├── README.md                    for a visitor: what the project is, a table of the sides, where contributors start; the app's README is app/README.md
+├── LICENSE                      AGPL-3.0, today at the root; app/LICENSE is a byte-identical copy for the image
 ├── NOTICE                       the licence map by folder; decides nothing until #401 is ruled ("Licences")
 ├── .ruby-version                the Ruby every Ruby side uses; stays here
-├── .gitignore                   the root's own: a permanent block (/deploy/, /.claude/worktrees/, /.claude/settings.local.json, /.superpowers/, /.sdd/, /.env*) and a transitional block that keeps an unmoved checkout's leftovers and secrets ignored until the maintainer has moved it (spec 096 decision 4); the app's own is app/.gitignore [#480]; an app spec reads its `/.claude/worktrees/` pattern, so a change to this file runs the app's CI
-├── .dockerignore                the root's own, for any build whose context is the root (none today): deploy/, .git/, .claude/, secrets and the unmoved leftovers; the app's is app/.dockerignore [#480]
-├── .git-blame-ignore-revs [#480]  the SHA of the pure-move commit
+├── .gitignore                   the root's own: a permanent block (/deploy/, /.claude/worktrees/, /.claude/settings.local.json, /.superpowers/, /.sdd/, /.env*) and a transitional block that keeps an unmoved checkout's leftovers and secrets ignored until the maintainer has moved it (spec 096 decision 4); the app's own is app/.gitignore; an app spec reads its `/.claude/worktrees/` pattern, so a change to this file runs the app's CI
+├── .dockerignore                the root's own, for any build whose context is the root (none today): deploy/, .git/, .claude/, secrets and the unmoved leftovers; the app's is app/.dockerignore
+├── .git-blame-ignore-revs         the SHA of the pure-move commit
 ├── .claude/                     the root's own settings.json: deny rules on the secrets and `ask` rules for workflow and settings edits and for getting past the guard, for a session started at the root or by `claude --worktree`; no hooks (spec 096 decision 7)
-├── .worktreeinclude             gitignored files copied into a new worktree; entries sit under app/ [#480]
-├── orca.yaml                    Orca's worktree setup; runs the app's setup from app/ [#480]
+├── .worktreeinclude             gitignored files copied into a new worktree; entries sit under app/
+├── orca.yaml                    Orca's worktree setup; runs the app's setup from app/
 ├── docs/                        what more than one side relies on
 │   ├── north-star.md            the goal, the 1.0 test, the rules each spec is checked against
 │   ├── roadmap.md               the order of work
 │   ├── repository-layout.md     this document
-│   └── adr/                     the repository-level ADRs: 0034 stays here; [#480] moves 0001 to 0033 out and splits the index
+│   └── adr/                     the repository-level ADRs: 0034 stays here; moves 0001 to 0033 out and splits the index
 ├── deploy/              [maintainer]  the clone of the private ops repository: ignored, never tracked
-├── .githooks/                   Git hooks, for every side (core.hooksPath is per repository); post-checkout runs the app's setup from app/ [#480]; pre-commit, pre-push and deploy-guard are the deploy/ guard ("`deploy/`")
+├── .githooks/                   Git hooks, for every side (core.hooksPath is per repository); post-checkout runs the app's setup from app/; pre-commit, pre-push and deploy-guard are the deploy/ guard ("`deploy/`")
 ├── .github/
-│   ├── dependabot.yml           one entry per manifest ("Dependency updates"); [#480] moves its Bundler entry to /app and labels both entries; [#483] adds the site's
+│   ├── dependabot.yml           one entry per manifest ("Dependency updates"); moves its Bundler entry to /app and labels both entries; [#483] adds the site's
 │   └── workflows/
-│       ├── app.yml      [#480]  today's ci.yml: the app's CI, image and release publishing
-│       ├── serial.yml           the weekly serial run of the app's suite; works in app/ [#480]
-│       ├── advisory-audit.yml   the daily advisory audit; works in app/ [#480]
-│       ├── ghcr-cleanup.yml     the weekly package cleanup; works in app/ [#480]
+│       ├── app.yml              today's ci.yml: the app's CI, image and release publishing
+│       ├── serial.yml           the weekly serial run of the app's suite; works in app/
+│       ├── advisory-audit.yml   the daily advisory audit; works in app/
+│       ├── ghcr-cleanup.yml     the weekly package cleanup; works in app/
 │       ├── site.yml     [#483]  builds the site
 │       └── root.yml             the root job: fails on a tracked path under deploy/, a .gitmodules or any gitlink; no path filter
-├── app/                 [#480]  the Rails app: everything the repository held at its root before the move
+├── app/                         the Rails app: everything the repository held at its root before the move
 │   ├── CLAUDE.md  README.md  Gemfile  Gemfile.lock  Rakefile  config.ru
 │   ├── Dockerfile  compose.yaml  .dockerignore  .kamal/  config/deploy.yml
 │   ├── .claude/                 settings, hooks, rules, skills and memory
@@ -85,7 +85,7 @@ wyrmshoard/
 │   ├── .gitignore               the app's ignores, anchored to app/
 │   ├── .rubocop.yml  .rspec  .yardopts  .gitattributes
 │   └── docs/                    the app's documents ("Documents")
-│       ├── adr/  [#480]  the app's ADRs, 0001 to 0033, and their index
+│       ├── adr/          the app's ADRs, 0001 to 0033, and their index
 │       ├── specs/  architecture/  design-system/  export-format/
 │       ├── lessons/  superpowers/  screenshots/
 │       └── git-convention.md  releasing.md  backup-restore.md

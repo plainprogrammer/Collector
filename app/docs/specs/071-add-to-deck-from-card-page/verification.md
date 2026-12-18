@@ -49,7 +49,7 @@ The request examples of the writes were integration examples over code a model s
 | `ItemPage.md`, `ItemPagePhone.md` and their previews | The head actions, the phone rule |
 | `collection-and-lots.md` card-page section, glossary, constants, decisions, open-issues line (#255 built, the stale "proxies are not" clause fixed), sources; `tenancy-and-accounts.md`; `CLAUDE.md`; `docs/specs/README.md` rows 004 (superseded in part: AC-9.5), 060, 068 (a pointer: its Non-Goal is fulfilled) and 071 | Updated (T10; rows 004 and 068 added after the implementation review) |
 | `spec/system/design_system_deck_components_spec.rb:926` (a lower-case "… foil" in a drawn option) | Left as is: its example checks fit only |
-| `docs/roadmap.md` item 14j | Marked by the distillation step at merge |
+| `../docs/roadmap.md` item 14j | Marked by the distillation step at merge |
 
 ## Deviations
 

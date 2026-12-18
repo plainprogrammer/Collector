@@ -86,7 +86,7 @@ Looked at: the menu reads "Export collection", a separator, "Sign out"; More rea
 - `spec/support/export_format_rules.rb`: the header comment says the app writes the format (`CollectionExport`, spec 022) but has no import yet.
 - `README.md`, "Your data": export is built against the format, from the account menu or More; import isn't in the app yet.
 - `CLAUDE.md`: the status line says a collector downloads their collection from the account menu or More (`CollectionExport`, `/collection/export`, spec 022) and import isn't built; the export-format fact says `CollectionExport` writes it and nothing reads it yet.
-- `docs/roadmap.md`: theme A item 3 is marked **Done 2026-10-14** with a link to this spec, as items 1 and 2 are.
+- `../docs/roadmap.md`: theme A item 3 is marked **Done 2026-10-14** with a link to this spec, as items 1 and 2 are.
 - `spec.md`: every acceptance box is ticked, each as recorded above.
 
 The format document, its schema, its examples and its Coverage tables are unchanged (`git diff origin/main -- docs/export-format/` prints nothing).

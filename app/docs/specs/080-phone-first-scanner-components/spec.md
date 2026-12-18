@@ -287,7 +287,7 @@ One block under `prefers-reduced-motion: reduce` (decision 14, AC-6.4, AC-5.3).
 
 ### Hosted door
 
-Checked against the hosted-door rules ([north star](../../north-star.md)): the spec adds no collector-owned data, so there is nothing to export, no per-account state and no admin page; it uses no data of a source. Cost per account: none (documents, tokens, one stylesheet and previews).
+Checked against the hosted-door rules ([north star](../../../../docs/north-star.md)): the spec adds no collector-owned data, so there is nothing to export, no per-account state and no admin page; it uses no data of a source. Cost per account: none (documents, tokens, one stylesheet and previews).
 
 ### Documentation
 

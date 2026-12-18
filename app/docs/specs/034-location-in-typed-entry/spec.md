@@ -151,5 +151,5 @@ None.
 |---|---|
 | [Spec 032](../032-lot-in-a-location/spec.md) | Decision 5 and Story 7 are superseded for number entry only: a line may carry a place (recorded here and in the specs index, not edited there) |
 | [Spec 026](../026-typed-entry/spec.md) | Decision 3 gains a fourth field; FR-3's "unplaced" is superseded (recorded here) |
-| `docs/specs/README.md`, `docs/roadmap.md` | A row for 034; item 16 marked built |
+| `docs/specs/README.md`, `../docs/roadmap.md` | A row for 034; item 16 marked built |
 | `docs/architecture/` | The collection and lots area doc where one exists, else the note in `data-portability.md` that the list stays left out; decided at distillation |

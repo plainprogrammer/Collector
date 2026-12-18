@@ -5,7 +5,7 @@ loaded-by: sdd-brainstorm, sdd-specify, sdd-plan, sdd-review
 
 # North Star and Roadmap
 
-Read `docs/north-star.md` and `docs/roadmap.md` before brainstorming or specifying anything.
+Read `../docs/north-star.md` and `../docs/roadmap.md` before brainstorming or specifying anything.
 
 - **Goal:** the maintainer's and their family's real collection on an instance they run, with a hosted service kept possible. 1.0 is an outcome (three checks in the north star), with no date.
 - **Check every spec against the four hosted-door rules:** source terms allow hosting; the operator is not the user (no admin page shows or edits the items in a collection); collector choices are stored per account or user; bounded cost per account.

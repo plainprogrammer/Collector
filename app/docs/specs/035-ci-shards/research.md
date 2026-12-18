@@ -90,4 +90,4 @@ A greedy split of the 219 files by these timings gives shards of 176 s (2), 118 
 | Splitting and parallelising | Not now: about 6 min after the fix; print the slowest examples; revisit past a budget | **GitHub shards now**; `bin/ci` learns step groups; local `bin/ci` stays serial (spec 035) |
 | A documentation-only fast path | Not now: GitHub stays the gate, and 6 min is short | **Yes, with exclusions:** `docs/export-format/**`, `.claude/settings.json` and `.claude/hooks/` are code (spec 035) |
 
-The rulings are the inputs of [spec 035](spec.md). After the maintainer rules on this note, `docs/roadmap.md` gets a housekeeping line for #145 and a line for spec 035 (issue #145's comment).
+The rulings are the inputs of [spec 035](spec.md). After the maintainer rules on this note, `../docs/roadmap.md` gets a housekeeping line for #145 and a line for spec 035 (issue #145's comment).

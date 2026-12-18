@@ -22,7 +22,7 @@ is a `docker compose pull`. The repository is private and will open later; the i
 - **The maintainer**, who cuts releases by tagging and deploys with Kamal, and who performs the one-time
   visibility change on the package.
 
-This touches `.github/workflows/ci.yml` (today it only runs `bin/ci`), the `Dockerfile` and `.dockerignore`
+This touches `../.github/workflows/app.yml` (today it only runs `bin/ci`), the `Dockerfile` and `.dockerignore`
 (which currently copies the whole repository into the image, including `docs/`, `spikes/`, `spec/` and
 `.claude/`), `compose.yaml`, `config/deploy.yml`, and the README's deployment sections, which must stay in sync
 for both paths. The image is built from the existing `Dockerfile`, which fetches the pinned OCR engine during the
@@ -36,7 +36,7 @@ build. The repository currently has no git tags.
   both architectures without pushing; pushes to `main` publish the `edge` channel; `vX.Y.Z` tags publish
   release tags and `latest` (rules in ADR 0009). The workflow publishes on any tag push matching the release pattern.
 - Keep development-only paths out of the image before the first public push: `docs/`, `spikes/`, `spec/`,
-  `.claude/`, `CLAUDE.md`, `.githooks/`, `orca.yaml`, `.worktreeinclude`, and `script/`. The image must still
+  `.claude/`, `CLAUDE.md`, `../.githooks/`, `../orca.yaml`, `../.worktreeinclude`, and `script/`. The image must still
   boot, migrate on start, serve the scanner pages and OCR assets, and run the operational rake tasks
   (`catalog:*`, `collector:user`). The scanner findings tasks (`scanner:*`) are development-only research tools
   that read `spec/fixtures/card_scanner` and the maintainer's corpus; they are not expected to work in the image.
@@ -78,7 +78,7 @@ build. The repository currently has no git tags.
 - `podman compose up -d` with the default `compose.yaml` and a `SECRET_KEY_BASE` boots the pulled image and
   `/up` reports healthy; `COLLECTOR_IMAGE=collector:local` runs a locally built image the same way.
 - The pulled image contains none of the paths named in Goals (`docs/`, `spikes/`, `spec/`, `.claude/`,
-  `CLAUDE.md`, `.githooks/`, `orca.yaml`, `.worktreeinclude`, `script/`); in it, the scanner pages and OCR
+  `CLAUDE.md`, `../.githooks/`, `../orca.yaml`, `../.worktreeinclude`, `script/`); in it, the scanner pages and OCR
   assets load and `bin/rails "catalog:status[mtg]"` and `collector:user` run.
 - `bin/kamal config` validates the updated `config/deploy.yml`.
 - The README's Compose and Kamal sections describe the image-based first run and upgrade, and the build-from-
@@ -92,9 +92,9 @@ build. The repository currently has no git tags.
 - [Image tags and release channels](../../adr/0009-image-tags-and-release-channels.md) — `vX.Y.Z` tags publish
   `X.Y.Z`, `X.Y`, `X` (from `1` up) and `latest`; `main` publishes `edge` and `sha-*`; pull requests build only.
 - [Native multi-architecture image builds](../../adr/0010-native-multi-architecture-image-builds.md) — a matrix
-  of native `amd64` and `arm64` runners pushing by digest, merged into one manifest in `ci.yml` after `bin/ci`.
+  of native `amd64` and `arm64` runners pushing by digest, merged into one manifest in `app.yml` after `bin/ci`.
 
-Decided inline, without an ADR: the publish jobs live in the existing `ci.yml` rather than a second workflow
+Decided inline, without an ADR: the publish jobs live in the existing `app.yml` rather than a second workflow
 (so the `bin/ci` gate is a job dependency); the workflow authenticates to GHCR with its own `GITHUB_TOKEN`
 (`packages: write`); Compose uses `image:` only, with `COLLECTOR_IMAGE` for overrides; Kamal keeps its registry
 username set and the `KAMAL_REGISTRY_PASSWORD` entry uncommented, because Kamal requires both for any

@@ -7,8 +7,8 @@ Collected 2026-09-29. This file separates verified facts from inferences; re-ver
 Sources: https://code.claude.com/docs/en/worktrees, https://code.claude.com/docs/en/hooks, https://code.claude.com/docs/en/settings
 
 - Default location is `.claude/worktrees/<name>/`, on branch `worktree-<name>`, based on `origin/HEAD` (or `worktree.baseRef: "head"`). Only tracked files are checked out. The docs recommend git-ignoring `.claude/worktrees/`.
-- `.worktreeinclude` sits at the repo root and uses `.gitignore` syntax. Only paths that match a pattern **and** are gitignored get copied. Name files explicitly (`tmp/local_secret.txt`), not with `**/` patterns inside wholly-ignored directories.
-- A `WorktreeCreate` hook **replaces** git worktree creation entirely, and `.worktreeinclude` is then not processed. Avoid it: we rely on the default mechanism, which runs `git worktree add`, so git's `post-checkout` hook fires.
+- `../.worktreeinclude` sits at the repo root and uses `.gitignore` syntax. Only paths that match a pattern **and** are gitignored get copied. Name files explicitly (`tmp/local_secret.txt`), not with `**/` patterns inside wholly-ignored directories.
+- A `WorktreeCreate` hook **replaces** git worktree creation entirely, and `../.worktreeinclude` is then not processed. Avoid it: we rely on the default mechanism, which runs `git worktree add`, so git's `post-checkout` hook fires.
 - `CLAUDE_PROJECT_DIR` stays at the launch root when a session enters a worktree mid-session. When launched from a worktree dir, it is that worktree.
 
 ## Plain git (2.55)
@@ -25,11 +25,11 @@ Sources: https://git-scm.com/docs/githooks, https://git-scm.com/docs/git-worktre
 Sources: `orca` CLI help, `orca skills get orca-per-workspace-env`, onorca.dev docs (model/worktrees, agents/hooks-memory, remote-servers, ssh, settings), https://github.com/stablyai/orca/issues/9206, app bundle inspection
 
 - Local worktrees are created with plain `git worktree add` at `<workspaceDir>/<repo>/<name>`, branch `<gitUsername>/<name>`, base `refs/remotes/origin/main`.
-- The repo-root `orca.yaml` (checked in) supports `scripts.setup`, `scripts.archive`, `setupAgentStartupPolicy` (`start-immediately` | `wait-for-setup`), and `worktree.sharedDirectories`. App-level settings can also define scripts (`commandSourcePolicy`). The first run of an `orca.yaml` script asks for trust (keyed by a content hash).
+- The repo-root `../orca.yaml` (checked in) supports `scripts.setup`, `scripts.archive`, `setupAgentStartupPolicy` (`start-immediately` | `wait-for-setup`), and `worktree.sharedDirectories`. App-level settings can also define scripts (`commandSourcePolicy`). The first run of an `../orca.yaml` script asks for trust (keyed by a content hash).
 - The setup script runs in a visible terminal under `bash -lc` with `set -e`, cwd = the worktree. Environment: `ORCA_ROOT_PATH` (primary checkout), `ORCA_WORKTREE_PATH`, `ORCA_WORKSPACE_NAME`. No port or branch variables are set.
-- Orca honours `.worktreeinclude` with **literal paths only** (globs and negation are skipped with a warning). Listed paths must be gitignored, and they are copied, not symlinked.
+- Orca honours `../.worktreeinclude` with **literal paths only** (globs and negation are skipped with a warning). Listed paths must be gitignored, and they are copied, not symlinked.
 - `worktree.sharedDirectories` symlinks gitignored directories on Linux. This is unsuitable for `storage/`.
-- Remote runtimes (`orca serve`, paired with `orca environment add`) keep their repos, worktrees and hooks on the server, which has no access to the client's files. Inference: `orca.yaml` and `.worktreeinclude` apply relative to the remote primary checkout.
+- Remote runtimes (`orca serve`, paired with `orca environment add`) keep their repos, worktrees and hooks on the server, which has no access to the client's files. Inference: `../orca.yaml` and `../.worktreeinclude` apply relative to the remote primary checkout.
 - `scripts.archive` runs on removal (120 s timeout). `orca worktree rm` skips it unless `--run-hooks` is passed.
 - Ordinary Orca terminals set `ORCA_WORKTREE_ID` and `TERM_PROGRAM=Orca`, but **not** `ORCA_ROOT_PATH`. Git-based detection is the robust contract.
 - Orca does no port allocation for local worktrees.

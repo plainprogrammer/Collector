@@ -239,7 +239,7 @@ The six documents follow the existing documents' shape (one-line summary, **Mark
 
 ### Hosted door
 
-Checked against the hosted-door rules ([north star](../../north-star.md)): the spec adds no collector-owned data, so there is nothing to export, no per-account state, no sign-up, email or billing, and no data of a source a hosted instance would have to expose. Cost per account: none (documents, one stylesheet and previews).
+Checked against the hosted-door rules ([north star](../../../../docs/north-star.md)): the spec adds no collector-owned data, so there is nothing to export, no per-account state, no sign-up, email or billing, and no data of a source a hosted instance would have to expose. Cost per account: none (documents, one stylesheet and previews).
 
 ### Documentation
 

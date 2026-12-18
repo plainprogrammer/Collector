@@ -51,7 +51,7 @@ Most untagged versions are not garbage. Ten of those 13 are the per-architecture
 ## Non-Goals
 
 - Deleting tagged versions, including old `sha-*` tags or old releases.
-- Changing how `ci.yml` builds, tags or publishes images.
+- Changing how `app.yml` builds, tags or publishes images.
 - Cleaning up any package other than `ghcr.io/plainprogrammer/collector`.
 - Attestations, provenance or SBOM entries (deferred by ADR 0008).
 - A configurable grace period or schedule beyond the defaults here.
@@ -63,7 +63,7 @@ Most untagged versions are not garbage. Ten of those 13 are the per-architecture
 **Usage context:** an unattended weekly run in GitHub Actions; occasional manual runs from the Actions tab; a local dry run from the development machine.
 **User mental model:** "untagged leftovers disappear after a week; anything with a tag, and anything a tag needs, stays."
 
-**What this touches:** a new workflow under `.github/workflows/`; a new command `bin/ghcr-cleanup` and its logic in `lib/collector/ghcr_cleanup.rb` (`Collector::GhcrCleanup`, autoloaded with `lib/`, so the file loads without side effects; the command `require_relative`s it like `bin/dev-certificate`), with specs under `spec/lib/collector/`; `.dockerignore` and `bin/image-smoke` (keep the new files out of the public image); `docs/releasing.md` (document the cleanup). The publish workflow in `ci.yml` is not changed.
+**What this touches:** a new workflow under `../.github/workflows/`; a new command `bin/ghcr-cleanup` and its logic in `lib/collector/ghcr_cleanup.rb` (`Collector::GhcrCleanup`, autoloaded with `lib/`, so the file loads without side effects; the command `require_relative`s it like `bin/dev-certificate`), with specs under `spec/lib/collector/`; `.dockerignore` and `bin/image-smoke` (keep the new files out of the public image); `docs/releasing.md` (document the cleanup). The publish workflow in `app.yml` is not changed.
 
 ## User Stories
 
@@ -181,11 +181,11 @@ Most untagged versions are not garbage. Ten of those 13 are the per-architecture
 - Have two jobs with exclusive conditions: `dry-run` (`if: github.event_name == 'workflow_dispatch' && inputs.dry_run`, permissions `contents: read`, `packages: read`) and `delete` (`if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)`, permissions `contents: read`, `packages: write`).
 - Pass the token to the command as `GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}` on the step.
 - Leave the post-delete check (AC-2.4) to the command; the workflow adds no check of its own.
-- Use only actions already used in `ci.yml` or published by GitHub.
+- Use only actions already used in `app.yml` or published by GitHub.
 
 **Must not:**
 - Run on pushes or pull requests.
-- Change `ci.yml`.
+- Change `app.yml`.
 
 ### FR-5: Image and docs
 
@@ -197,7 +197,7 @@ Most untagged versions are not garbage. Ten of those 13 are the per-architecture
 
 - **Security:** no third-party code runs with `packages: write` (ADR 0011); the token is never printed, nor included in error messages that echo requests; the workflow token is the credential unless it is refused (Open Questions).
 - **Reliability:** a run is idempotent (AC-1.6); deleting is safe to interrupt, because each orphan unit is untagged and unreferenced and its list goes first, so a partly deleted unit breaks no tag and its remaining children are standalone units for the next run (a 404 on one of them is treated as already deleted).
-- **Testability:** the selection and fail-closed rules are tested without network access (WebMock blocks real HTTP), with fixtures shaped like the live package, including a version with several tags, a child shared with a tagged list, a child shared by two untagged lists of different ages, a child missing from the version list, more than one page of versions, an orphan unit straddling the grace period, a delete answering 404, and a post-delete check that finds a child missing. The workflow's triggers, jobs, conditions and permissions are checked as file-shape specs, as `spec/image_publishing_spec.rb` does for `ci.yml`.
+- **Testability:** the selection and fail-closed rules are tested without network access (WebMock blocks real HTTP), with fixtures shaped like the live package, including a version with several tags, a child shared with a tagged list, a child shared by two untagged lists of different ages, a child missing from the version list, more than one page of versions, an orphan unit straddling the grace period, a delete answering 404, and a post-delete check that finds a child missing. The workflow's triggers, jobs, conditions and permissions are checked as file-shape specs, as `spec/image_publishing_spec.rb` does for `app.yml`.
 - **Performance:** a run fetches one pull token, makes one list request per page, one manifest request per tagged version and per candidate, and one delete per selected version; it finishes within the job's default timeout for a package of a few hundred versions.
 - **Portability:** stdlib only; no new gems.
 

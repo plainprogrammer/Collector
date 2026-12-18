@@ -78,7 +78,7 @@ in seconds; the whole example took 36.55 s (it builds the file and the catalog e
 | File | What it gained or holds | Source |
 |---|---|---|
 | `README.md` ("Back up", "When to back up") | the sentence now also says to keep backups clear of 11:30 in the container's time zone, when the daily price refresh writes the prices database, which a backup's read transaction holds back like the catalog refresh's window | spec 089 decision 8; ADR 0029, Cost |
-| `docs/roadmap.md` (prices lane) | the #365 row ends "Done: [spec 089](specs/089-daily-price-refresh/spec.md)", in the form of #364's row | spec 089; issue #365 |
+| `../docs/roadmap.md` (prices lane) | the #365 row ends "Done: [spec 089](specs/089-daily-price-refresh/spec.md)", in the form of #364's row | spec 089; issue #365 |
 | `CLAUDE.md` (status paragraph) | the prices database now has "a daily refresh that records each price change once (`Prices::Refresh`, `Prices::RefreshJob`, `PriceRefreshRun`, `CurrentPrice`, `PriceChange`; spec 089, #365) and no reader yet (#366 to #369 are still to come)" | spec 089; issue #365 |
 | `docs/specs/README.md` | the spec's row exists (status Approved, plan present); left for `distill-feature` (plan T9.4) | plan T9.4 |
 | `docs/architecture/prices.md`, `docs/architecture/catalog-operations.md` | **Not yet written**: `distill-feature` writes them after the implementation review, from the list in plan T9.6; AC-5.7 stays open for these two until then | plan T9.6; `.claude/rules/documentation.md` |

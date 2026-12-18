@@ -46,7 +46,7 @@ architecture, tags only the git SHA plus `latest`, and needs the registry token 
 **Pros:**
 - Both halves build at native speed in parallel; the QEMU workaround stops mattering in CI.
 - Only Docker's official actions (`setup-buildx-action`, `login-action`, `metadata-action`,
-  `build-push-action`) and a documented pattern; every step is visible in `ci.yml`.
+  `build-push-action`) and a documented pattern; every step is visible in `app.yml`.
 - Pull requests can run the same matrix without pushing.
 
 **Cons:**
@@ -81,7 +81,7 @@ We chose Option B: a matrix job builds `linux/amd64` on `ubuntu-latest` and `lin
 0009. The reason is speed and transparency: native builds avoid the emulation the `Dockerfile` already has to
 work around, and the whole flow is in the repository using Docker's official actions.
 
-The build runs in the existing `ci.yml` after the `ci` job, so an image is only published when `bin/ci` has
+The build runs in the existing `app.yml` after the `ci` job, so an image is only published when `bin/ci` has
 passed on that commit.
 
 ## Consequences

@@ -1,0 +1,779 @@
+Path references (spec 097)
+
+By kind (swept documents)
+  ok                  9783
+  pinned              255
+  pattern             208
+  history             439
+  exempt              437
+  kept                0
+  moved               352
+  moved, with a line  5
+  gone                0
+  ambiguous           0
+  stale KEPT entries  0
+
+By folder
+  app/docs/specs/         ok 7907, pinned 253, pattern 169, history 407, exempt 350, moved 248, moved, with a line 5
+  app/docs/adr/           ok 269, pattern 6, history 11, moved 4
+  app/docs/architecture/  ok 1243, pattern 17, history 4, exempt 87
+  app/.claude/memory/     ok 360, pinned 2, pattern 16, history 17, moved 17
+  docs/roadmap.md         ok 1, moved 81
+  docs/north-star.md      ok 3, moved 2
+
+Exempt documents: 220 references would have been moved (--list prints them)
+
+Outside the sweep (reported, never changed): 153 references in 15 files
+  11  app/CLAUDE.md
+   5  app/README.md
+   1  app/docs/lessons/2026-10-08-rebasing-a-plan-over-build-changes.md
+   1  app/docs/lessons/2026-10-08-untagged-is-not-unused-in-multi-arch-registries.md
+   1  app/docs/lessons/2026-10-14-plan-parallel-workers-by-file-overlap.md
+   1  app/docs/lessons/2026-11-08-a-dirty-lockfile-was-the-wrong-ruby.md
+   1  app/docs/lessons/2026-11-09-orca-setup-shell-has-no-mise.md
+   2  app/docs/lessons/2026-11-10-fake-mise-sandbox-missed-path-order.md
+   2  app/docs/releasing.md
+   2  app/docs/superpowers/specs/2026-11-09-decks-and-locations-issues-design.md
+   1  app/docs/superpowers/specs/2026-11-12-deck-builder-design.md
+   1  app/docs/superpowers/specs/2026-11-13-households-and-hosted-service-design.md
+  30  docs/adr/0034-the-repository-is-a-monorepo-in-place.md
+   1  docs/adr/README.md
+  93  docs/repository-layout.md
+
+Moved (352)
+  app/.claude/memory/MEMORY.md:4: docs/north-star.md -> docs/north-star.md
+  app/.claude/memory/MEMORY.md:4: docs/roadmap.md -> docs/roadmap.md
+  app/.claude/memory/foundation.md:9: docs/north-star.md -> docs/north-star.md
+  app/.claude/memory/foundation.md:9: docs/roadmap.md -> docs/roadmap.md
+  app/.claude/memory/ghcr-and-actions-facts.md:18: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/.claude/memory/no-readme-wording-specs.md:12: orca.yaml -> orca.yaml
+  app/.claude/memory/orca-setup-through-mise.md:8: orca.yaml -> orca.yaml
+  app/.claude/memory/orca-setup-through-mise.md:8: .githooks/post-checkout -> .githooks/post-checkout
+  app/.claude/memory/orca-setup-through-mise.md:10: .ruby-version -> .ruby-version
+  app/.claude/memory/orca-setup-through-mise.md:13: .ruby-version -> .ruby-version
+  app/.claude/memory/orca-setup-through-mise.md:15: .ruby-version -> .ruby-version
+  app/.claude/memory/pr-exists-and-conflicts-check.md:12: .githooks/ -> .githooks
+  app/.claude/memory/precommit-hook-staging.md:17: .githooks/ -> .githooks
+  app/.claude/memory/spec-036-follow-ups.md:8: .github/workflows/advisory-audit.yml -> .github/workflows/advisory-audit.yml
+  app/.claude/memory/steering/roadmap.md:8: docs/north-star.md -> docs/north-star.md
+  app/.claude/memory/steering/roadmap.md:8: docs/roadmap.md -> docs/roadmap.md
+  app/.claude/memory/steering/tech-stack.md:9: .ruby-version -> .ruby-version
+  app/docs/adr/0010-native-multi-architecture-image-builds.md:49: ci.yml -> .github/workflows/app.yml
+  app/docs/adr/0010-native-multi-architecture-image-builds.md:84: ci.yml -> .github/workflows/app.yml
+  app/docs/adr/0033-the-image-moves-to-a-new-package.md:17: ci.yml -> .github/workflows/app.yml
+  app/docs/adr/0033-the-image-moves-to-a-new-package.md:17: .github/workflows/ghcr-cleanup.yml -> .github/workflows/ghcr-cleanup.yml
+  app/docs/specs/003-worktree-environment-setup/research.md:10: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/003-worktree-environment-setup/research.md:11: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/003-worktree-environment-setup/research.md:28: orca.yaml -> orca.yaml
+  app/docs/specs/003-worktree-environment-setup/research.md:28: orca.yaml -> orca.yaml
+  app/docs/specs/003-worktree-environment-setup/research.md:30: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/003-worktree-environment-setup/research.md:32: orca.yaml -> orca.yaml
+  app/docs/specs/003-worktree-environment-setup/research.md:32: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/003-worktree-environment-setup/spec.md:19: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/003-worktree-environment-setup/spec.md:20: orca.yaml -> orca.yaml
+  app/docs/specs/003-worktree-environment-setup/spec.md:20: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/003-worktree-environment-setup/spec.md:163: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/003-worktree-environment-setup/spec.md:169: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/003-worktree-environment-setup/spec.md:222: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/012-ghcr-registry-publishing/prd.md:25: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/012-ghcr-registry-publishing/prd.md:39: .githooks/ -> .githooks
+  app/docs/specs/012-ghcr-registry-publishing/prd.md:39: orca.yaml -> orca.yaml
+  app/docs/specs/012-ghcr-registry-publishing/prd.md:39: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/012-ghcr-registry-publishing/prd.md:81: .githooks/ -> .githooks
+  app/docs/specs/012-ghcr-registry-publishing/prd.md:81: orca.yaml -> orca.yaml
+  app/docs/specs/012-ghcr-registry-publishing/prd.md:81: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/012-ghcr-registry-publishing/prd.md:95: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/012-ghcr-registry-publishing/prd.md:97: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/012-ghcr-registry-publishing/spec.md:29: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/012-ghcr-registry-publishing/spec.md:141: .githooks/ -> .githooks
+  app/docs/specs/012-ghcr-registry-publishing/spec.md:141: orca.yaml -> orca.yaml
+  app/docs/specs/012-ghcr-registry-publishing/spec.md:141: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/012-ghcr-registry-publishing/spec.md:192: .githooks/ -> .githooks
+  app/docs/specs/012-ghcr-registry-publishing/spec.md:192: orca.yaml -> orca.yaml
+  app/docs/specs/012-ghcr-registry-publishing/spec.md:192: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/012-ghcr-registry-publishing/verification.md:137: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/013-ghcr-untagged-cleanup/prd.md:25: .github/workflows/ -> .github/workflows
+  app/docs/specs/013-ghcr-untagged-cleanup/prd.md:27: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/013-ghcr-untagged-cleanup/prd.md:51: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/013-ghcr-untagged-cleanup/spec.md:54: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/013-ghcr-untagged-cleanup/spec.md:66: .github/workflows/ -> .github/workflows
+  app/docs/specs/013-ghcr-untagged-cleanup/spec.md:66: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/013-ghcr-untagged-cleanup/spec.md:184: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/013-ghcr-untagged-cleanup/spec.md:188: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/013-ghcr-untagged-cleanup/spec.md:200: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/013-ghcr-untagged-cleanup/verification.md:192: .github/workflows/ghcr-cleanup.yml -> .github/workflows/ghcr-cleanup.yml
+  app/docs/specs/013-ghcr-untagged-cleanup/verification.md:209: .github/workflows/ghcr-cleanup.yml -> .github/workflows/ghcr-cleanup.yml
+  app/docs/specs/014-active-storage-vips/prd.md:19: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/014-active-storage-vips/spec.md:19: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/014-active-storage-vips/spec.md:58: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/014-active-storage-vips/spec.md:64: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/014-active-storage-vips/spec.md:84: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/014-active-storage-vips/spec.md:97: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/014-active-storage-vips/spec.md:109: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/014-active-storage-vips/spec.md:122: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/014-active-storage-vips/spec.md:148: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/014-active-storage-vips/spec.md:161: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/014-active-storage-vips/verification.md:66: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/014-active-storage-vips/verification.md:162: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/016-scryfall-hosting-terms/research.md:5: ../../roadmap.md#theme-a-data-safety -> docs/roadmap.md
+  app/docs/specs/016-scryfall-hosting-terms/research.md:5: ../../north-star.md#hosted-door-rules -> docs/north-star.md
+  app/docs/specs/016-scryfall-hosting-terms/research.md:108: ../../roadmap.md#decision-log -> docs/roadmap.md
+  app/docs/specs/017-export-format/spec.md:31: ../../north-star.md -> docs/north-star.md
+  app/docs/specs/019-uncropped-card-images/spec.md:106: ../../north-star.md#hosted-door-rules -> docs/north-star.md
+  app/docs/specs/020-readme-introduction/spec.md:39: ../../roadmap.md -> docs/roadmap.md
+  app/docs/specs/020-readme-introduction/spec.md:39: ../../north-star.md -> docs/north-star.md
+  app/docs/specs/020-readme-introduction/spec.md:59: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/020-readme-introduction/spec.md:60: orca.yaml -> orca.yaml
+  app/docs/specs/020-readme-introduction/spec.md:60: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/020-readme-introduction/spec.md:106: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/020-readme-introduction/spec.md:106: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/020-readme-introduction/spec.md:140: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/020-readme-introduction/verification.md:126: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/020-readme-introduction/verification.md:156: .ruby-version -> .ruby-version
+  app/docs/specs/020-readme-introduction/verification.md:158: .githooks/post-checkout -> .githooks/post-checkout
+  app/docs/specs/020-readme-introduction/verification.md:158: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/020-readme-introduction/verification.md:158: orca.yaml -> orca.yaml
+  app/docs/specs/020-readme-introduction/verification.md:160: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/020-readme-introduction/verification.md:160: .github/dependabot.yml -> .github/dependabot.yml
+  app/docs/specs/020-readme-introduction/verification.md:161: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/020-readme-introduction/verification.md:162: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/020-readme-introduction/verification.md:164: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/020-readme-introduction/verification.md:241: orca.yaml -> orca.yaml
+  app/docs/specs/020-readme-introduction/verification.md:309: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/020-readme-introduction/verification.md:384: .ruby-version -> .ruby-version
+  app/docs/specs/020-readme-introduction/verification.md:384: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/020-readme-introduction/verification.md:384: .githooks/ -> .githooks
+  app/docs/specs/020-readme-introduction/verification.md:385: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/020-readme-introduction/verification.md:385: orca.yaml -> orca.yaml
+  app/docs/specs/020-readme-introduction/verification.md:399: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/020-readme-introduction/verification.md:490: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/020-readme-introduction/verification.md:509: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/020-readme-introduction/verification.md:525: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/021-unowned-tile-marker/spec.md:149: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/022-export-collection/spec.md:200: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/022-export-collection/verification.md:89: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/023-signed-out-catalog-browsing/verification.md:138: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/025-import-preview/spec.md:308: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/025-import-preview/verification.md:160: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/026-typed-entry/spec.md:345: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/027-architecture-area-docs/spec.md:232: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/027-architecture-area-docs/verification.md:468: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/027-architecture-area-docs/verification.md:468: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/027-architecture-area-docs/verification.md:468: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/027-architecture-area-docs/verification.md:471: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/028-apply-import/spec.md:308: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/028-apply-import/verification.md:92: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/029-manage-locations/spec.md:30: ../../north-star.md -> docs/north-star.md
+  app/docs/specs/029-manage-locations/spec.md:208: ../../roadmap.md -> docs/roadmap.md
+  app/docs/specs/029-manage-locations/spec.md:513: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/029-manage-locations/verification.md:166: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/030-backup-restore/research.md:82: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/030-backup-restore/spec.md:136: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/030-backup-restore/spec.md:253: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/030-backup-restore/spec.md:279: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/030-backup-restore/spec.md:331: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/030-backup-restore/spec.md:336: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/030-backup-restore/verification.md:58: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/031-upgrade-from-previous-release/plan-review.md:53: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/031-upgrade-from-previous-release/spec.md:64: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/031-upgrade-from-previous-release/spec.md:121: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/031-upgrade-from-previous-release/spec.md:229: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/031-upgrade-from-previous-release/spec.md:314: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/031-upgrade-from-previous-release/spec.md:320: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/031-upgrade-from-previous-release/verification.md:22: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/031-upgrade-from-previous-release/verification.md:62: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/031-upgrade-from-previous-release/verification.md:162: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/031-upgrade-from-previous-release/verification.md:191: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/032-lot-in-a-location/spec.md:27: ../../north-star.md -> docs/north-star.md
+  app/docs/specs/032-lot-in-a-location/spec.md:486: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/032-lot-in-a-location/verification.md:212: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/033-location-on-tiles-and-rows/spec.md:181: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/034-location-in-typed-entry/spec.md:154: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/035-ci-shards/research.md:93: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/035-ci-shards/spec.md:200: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/035-ci-shards/spec.md:276: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/035-ci-shards/spec.md:278: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/035-ci-shards/verification.md:27: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/035-ci-shards/verification.md:120: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/035-ci-shards/verification.md:124: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/035-ci-shards/verification.md:124: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/035-ci-shards/verification.md:133: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/035-ci-shards/verification.md:180: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/036-advisory-response/spec.md:59: ../../north-star.md#hosted-door-rules -> docs/north-star.md
+  app/docs/specs/036-advisory-response/spec.md:73: .github/dependabot.yml -> .github/dependabot.yml
+  app/docs/specs/036-advisory-response/spec.md:74: .github/dependabot.yml -> .github/dependabot.yml
+  app/docs/specs/036-advisory-response/spec.md:89: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/036-advisory-response/spec.md:115: .github/dependabot.yml -> .github/dependabot.yml
+  app/docs/specs/036-advisory-response/spec.md:129: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/036-advisory-response/spec.md:140: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/036-advisory-response/spec.md:174: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/036-advisory-response/spec.md:182: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/036-advisory-response/verification.md:9: .github/dependabot.yml -> .github/dependabot.yml
+  app/docs/specs/036-advisory-response/verification.md:10: .github/workflows/advisory-audit.yml -> .github/workflows/advisory-audit.yml
+  app/docs/specs/036-advisory-response/verification.md:11: .github/workflows/advisory-audit.yml -> .github/workflows/advisory-audit.yml
+  app/docs/specs/037-filter-collection-by-location/spec.md:211: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/037-filter-collection-by-location/spec.md:211: ../../roadmap.md -> docs/roadmap.md
+  app/docs/specs/038-currency-per-account/plan-review.md:22: docs/roadmap.md:144 -> docs/roadmap.md
+  app/docs/specs/038-currency-per-account/spec.md:20: ../../north-star.md -> docs/north-star.md
+  app/docs/specs/038-currency-per-account/spec.md:26: ../../north-star.md -> docs/north-star.md
+  app/docs/specs/038-currency-per-account/spec.md:130: ../../north-star.md -> docs/north-star.md
+  app/docs/specs/038-currency-per-account/spec.md:271: docs/north-star.md -> docs/north-star.md
+  app/docs/specs/038-currency-per-account/spec.md:271: ../../north-star.md -> docs/north-star.md
+  app/docs/specs/038-currency-per-account/spec.md:276: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/040-sitting-into-location/spec.md:194: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/040-sitting-into-location/verification.md:50: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/041-move-many-lots/spec.md:124: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/041-move-many-lots/spec.md:124: ../../roadmap.md -> docs/roadmap.md
+  app/docs/specs/041-move-many-lots/verification.md:70: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/042-sitting-condition/spec.md:214: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/042-sitting-condition/verification.md:97: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/054-adopt-yard/spec.md:162: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/054-adopt-yard/verification.md:55: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/055-rate-limit-retry-now/spec.md:167: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/055-rate-limit-retry-now/verification.md:63: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/055-rate-limit-retry-now/verification.md:94: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/056-yard-comment-ratchet/spec.md:196: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/056-yard-comment-ratchet/verification.md:67: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/057-deck-design-rules/spec.md:276: ../../north-star.md -> docs/north-star.md
+  app/docs/specs/059-bulk-mode-from-location-refusal/spec.md:95: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/059-bulk-mode-from-location-refusal/spec.md:95: ../../roadmap.md -> docs/roadmap.md
+  app/docs/specs/060-deck-components/spec.md:242: ../../north-star.md -> docs/north-star.md
+  app/docs/specs/067-deck-refusal-bulk-mode/spec.md:87: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/067-deck-refusal-bulk-mode/spec.md:87: ../../roadmap.md -> docs/roadmap.md
+  app/docs/specs/070-replace-proxy-with-copy/spec.md:191: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/070-replace-proxy-with-copy/spec.md:277: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/070-replace-proxy-with-copy/verification.md:46: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/070-replace-proxy-with-copy/verification.md:56: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/071-add-to-deck-from-card-page/spec.md:252: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/071-add-to-deck-from-card-page/verification.md:52: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/073-card-page-deck-stats/spec.md:240: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/073-card-page-deck-stats/verification.md:66: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/073-card-page-deck-stats/verification.md:105: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/079-deck-checks/verification.md:106: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/079-deck-checks/verification.md:115: docs/roadmap.md:50 -> docs/roadmap.md
+  app/docs/specs/080-phone-first-scanner-components/spec.md:290: ../../north-star.md -> docs/north-star.md
+  app/docs/specs/083-non-english-printing-prices/research.md:6: ../../roadmap.md#prices-lane -> docs/roadmap.md
+  app/docs/specs/083-non-english-printing-prices/research.md:141: ../../roadmap.md#2026-11-13-prices-on-non-english-printings-research-083 -> docs/roadmap.md
+  app/docs/specs/084-version-and-licence-in-app/spec.md:191: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/084-version-and-licence-in-app/spec.md:226: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/084-version-and-licence-in-app/verification.md:115: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/084-version-and-licence-in-app/verification.md:120: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/085-price-source-contract/spec.md:9: ../../roadmap.md#2026-11-13-prices-on-non-english-printings-research-083 -> docs/roadmap.md
+  app/docs/specs/085-price-source-contract/spec.md:201: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/085-price-source-contract/verification.md:45: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/086-start-refuses-orphan-prices/spec.md:114: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/086-start-refuses-orphan-prices/verification.md:44: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/087-third-party-licences-in-app/spec.md:159: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/089-daily-price-refresh/spec.md:9: ../../roadmap.md#2026-11-13-prices-on-non-english-printings-research-083 -> docs/roadmap.md
+  app/docs/specs/089-daily-price-refresh/spec.md:250: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/089-daily-price-refresh/verification.md:81: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/090-every-user-has-a-household/spec.md:12: ../../roadmap.md -> docs/roadmap.md
+  app/docs/specs/091-licence-check-in-ci/spec.md:143: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/091-licence-check-in-ci/verification.md:25: .github/workflows/ -> .github/workflows
+  app/docs/specs/091-licence-check-in-ci/verification.md:44: .github/ -> .github
+  app/docs/specs/092-rename-to-wyrms-hoard/prd.md:17: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/092-rename-to-wyrms-hoard/prd.md:40: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/092-rename-to-wyrms-hoard/prd.md:40: docs/north-star.md -> docs/north-star.md
+  app/docs/specs/092-rename-to-wyrms-hoard/prd.md:42: .github/ -> .github
+  app/docs/specs/092-rename-to-wyrms-hoard/prd.md:42: .githooks/ -> .githooks
+  app/docs/specs/092-rename-to-wyrms-hoard/prd.md:42: orca.yaml -> orca.yaml
+  app/docs/specs/092-rename-to-wyrms-hoard/spec.md:145: .github/ -> .github
+  app/docs/specs/092-rename-to-wyrms-hoard/spec.md:145: .githooks/ -> .githooks
+  app/docs/specs/092-rename-to-wyrms-hoard/spec.md:145: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/092-rename-to-wyrms-hoard/spec.md:145: orca.yaml -> orca.yaml
+  app/docs/specs/092-rename-to-wyrms-hoard/spec.md:145: .ruby-version -> .ruby-version
+  app/docs/specs/092-rename-to-wyrms-hoard/spec.md:158: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/092-rename-to-wyrms-hoard/spec.md:158: docs/north-star.md -> docs/north-star.md
+  app/docs/specs/092-rename-to-wyrms-hoard/spec.md:173: docs/north-star.md -> docs/north-star.md
+  app/docs/specs/092-rename-to-wyrms-hoard/spec.md:229: docs/north-star.md -> docs/north-star.md
+  app/docs/specs/092-rename-to-wyrms-hoard/spec.md:354: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/092-rename-to-wyrms-hoard/spec.md:373: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/092-rename-to-wyrms-hoard/verification.md:155: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/092-rename-to-wyrms-hoard/verification.md:155: docs/north-star.md -> docs/north-star.md
+  app/docs/specs/093-parallel-local-ci/spec.md:121: .github/workflows/serial.yml -> .github/workflows/serial.yml
+  app/docs/specs/093-parallel-local-ci/spec.md:132: .githooks/post-checkout -> .githooks/post-checkout
+  app/docs/specs/093-parallel-local-ci/spec.md:132: orca.yaml -> orca.yaml
+  app/docs/specs/093-parallel-local-ci/spec.md:180: .github/workflows/ -> .github/workflows
+  app/docs/specs/093-parallel-local-ci/spec.md:192: .github/workflows/serial.yml -> .github/workflows/serial.yml
+  app/docs/specs/093-parallel-local-ci/spec.md:192: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/093-parallel-local-ci/spec.md:204: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/093-parallel-local-ci/verification.md:22: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/README.md:24: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/README.md:35: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/README.md:101: ../roadmap.md#2026-11-13-prices-on-non-english-printings-research-083 -> docs/roadmap.md
+  app/docs/specs/README.md:110: .github/ -> .github
+  app/docs/specs/README.md:110: .githooks/ -> .githooks
+  app/docs/specs/README.md:110: orca.yaml -> orca.yaml
+  app/docs/specs/README.md:110: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/README.md:113: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/README.md:113: .github/ -> .github
+  app/docs/specs/README.md:113: .githooks/ -> .githooks
+  app/docs/specs/README.md:113: orca.yaml -> orca.yaml
+  app/docs/specs/README.md:113: .worktreeinclude -> .worktreeinclude
+  docs/north-star.md:5: ../.claude/memory/foundation.md -> app/.claude/memory/foundation.md
+  docs/north-star.md:41: specs/016-scryfall-hosting-terms/research.md -> app/docs/specs/016-scryfall-hosting-terms/research.md
+  docs/roadmap.md:15: specs/016-scryfall-hosting-terms/research.md -> app/docs/specs/016-scryfall-hosting-terms/research.md
+  docs/roadmap.md:16: export-format/README.md -> app/docs/export-format/README.md
+  docs/roadmap.md:16: adr/0020-export-format.md -> app/docs/adr/0020-export-format.md
+  docs/roadmap.md:16: specs/017-export-format/spec.md -> app/docs/specs/017-export-format/spec.md
+  docs/roadmap.md:17: specs/022-export-collection/spec.md -> app/docs/specs/022-export-collection/spec.md
+  docs/roadmap.md:18: specs/025-import-preview/spec.md -> app/docs/specs/025-import-preview/spec.md
+  docs/roadmap.md:18: adr/0021-export-format-rules-in-the-app.md -> app/docs/adr/0021-export-format-rules-in-the-app.md
+  docs/roadmap.md:19: specs/028-apply-import/spec.md -> app/docs/specs/028-apply-import/spec.md
+  docs/roadmap.md:19: adr/0022-stored-import-upload-retention.md -> app/docs/adr/0022-stored-import-upload-retention.md
+  docs/roadmap.md:20: specs/030-backup-restore/spec.md -> app/docs/specs/030-backup-restore/spec.md
+  docs/roadmap.md:20: adr/0024-backup-with-vacuum-into.md -> app/docs/adr/0024-backup-with-vacuum-into.md
+  docs/roadmap.md:21: specs/031-upgrade-from-previous-release/spec.md -> app/docs/specs/031-upgrade-from-previous-release/spec.md
+  docs/roadmap.md:25: specs/026-typed-entry/spec.md -> app/docs/specs/026-typed-entry/spec.md
+  docs/roadmap.md:29: design-system/README.md -> app/docs/design-system/README.md
+  docs/roadmap.md:31: specs/029-manage-locations/spec.md -> app/docs/specs/029-manage-locations/spec.md
+  docs/roadmap.md:31: adr/0023-locations-make-export-format-version-2.md -> app/docs/adr/0023-locations-make-export-format-version-2.md
+  docs/roadmap.md:32: specs/032-lot-in-a-location/spec.md -> app/docs/specs/032-lot-in-a-location/spec.md
+  docs/roadmap.md:32: adr/0025-a-lots-location-is-part-of-its-identity.md -> app/docs/adr/0025-a-lots-location-is-part-of-its-identity.md
+  docs/roadmap.md:32: adr/0019-lot-as-the-unit-of-ownership.md -> app/docs/adr/0019-lot-as-the-unit-of-ownership.md
+  docs/roadmap.md:32: adr/0023-locations-make-export-format-version-2.md -> app/docs/adr/0023-locations-make-export-format-version-2.md
+  docs/roadmap.md:32: adr/0020-export-format.md -> app/docs/adr/0020-export-format.md
+  docs/roadmap.md:33: specs/033-location-on-tiles-and-rows/spec.md -> app/docs/specs/033-location-on-tiles-and-rows/spec.md
+  docs/roadmap.md:34: specs/037-filter-collection-by-location/spec.md -> app/docs/specs/037-filter-collection-by-location/spec.md
+  docs/roadmap.md:35: specs/041-move-many-lots/spec.md -> app/docs/specs/041-move-many-lots/spec.md
+  docs/roadmap.md:36: superpowers/specs/2026-11-09-decks-and-locations-issues-design.md -> app/docs/superpowers/specs/2026-11-09-decks-and-locations-issues-design.md
+  docs/roadmap.md:39: specs/059-bulk-mode-from-location-refusal/spec.md -> app/docs/specs/059-bulk-mode-from-location-refusal/spec.md
+  docs/roadmap.md:46: specs/071-add-to-deck-from-card-page/spec.md -> app/docs/specs/071-add-to-deck-from-card-page/spec.md
+  docs/roadmap.md:47: specs/069-deck-shape-panel/spec.md -> app/docs/specs/069-deck-shape-panel/spec.md
+  docs/roadmap.md:48: specs/070-replace-proxy-with-copy/spec.md -> app/docs/specs/070-replace-proxy-with-copy/spec.md
+  docs/roadmap.md:49: specs/067-deck-refusal-bulk-mode/spec.md -> app/docs/specs/067-deck-refusal-bulk-mode/spec.md
+  docs/roadmap.md:50: specs/079-deck-checks/spec.md -> app/docs/specs/079-deck-checks/spec.md
+  docs/roadmap.md:51: specs/073-card-page-deck-stats/spec.md -> app/docs/specs/073-card-page-deck-stats/spec.md
+  docs/roadmap.md:52: specs/034-location-in-typed-entry/spec.md -> app/docs/specs/034-location-in-typed-entry/spec.md
+  docs/roadmap.md:54: superpowers/specs/2026-11-12-deck-builder-design.md -> app/docs/superpowers/specs/2026-11-12-deck-builder-design.md
+  docs/roadmap.md:74: superpowers/specs/2026-11-12-scanner-phone-first-design.md -> app/docs/superpowers/specs/2026-11-12-scanner-phone-first-design.md
+  docs/roadmap.md:87: specs/040-sitting-into-location/spec.md -> app/docs/specs/040-sitting-into-location/spec.md
+  docs/roadmap.md:88: specs/042-sitting-condition/spec.md -> app/docs/specs/042-sitting-condition/spec.md
+  docs/roadmap.md:106: superpowers/specs/2026-11-13-price-data-design.md -> app/docs/superpowers/specs/2026-11-13-price-data-design.md
+  docs/roadmap.md:108: specs/083-non-english-printing-prices/research.md -> app/docs/specs/083-non-english-printing-prices/research.md
+  docs/roadmap.md:111: specs/086-start-refuses-orphan-prices/spec.md -> app/docs/specs/086-start-refuses-orphan-prices/spec.md
+  docs/roadmap.md:112: specs/085-price-source-contract/spec.md -> app/docs/specs/085-price-source-contract/spec.md
+  docs/roadmap.md:113: specs/089-daily-price-refresh/spec.md -> app/docs/specs/089-daily-price-refresh/spec.md
+  docs/roadmap.md:124: superpowers/specs/2026-11-13-households-and-hosted-service-design.md -> app/docs/superpowers/specs/2026-11-13-households-and-hosted-service-design.md
+  docs/roadmap.md:127: adr/0017-row-level-tenancy-one-user-per-account.md -> app/docs/adr/0017-row-level-tenancy-one-user-per-account.md
+  docs/roadmap.md:140: superpowers/specs/2026-11-13-households-and-hosted-service-design.md -> app/docs/superpowers/specs/2026-11-13-households-and-hosted-service-design.md
+  docs/roadmap.md:160: specs/018-content-notice-footer/spec.md -> app/docs/specs/018-content-notice-footer/spec.md
+  docs/roadmap.md:161: specs/019-uncropped-card-images/spec.md -> app/docs/specs/019-uncropped-card-images/spec.md
+  docs/roadmap.md:162: specs/023-signed-out-catalog-browsing/spec.md -> app/docs/specs/023-signed-out-catalog-browsing/spec.md
+  docs/roadmap.md:163: bin/image-smoke -> app/bin/image-smoke
+  docs/roadmap.md:169: specs/020-readme-introduction/spec.md -> app/docs/specs/020-readme-introduction/spec.md
+  docs/roadmap.md:170: specs/038-currency-per-account/spec.md -> app/docs/specs/038-currency-per-account/spec.md
+  docs/roadmap.md:171: specs/021-unowned-tile-marker/spec.md -> app/docs/specs/021-unowned-tile-marker/spec.md
+  docs/roadmap.md:174: specs/055-rate-limit-retry-now/spec.md -> app/docs/specs/055-rate-limit-retry-now/spec.md
+  docs/roadmap.md:175: specs/024-refresh-rate-limit-wait/spec.md -> app/docs/specs/024-refresh-rate-limit-wait/spec.md
+  docs/roadmap.md:181: specs/027-architecture-area-docs/spec.md -> app/docs/specs/027-architecture-area-docs/spec.md
+  docs/roadmap.md:182: specs/054-adopt-yard/spec.md -> app/docs/specs/054-adopt-yard/spec.md
+  docs/roadmap.md:182: adr/0027-yard-for-api-documentation.md -> app/docs/adr/0027-yard-for-api-documentation.md
+  docs/roadmap.md:189: bin/ci -> app/bin/ci
+  docs/roadmap.md:190: bin/ci -> app/bin/ci
+  docs/roadmap.md:190: specs/035-ci-shards/research.md -> app/docs/specs/035-ci-shards/research.md
+  docs/roadmap.md:191: bin/ci -> app/bin/ci
+  docs/roadmap.md:191: specs/035-ci-shards/spec.md -> app/docs/specs/035-ci-shards/spec.md
+  docs/roadmap.md:192: specs/036-advisory-response/spec.md -> app/docs/specs/036-advisory-response/spec.md
+  docs/roadmap.md:194: specs/091-licence-check-in-ci/spec.md -> app/docs/specs/091-licence-check-in-ci/spec.md
+  docs/roadmap.md:194: bin/ci -> app/bin/ci
+  docs/roadmap.md:194: config/licence_policy.yml -> app/config/licence_policy.yml
+  docs/roadmap.md:195: specs/039-art-index-missing-file/spec.md -> app/docs/specs/039-art-index-missing-file/spec.md
+  docs/roadmap.md:196: bin/image-smoke -> app/bin/image-smoke
+  docs/roadmap.md:196: specs/084-version-and-licence-in-app/spec.md -> app/docs/specs/084-version-and-licence-in-app/spec.md
+  docs/roadmap.md:197: specs/087-third-party-licences-in-app/spec.md -> app/docs/specs/087-third-party-licences-in-app/spec.md
+  docs/roadmap.md:198: bin/ci -> app/bin/ci
+  docs/roadmap.md:198: bin/ci -> app/bin/ci
+  docs/roadmap.md:198: specs/093-parallel-local-ci/spec.md -> app/docs/specs/093-parallel-local-ci/spec.md
+  docs/roadmap.md:261: specs/017-export-format/spec.md -> app/docs/specs/017-export-format/spec.md
+  docs/roadmap.md:261: adr/0020-export-format.md -> app/docs/adr/0020-export-format.md
+  docs/roadmap.md:267: specs/021-unowned-tile-marker/spec.md -> app/docs/specs/021-unowned-tile-marker/spec.md
+  docs/roadmap.md:273: specs/029-manage-locations/spec.md -> app/docs/specs/029-manage-locations/spec.md
+  docs/roadmap.md:273: adr/0023-locations-make-export-format-version-2.md -> app/docs/adr/0023-locations-make-export-format-version-2.md
+  docs/roadmap.md:279: superpowers/specs/2026-11-13-price-data-design.md -> app/docs/superpowers/specs/2026-11-13-price-data-design.md
+  docs/roadmap.md:290: specs/083-non-english-printing-prices/research.md -> app/docs/specs/083-non-english-printing-prices/research.md
+  docs/roadmap.md:296: superpowers/specs/2026-11-13-households-and-hosted-service-design.md -> app/docs/superpowers/specs/2026-11-13-households-and-hosted-service-design.md
+
+Moved, with a line (5)
+  app/docs/specs/031-upgrade-from-previous-release/verification.md:153: ci.yml:136-138 -> .github/workflows/app.yml
+  app/docs/specs/031-upgrade-from-previous-release/verification.md:153: ci.yml:137 -> .github/workflows/app.yml
+  app/docs/specs/084-version-and-licence-in-app/verification.md:126: ci.yml:206 -> .github/workflows/app.yml
+  app/docs/specs/084-version-and-licence-in-app/verification.md:126: ci.yml:160-163 -> .github/workflows/app.yml
+  app/docs/specs/084-version-and-licence-in-app/verification.md:126: ci.yml:202-205 -> .github/workflows/app.yml
+
+Exempt documents' references that would have been moved (220)
+  app/docs/architecture/release-and-deploy.md:7: .github/ -> .github
+  app/docs/architecture/release-and-deploy.md:7: .githooks/ -> .githooks
+  app/docs/architecture/release-and-deploy.md:7: .ruby-version -> .ruby-version
+  app/docs/architecture/release-and-deploy.md:7: orca.yaml -> orca.yaml
+  app/docs/architecture/release-and-deploy.md:7: .worktreeinclude -> .worktreeinclude
+  app/docs/architecture/release-and-deploy.md:7: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/architecture/release-and-deploy.md:7: docs/adr/0034-the-repository-is-a-monorepo-in-place.md -> docs/adr/0034-the-repository-is-a-monorepo-in-place.md
+  app/docs/architecture/release-and-deploy.md:12: ci.yml -> .github/workflows/app.yml
+  app/docs/architecture/release-and-deploy.md:12: .github/dependabot.yml -> .github/dependabot.yml
+  app/docs/architecture/release-and-deploy.md:12: .github/workflows/advisory-audit.yml -> .github/workflows/advisory-audit.yml
+  app/docs/architecture/release-and-deploy.md:12: .github/workflows/serial.yml -> .github/workflows/serial.yml
+  app/docs/architecture/release-and-deploy.md:15: .github/workflows/ghcr-cleanup.yml -> .github/workflows/ghcr-cleanup.yml
+  app/docs/architecture/release-and-deploy.md:22: docs/adr/0034-the-repository-is-a-monorepo-in-place.md -> docs/adr/0034-the-repository-is-a-monorepo-in-place.md
+  app/docs/architecture/release-and-deploy.md:62: .github/ -> .github
+  app/docs/architecture/release-and-deploy.md:62: .githooks/ -> .githooks
+  app/docs/architecture/release-and-deploy.md:62: orca.yaml -> orca.yaml
+  app/docs/architecture/release-and-deploy.md:62: .worktreeinclude -> .worktreeinclude
+  app/docs/architecture/release-and-deploy.md:67: .githooks/post-checkout -> .githooks/post-checkout
+  app/docs/architecture/release-and-deploy.md:67: orca.yaml -> orca.yaml
+  app/docs/architecture/release-and-deploy.md:72: .github/workflows/serial.yml -> .github/workflows/serial.yml
+  app/docs/architecture/release-and-deploy.md:72: .github/workflows/serial.yml -> .github/workflows/serial.yml
+  app/docs/architecture/release-and-deploy.md:78: .ruby-version -> .ruby-version
+  app/docs/architecture/release-and-deploy.md:78: orca.yaml -> orca.yaml
+  app/docs/architecture/release-and-deploy.md:78: .worktreeinclude -> .worktreeinclude
+  app/docs/architecture/release-and-deploy.md:78: .github/dependabot.yml -> .github/dependabot.yml
+  app/docs/architecture/release-and-deploy.md:78: docs/north-star.md -> docs/north-star.md
+  app/docs/architecture/release-and-deploy.md:78: docs/roadmap.md -> docs/roadmap.md
+  app/docs/architecture/release-and-deploy.md:78: .ruby-version -> .ruby-version
+  app/docs/architecture/release-and-deploy.md:80: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/architecture/release-and-deploy.md:81: .ruby-version -> .ruby-version
+  app/docs/architecture/release-and-deploy.md:86: .github/dependabot.yml -> .github/dependabot.yml
+  app/docs/architecture/release-and-deploy.md:88: .github/workflows/advisory-audit.yml -> .github/workflows/advisory-audit.yml
+  app/docs/architecture/release-and-deploy.md:98: .githooks/ -> .githooks
+  app/docs/architecture/release-and-deploy.md:98: orca.yaml -> orca.yaml
+  app/docs/architecture/release-and-deploy.md:98: .worktreeinclude -> .worktreeinclude
+  app/docs/architecture/release-and-deploy.md:142: .github/workflows/ghcr-cleanup.yml -> .github/workflows/ghcr-cleanup.yml
+  app/docs/architecture/release-and-deploy.md:238: .ruby-version -> .ruby-version
+  app/docs/architecture/release-and-deploy.md:238: orca.yaml -> orca.yaml
+  app/docs/architecture/release-and-deploy.md:238: .worktreeinclude -> .worktreeinclude
+  app/docs/architecture/release-and-deploy.md:238: .github/dependabot.yml -> .github/dependabot.yml
+  app/docs/architecture/release-and-deploy.md:238: docs/north-star.md -> docs/north-star.md
+  app/docs/architecture/release-and-deploy.md:238: docs/roadmap.md -> docs/roadmap.md
+  app/docs/architecture/release-and-deploy.md:251: .github/workflows/serial.yml -> .github/workflows/serial.yml
+  app/docs/architecture/release-and-deploy.md:268: .github/workflows/ghcr-cleanup.yml:8 -> .github/workflows/ghcr-cleanup.yml
+  app/docs/architecture/release-and-deploy.md:269: .github/workflows/advisory-audit.yml:8 -> .github/workflows/advisory-audit.yml
+  app/docs/architecture/release-and-deploy.md:270: .github/workflows/advisory-audit.yml:17 -> .github/workflows/advisory-audit.yml
+  app/docs/architecture/release-and-deploy.md:296: .ruby-version -> .ruby-version
+  app/docs/architecture/release-and-deploy.md:296: .githooks/post-checkout -> .githooks/post-checkout
+  app/docs/architecture/release-and-deploy.md:296: .worktreeinclude -> .worktreeinclude
+  app/docs/architecture/release-and-deploy.md:355: docs/adr/0034-the-repository-is-a-monorepo-in-place.md -> docs/adr/0034-the-repository-is-a-monorepo-in-place.md
+  app/docs/architecture/release-and-deploy.md:355: .ruby-version -> .ruby-version
+  app/docs/specs/095-move-app-into-app/spec.md:22: docs/north-star.md -> docs/north-star.md
+  app/docs/specs/095-move-app-into-app/spec.md:22: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/095-move-app-into-app/spec.md:24: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/095-move-app-into-app/spec.md:28: orca.yaml -> orca.yaml
+  app/docs/specs/095-move-app-into-app/spec.md:56: .ruby-version -> .ruby-version
+  app/docs/specs/095-move-app-into-app/spec.md:56: .github/ -> .github
+  app/docs/specs/095-move-app-into-app/spec.md:56: .githooks/ -> .githooks
+  app/docs/specs/095-move-app-into-app/spec.md:56: orca.yaml -> orca.yaml
+  app/docs/specs/095-move-app-into-app/spec.md:56: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/spec.md:56: docs/north-star.md -> docs/north-star.md
+  app/docs/specs/095-move-app-into-app/spec.md:56: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/095-move-app-into-app/spec.md:56: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/095-move-app-into-app/spec.md:56: docs/adr/0034-the-repository-is-a-monorepo-in-place.md -> docs/adr/0034-the-repository-is-a-monorepo-in-place.md
+  app/docs/specs/095-move-app-into-app/spec.md:64: .ruby-version -> .ruby-version
+  app/docs/specs/095-move-app-into-app/spec.md:64: .github/ -> .github
+  app/docs/specs/095-move-app-into-app/spec.md:64: .githooks/ -> .githooks
+  app/docs/specs/095-move-app-into-app/spec.md:64: orca.yaml -> orca.yaml
+  app/docs/specs/095-move-app-into-app/spec.md:64: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/spec.md:72: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/095-move-app-into-app/spec.md:80: orca.yaml -> orca.yaml
+  app/docs/specs/095-move-app-into-app/spec.md:82: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/spec.md:82: .githooks/post-checkout -> .githooks/post-checkout
+  app/docs/specs/095-move-app-into-app/spec.md:88: .ruby-version -> .ruby-version
+  app/docs/specs/095-move-app-into-app/spec.md:92: .ruby-version -> .ruby-version
+  app/docs/specs/095-move-app-into-app/spec.md:93: .ruby-version -> .ruby-version
+  app/docs/specs/095-move-app-into-app/spec.md:94: .ruby-version -> .ruby-version
+  app/docs/specs/095-move-app-into-app/spec.md:95: .ruby-version -> .ruby-version
+  app/docs/specs/095-move-app-into-app/spec.md:100: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/095-move-app-into-app/spec.md:100: .ruby-version -> .ruby-version
+  app/docs/specs/095-move-app-into-app/spec.md:101: .ruby-version -> .ruby-version
+  app/docs/specs/095-move-app-into-app/spec.md:101: orca.yaml -> orca.yaml
+  app/docs/specs/095-move-app-into-app/spec.md:101: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/spec.md:101: .github/dependabot.yml -> .github/dependabot.yml
+  app/docs/specs/095-move-app-into-app/spec.md:101: docs/north-star.md -> docs/north-star.md
+  app/docs/specs/095-move-app-into-app/spec.md:101: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/095-move-app-into-app/spec.md:101: .ruby-version -> .ruby-version
+  app/docs/specs/095-move-app-into-app/spec.md:102: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/095-move-app-into-app/spec.md:114: orca.yaml -> orca.yaml
+  app/docs/specs/095-move-app-into-app/spec.md:115: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/spec.md:116: .githooks/post-checkout -> .githooks/post-checkout
+  app/docs/specs/095-move-app-into-app/spec.md:117: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/spec.md:135: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/095-move-app-into-app/spec.md:136: .github/ -> .github
+  app/docs/specs/095-move-app-into-app/spec.md:136: .githooks/ -> .githooks
+  app/docs/specs/095-move-app-into-app/spec.md:136: orca.yaml -> orca.yaml
+  app/docs/specs/095-move-app-into-app/spec.md:136: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/spec.md:151: docs/north-star.md -> docs/north-star.md
+  app/docs/specs/095-move-app-into-app/spec.md:151: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/095-move-app-into-app/spec.md:155: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/095-move-app-into-app/spec.md:155: .ruby-version -> .ruby-version
+  app/docs/specs/095-move-app-into-app/spec.md:168: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/spec.md:175: .ruby-version -> .ruby-version
+  app/docs/specs/095-move-app-into-app/spec.md:179: orca.yaml -> orca.yaml
+  app/docs/specs/095-move-app-into-app/spec.md:179: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/spec.md:179: .githooks/post-checkout -> .githooks/post-checkout
+  app/docs/specs/095-move-app-into-app/spec.md:185: .github/ -> .github
+  app/docs/specs/095-move-app-into-app/spec.md:185: .githooks/ -> .githooks
+  app/docs/specs/095-move-app-into-app/spec.md:185: orca.yaml -> orca.yaml
+  app/docs/specs/095-move-app-into-app/spec.md:185: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/spec.md:185: .githooks/post-checkout -> .githooks/post-checkout
+  app/docs/specs/095-move-app-into-app/spec.md:219: .ruby-version -> .ruby-version
+  app/docs/specs/095-move-app-into-app/spec.md:222: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/095-move-app-into-app/spec.md:224: .github/dependabot.yml -> .github/dependabot.yml
+  app/docs/specs/095-move-app-into-app/spec.md:231: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/spec.md:246: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/095-move-app-into-app/spec.md:247: .githooks/post-checkout -> .githooks/post-checkout
+  app/docs/specs/095-move-app-into-app/spec.md:247: orca.yaml -> orca.yaml
+  app/docs/specs/095-move-app-into-app/spec.md:247: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/spec.md:251: .githooks/post-checkout -> .githooks/post-checkout
+  app/docs/specs/095-move-app-into-app/spec.md:251: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/095-move-app-into-app/spec.md:258: .ruby-version -> .ruby-version
+  app/docs/specs/095-move-app-into-app/spec.md:292: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/095-move-app-into-app/spec.md:314: .ruby-version -> .ruby-version
+  app/docs/specs/095-move-app-into-app/spec.md:343: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/spec.md:343: .githooks/post-checkout -> .githooks/post-checkout
+  app/docs/specs/095-move-app-into-app/spec.md:345: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/095-move-app-into-app/spec.md:346: .github/ -> .github
+  app/docs/specs/095-move-app-into-app/spec.md:346: .githooks/ -> .githooks
+  app/docs/specs/095-move-app-into-app/spec.md:346: orca.yaml -> orca.yaml
+  app/docs/specs/095-move-app-into-app/spec.md:346: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/spec.md:350: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/095-move-app-into-app/spec.md:357: orca.yaml -> orca.yaml
+  app/docs/specs/095-move-app-into-app/spec.md:357: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/verification.md:9: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/verification.md:9: .githooks/post-checkout -> .githooks/post-checkout
+  app/docs/specs/095-move-app-into-app/verification.md:12: .github/ -> .github
+  app/docs/specs/095-move-app-into-app/verification.md:12: .githooks/ -> .githooks
+  app/docs/specs/095-move-app-into-app/verification.md:12: orca.yaml -> orca.yaml
+  app/docs/specs/095-move-app-into-app/verification.md:12: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/verification.md:18: orca.yaml -> orca.yaml
+  app/docs/specs/095-move-app-into-app/verification.md:18: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/verification.md:19: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/095-move-app-into-app/verification.md:24: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/verification.md:38: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/095-move-app-into-app/verification.md:59: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/095-move-app-into-app/verification.md:66: .githooks -> .githooks
+  app/docs/specs/095-move-app-into-app/verification.md:66: .github -> .github
+  app/docs/specs/095-move-app-into-app/verification.md:66: .ruby-version -> .ruby-version
+  app/docs/specs/095-move-app-into-app/verification.md:66: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/verification.md:66: orca.yaml -> orca.yaml
+  app/docs/specs/095-move-app-into-app/verification.md:66: docs/north-star.md -> docs/north-star.md
+  app/docs/specs/095-move-app-into-app/verification.md:66: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/095-move-app-into-app/verification.md:66: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/095-move-app-into-app/verification.md:85: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/095-move-app-into-app/verification.md:88: .github/ -> .github
+  app/docs/specs/095-move-app-into-app/verification.md:88: .githooks/ -> .githooks
+  app/docs/specs/095-move-app-into-app/verification.md:93: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/verification.md:93: orca.yaml -> orca.yaml
+  app/docs/specs/095-move-app-into-app/verification.md:93: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/095-move-app-into-app/verification.md:99: orca.yaml -> orca.yaml
+  app/docs/specs/095-move-app-into-app/verification.md:108: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/097-path-references/plan.md:44: docs/north-star.md -> docs/north-star.md
+  app/docs/specs/097-path-references/plan.md:44: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/097-path-references/plan.md:44: orca.yaml -> orca.yaml
+  app/docs/specs/097-path-references/plan.md:44: .github/ -> .github
+  app/docs/specs/097-path-references/plan.md:47: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/097-path-references/plan.md:74: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/097-path-references/plan.md:83: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/097-path-references/plan.md:87: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/097-path-references/plan.md:104: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/plan.md:104: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/plan.md:110: orca.yaml -> orca.yaml
+  app/docs/specs/097-path-references/plan.md:111: ci.yml:136-140 -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/plan.md:111: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/plan.md:128: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/plan.md:132: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/plan.md:132: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/plan.md:135: orca.yaml -> orca.yaml
+  app/docs/specs/097-path-references/plan.md:138: ci.yml:136 -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/plan.md:170: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/097-path-references/plan.md:188: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/plan.md:195: orca.yaml -> orca.yaml
+  app/docs/specs/097-path-references/plan.md:195: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/plan.md:224: ci.yml:137 -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/plan.md:224: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/plan.md:240: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/097-path-references/plan.md:240: docs/north-star.md -> docs/north-star.md
+  app/docs/specs/097-path-references/plan.md:299: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/plan.md:343: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/plan.md:343: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/spec.md:24: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/097-path-references/spec.md:24: docs/north-star.md -> docs/north-star.md
+  app/docs/specs/097-path-references/spec.md:24: .github/ -> .github
+  app/docs/specs/097-path-references/spec.md:24: .githooks/ -> .githooks
+  app/docs/specs/097-path-references/spec.md:24: orca.yaml -> orca.yaml
+  app/docs/specs/097-path-references/spec.md:24: .ruby-version -> .ruby-version
+  app/docs/specs/097-path-references/spec.md:24: .worktreeinclude -> .worktreeinclude
+  app/docs/specs/097-path-references/spec.md:24: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/spec.md:32: docs/roadmap.md -> docs/roadmap.md
+  app/docs/specs/097-path-references/spec.md:32: docs/north-star.md -> docs/north-star.md
+  app/docs/specs/097-path-references/spec.md:34: docs/repository-layout.md -> docs/repository-layout.md
+  app/docs/specs/097-path-references/spec.md:36: .ruby-version -> .ruby-version
+  app/docs/specs/097-path-references/spec.md:36: orca.yaml -> orca.yaml
+  app/docs/specs/097-path-references/spec.md:36: ci.yml:136 -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/spec.md:36: orca.yaml -> orca.yaml
+  app/docs/specs/097-path-references/spec.md:43: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/spec.md:67: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/spec.md:67: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/spec.md:68: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/spec.md:71: ci.yml:136 -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/spec.md:80: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/spec.md:88: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/spec.md:88: ci.yml:137 -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/spec.md:88: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/spec.md:102: .github/workflows/ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/spec.md:102: ci.yml -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/spec.md:105: orca.yaml -> orca.yaml
+  app/docs/specs/097-path-references/spec.md:108: ci.yml:136 -> .github/workflows/app.yml
+  app/docs/specs/097-path-references/spec.md:157: docs/repository-layout.md -> docs/repository-layout.md
+
+Outside the sweep: references (153)
+  app/CLAUDE.md:19: moved: .worktreeinclude -> .worktreeinclude
+  app/CLAUDE.md:19: moved: .githooks/ -> .githooks
+  app/CLAUDE.md:37: moved: orca.yaml -> orca.yaml
+  app/CLAUDE.md:37: moved: .githooks/post-checkout -> .githooks/post-checkout
+  app/CLAUDE.md:37: moved: .githooks/ -> .githooks
+  app/CLAUDE.md:37: moved: orca.yaml -> orca.yaml
+  app/CLAUDE.md:37: moved: .worktreeinclude -> .worktreeinclude
+  app/CLAUDE.md:37: moved: orca.yaml -> orca.yaml
+  app/CLAUDE.md:37: moved: orca.yaml -> orca.yaml
+  app/CLAUDE.md:37: moved: .worktreeinclude -> .worktreeinclude
+  app/CLAUDE.md:62: moved: .ruby-version -> .ruby-version
+  app/README.md:18: moved: .ruby-version -> .ruby-version
+  app/README.md:46: moved: .githooks/ -> .githooks
+  app/README.md:49: moved: orca.yaml -> orca.yaml
+  app/README.md:57: moved: .worktreeinclude -> .worktreeinclude
+  app/README.md:84: moved: .worktreeinclude -> .worktreeinclude
+  app/docs/lessons/2026-10-08-rebasing-a-plan-over-build-changes.md:24: moved: .github/workflows -> .github/workflows
+  app/docs/lessons/2026-10-08-untagged-is-not-unused-in-multi-arch-registries.md:16: moved: ci.yml -> .github/workflows/app.yml
+  app/docs/lessons/2026-10-14-plan-parallel-workers-by-file-overlap.md:18: moved: docs/roadmap.md -> docs/roadmap.md
+  app/docs/lessons/2026-11-08-a-dirty-lockfile-was-the-wrong-ruby.md:22: moved: orca.yaml -> orca.yaml
+  app/docs/lessons/2026-11-09-orca-setup-shell-has-no-mise.md:11: moved: orca.yaml -> orca.yaml
+  app/docs/lessons/2026-11-10-fake-mise-sandbox-missed-path-order.md:11: moved: .ruby-version -> .ruby-version
+  app/docs/lessons/2026-11-10-fake-mise-sandbox-missed-path-order.md:19: moved: .ruby-version -> .ruby-version
+  app/docs/releasing.md:5: moved: ci.yml -> .github/workflows/app.yml
+  app/docs/releasing.md:203: moved: .github/workflows/ghcr-cleanup.yml -> .github/workflows/ghcr-cleanup.yml
+  app/docs/superpowers/specs/2026-11-09-decks-and-locations-issues-design.md:89: moved: docs/roadmap.md -> docs/roadmap.md
+  app/docs/superpowers/specs/2026-11-09-decks-and-locations-issues-design.md:197: moved: docs/roadmap.md -> docs/roadmap.md
+  app/docs/superpowers/specs/2026-11-12-deck-builder-design.md:169: moved: docs/roadmap.md -> docs/roadmap.md
+  app/docs/superpowers/specs/2026-11-13-households-and-hosted-service-design.md:4: moved: ../../north-star.md -> docs/north-star.md
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:1: ambiguous: app/
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:5: ambiguous: docs/adr/
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:12: moved: CLAUDE.md -> app/CLAUDE.md
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:18: moved: CLAUDE.md -> app/CLAUDE.md
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:24: ambiguous: app/
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:25: moved: Dockerfile -> app/Dockerfile
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:25: moved: .dockerignore -> app/.dockerignore
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:25: moved: Gemfile -> app/Gemfile
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:32: ambiguous: app/
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:32: ambiguous: app/
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:33: ambiguous: .gitignore
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:33: moved: .dockerignore -> app/.dockerignore
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:33: ambiguous: .gitignore
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:33: moved: .dockerignore -> app/.dockerignore
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:34: ambiguous: .gitignore
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:34: moved: .dockerignore -> app/.dockerignore
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:35: ambiguous: app/
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:36: ambiguous: docs/
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:36: ambiguous: docs/adr/
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:36: ambiguous: docs/adr/
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:37: ambiguous: app/
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:38: ambiguous: docs/adr/README.md
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:42: ambiguous: app/
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:47: ambiguous: app/
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:48: ambiguous: docs/adr/README.md
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:50: moved: Dockerfile -> app/Dockerfile
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:51: ambiguous: LICENSE
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:53: moved: storage/ -> app/storage
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:53: moved: log/ -> app/log
+  docs/adr/0034-the-repository-is-a-monorepo-in-place.md:55: ambiguous: app/
+  docs/adr/README.md:15: ambiguous: app/
+  docs/repository-layout.md:7: ambiguous: app/
+  docs/repository-layout.md:11: ambiguous: app/
+  docs/repository-layout.md:16: moved: .claude/memory/ -> app/.claude/memory
+  docs/repository-layout.md:16: ambiguous: app/
+  docs/repository-layout.md:51: moved: CLAUDE.md -> app/CLAUDE.md
+  docs/repository-layout.md:52: moved: README.md -> app/README.md
+  docs/repository-layout.md:53: ambiguous: LICENSE
+  docs/repository-layout.md:56: ambiguous: .gitignore
+  docs/repository-layout.md:57: moved: .dockerignore -> app/.dockerignore
+  docs/repository-layout.md:59: ambiguous: app/
+  docs/repository-layout.md:60: ambiguous: app/
+  docs/repository-layout.md:61: ambiguous: docs/
+  docs/repository-layout.md:67: ambiguous: app/
+  docs/repository-layout.md:72: ambiguous: app/
+  docs/repository-layout.md:73: ambiguous: app/
+  docs/repository-layout.md:74: ambiguous: app/
+  docs/repository-layout.md:77: ambiguous: app/
+  docs/repository-layout.md:78: moved: CLAUDE.md -> app/CLAUDE.md
+  docs/repository-layout.md:78: moved: README.md -> app/README.md
+  docs/repository-layout.md:78: moved: Gemfile -> app/Gemfile
+  docs/repository-layout.md:78: moved: Gemfile.lock -> app/Gemfile.lock
+  docs/repository-layout.md:78: moved: Rakefile -> app/Rakefile
+  docs/repository-layout.md:78: moved: config.ru -> app/config.ru
+  docs/repository-layout.md:79: moved: Dockerfile -> app/Dockerfile
+  docs/repository-layout.md:79: moved: compose.yaml -> app/compose.yaml
+  docs/repository-layout.md:79: moved: .dockerignore -> app/.dockerignore
+  docs/repository-layout.md:79: moved: .kamal/ -> app/.kamal
+  docs/repository-layout.md:79: moved: config/deploy.yml -> app/config/deploy.yml
+  docs/repository-layout.md:80: moved: .claude/ -> app/.claude
+  docs/repository-layout.md:81: ambiguous: app/
+  docs/repository-layout.md:81: moved: config/ -> app/config
+  docs/repository-layout.md:81: moved: db/ -> app/db
+  docs/repository-layout.md:81: moved: lib/ -> app/lib
+  docs/repository-layout.md:81: moved: public/ -> app/public
+  docs/repository-layout.md:81: moved: spec/ -> app/spec
+  docs/repository-layout.md:81: moved: vendor/ -> app/vendor
+  docs/repository-layout.md:82: moved: bin/ -> app/bin
+  docs/repository-layout.md:82: moved: script/ -> app/script
+  docs/repository-layout.md:83: moved: spikes/card_scanner/ -> app/spikes/card_scanner
+  docs/repository-layout.md:84: ambiguous: .gitignore
+  docs/repository-layout.md:84: ambiguous: app/
+  docs/repository-layout.md:85: moved: .rubocop.yml -> app/.rubocop.yml
+  docs/repository-layout.md:85: moved: .rspec -> app/.rspec
+  docs/repository-layout.md:85: moved: .yardopts -> app/.yardopts
+  docs/repository-layout.md:85: moved: .gitattributes -> app/.gitattributes
+  docs/repository-layout.md:86: ambiguous: docs/
+  docs/repository-layout.md:95: moved: .claude/ -> app/.claude
+  docs/repository-layout.md:95: ambiguous: app/
+  docs/repository-layout.md:95: ambiguous: app/
+  docs/repository-layout.md:95: moved: CLAUDE.md -> app/CLAUDE.md
+  docs/repository-layout.md:101: moved: Dockerfile -> app/Dockerfile
+  docs/repository-layout.md:101: ambiguous: app/
+  docs/repository-layout.md:104: ambiguous: docs/
+  docs/repository-layout.md:106: ambiguous: .gitignore
+  docs/repository-layout.md:106: moved: .dockerignore -> app/.dockerignore
+  docs/repository-layout.md:112: ambiguous: app/
+  docs/repository-layout.md:112: moved: Dockerfile -> app/Dockerfile
+  docs/repository-layout.md:112: moved: Gemfile.lock -> app/Gemfile.lock
+  docs/repository-layout.md:113: ambiguous: app/
+  docs/repository-layout.md:120: ambiguous: docs/
+  docs/repository-layout.md:121: ambiguous: docs/adr/
+  docs/repository-layout.md:121: ambiguous: docs/adr/README.md
+  docs/repository-layout.md:127: ambiguous: docs/adr/
+  docs/repository-layout.md:127: ambiguous: docs/adr/
+  docs/repository-layout.md:131: moved: CLAUDE.md -> app/CLAUDE.md
+  docs/repository-layout.md:137: ambiguous: .gitignore
+  docs/repository-layout.md:137: ambiguous: .gitignore
+  docs/repository-layout.md:141: ambiguous: app/
+  docs/repository-layout.md:141: moved: .dockerignore -> app/.dockerignore
+  docs/repository-layout.md:146: moved: ci.yml -> .github/workflows/app.yml
+  docs/repository-layout.md:146: ambiguous: LICENSE
+  docs/repository-layout.md:146: ambiguous: .gitignore
+  docs/repository-layout.md:146: ambiguous: app/
+  docs/repository-layout.md:150: moved: bin/ci -> app/bin/ci
+  docs/repository-layout.md:150: moved: bin/ci -> app/bin/ci
+  docs/repository-layout.md:158: ambiguous: app/
+  docs/repository-layout.md:162: moved: Dockerfile -> app/Dockerfile
+  docs/repository-layout.md:166: ambiguous: LICENSE
+  docs/repository-layout.md:166: ambiguous: app/
+  docs/repository-layout.md:166: ambiguous: LICENSE
+  docs/repository-layout.md:166: moved: bin/image-smoke -> app/bin/image-smoke
+  docs/repository-layout.md:170: ambiguous: app/
+  docs/repository-layout.md:174: moved: storage/ -> app/storage
+  docs/repository-layout.md:175: moved: bin/fetch-ocr-engine -> app/bin/fetch-ocr-engine
+  docs/repository-layout.md:176: moved: log/ -> app/log
+  docs/repository-layout.md:179: ambiguous: app/
+  docs/repository-layout.md:181: moved: bin/setup -> app/bin/setup
+  docs/repository-layout.md:181: ambiguous: app/
+  docs/repository-layout.md:181: moved: README.md -> app/README.md
+  docs/repository-layout.md:187: moved: Dockerfile -> app/Dockerfile
+  docs/repository-layout.md:190: moved: script/yard/links.rb -> app/script/yard/links.rb
+  docs/repository-layout.md:191: ambiguous: app/
+  docs/repository-layout.md:191: moved: bin/setup -> app/bin/setup

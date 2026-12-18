@@ -123,7 +123,7 @@ The paragraph (README lines 3 to 10), unchanged since `28e5bb5`:
 - Word count of the rendered text (link text, not addresses): 97, one paragraph (limit 130).
 - Search for "not built" and "public", case-insensitive: no match. No sentence says accounts, collections, catalog
   search, the scanner or the admin pages are missing.
-- "pre-1.0": 1 occurrence. Link to `docs/roadmap.md`: 1; the file exists.
+- "pre-1.0": 1 occurrence. Link to `../docs/roadmap.md`: 1; the file exists.
 - Roadmap candidates named: none. The roadmap's open items (export and import, typed entry, locations, scanner bulk
   entry, comics, and housekeeping #34, #35, #59, #19, #21, #31, #60, #61, #62, #63, #64) were read against the
   paragraph; it names none of them.
@@ -153,15 +153,15 @@ as true); "Left stale" is the one claim left by ruling (R3). True claims are not
 | Section | Claims | Claims checked | Checked against | True | Not refuted | Corrected | Left stale | Not checkable | Off-limits |
 |---|---|---|---|---|---|---|---|---|---|
 | Text before the first `##` (the "Built with" paragraph; the introduction was rewritten and checked in Phase 1, see above) | 8 | 8 | `Gemfile`, `Gemfile.lock`, `config/importmap.rb`, `config/database.yml`, `config/cable.yml`, `config/cache.yml`, `config/queue.yml`, `config/environments/{development,production,test}.rb`, `Dockerfile`, `bin/fetch-ocr-engine`, `git ls-files` (no `package.json`, no bundler configuration) | 7 | 1 | 0 | 0 | 0 | 0 |
-| Requirements | 15 | 15 | `.ruby-version`, `Gemfile`, `spec/support/system.rb`, `lib/collector/libvips_check.rb`, `bin/setup`, `Dockerfile`, `app/models/mtg/art/decoder.rb`, `app/models/mtg/art/build.rb`, ADRs 0012 and 0013, `compose.yaml`, `config/deploy.yml` (no database service or accessory) | 14 | 1 | 0 | 0 | 0 | 0 |
+| Requirements | 15 | 15 | `../.ruby-version`, `Gemfile`, `spec/support/system.rb`, `lib/collector/libvips_check.rb`, `bin/setup`, `Dockerfile`, `app/models/mtg/art/decoder.rb`, `app/models/mtg/art/build.rb`, ADRs 0012 and 0013, `compose.yaml`, `config/deploy.yml` (no database service or accessory) | 14 | 1 | 0 | 0 | 0 | 0 |
 | Development | 13 | 13 | `bin/setup`, `bin/dev`, `bin/jobs`, `config/puma.rb`, `lib/collector/dev_port.rb`, `config/database.yml`, `config/environments/development.rb`, `config/queue.yml`, `config/cable.yml` | 13 | 0 | 0 | 0 | 0 | 0 |
-| Worktrees | 44 | 41 | `bin/setup`, `lib/collector/worktree_setup.rb`, `lib/collector/dev_port.rb`, `.githooks/post-checkout`, `.worktreeinclude`, `orca.yaml`, `config/puma.rb`, `.gitignore`, `config/application.rb`, the Rails 8.1.4 gem (`railties` `application/configuration.rb` and `tasks/tmp.rake`, `activesupport` `encrypted_configuration`) | 38 | 3 | 0 | 0 | 3 | 0 |
+| Worktrees | 44 | 41 | `bin/setup`, `lib/collector/worktree_setup.rb`, `lib/collector/dev_port.rb`, `../.githooks/post-checkout`, `../.worktreeinclude`, `../orca.yaml`, `config/puma.rb`, `.gitignore`, `config/application.rb`, the Rails 8.1.4 gem (`railties` `application/configuration.rb` and `tasks/tmp.rake`, `activesupport` `encrypted_configuration`) | 38 | 3 | 0 | 0 | 3 | 0 |
 | Card scanner on a phone (with Measurement mode) | 45 | 39 | `bin/setup`, `bin/fetch-ocr-engine`, `lib/collector/ocr_engine.rb`, `.gitignore`, `bin/dev-certificate`, `lib/collector/dev_certificate.rb`, `lib/collector/dev_port.rb`, `bin/dev`, `config/puma.rb`, `config/environments/development.rb`, `config/application.rb`, `app/views/layouts/_appbar.html.erb`, `app/javascript/controllers/camera_controller.js` and `card_reader_controller.js`, `app/models/scanner/measurement_run.rb`, `app/controllers/concerns/measurement_mode.rb`, `app/controllers/scanner/measurements/{captures,photos}_controller.rb`, `lib/tasks/scanner.rake`, `lib/collector/scanner_findings/sitting_report.rb`, `lib/collector/request_log.rb`, `script/scanner/replay.rb`, `script/scanner/photo_run.rb`; `bin/rails routes -g scanner` and `-g ocr` | 37 | 2 | 0 | 0 | 6 | 0 |
-| Testing and CI | 30 | 28 | `bin/rspec`, `bin/ci`, `config/ci.rb`, ActiveSupport 8.1.4 `continuous_integration.rb`, `.github/workflows/ci.yml`, `.github/dependabot.yml`, `spec/requests/health_check_spec.rb`, `spec/rails_helper.rb`, `spec/support/http_stubbing.rb`, `spec/support/system.rb`, `spec/network_isolation_spec.rb`, `spec/cassettes/`, `.rubocop.yml`, `Gemfile`, `docs/releasing.md` (exists) | 27 | 1 | 0 | 0 | 2 | 0 |
-| Self-hosting (to `### Docker Compose`) | 16 | 15 | `compose.yaml`, `config/deploy.yml` (image, registry, volume), `Dockerfile`, `.github/workflows/ci.yml` (platforms, tags), `docs/releasing.md`, `config/database.yml`, `app/controllers/concerns/first_run.rb`, `app/models/registration.rb`, `app/controllers/registrations_controller.rb`, `app/models/user/command.rb` | 15 | 0 | 0 | 0 | 1 | 0 |
-| Docker Compose | 46 | 41 | `compose.yaml` (each variable, default, port, volume, healthcheck; no `env_file`), `Dockerfile`, `bin/docker-entrypoint`, `config/database.yml`, `lib/collector/currency.rb` (the 20 codes compared by script), `config/initializers/currency.rb`, `app/helpers/lots_helper.rb`, `app/views/lots/_form.html.erb`, `db/schema.rb`, `config/environments/production.rb`, `config/application.rb`, `lib/collector/trusted_proxies.rb`, `lib/tasks/collector.rake`, `app/models/mtg/art.rb`, `config/initializers/art_matching.rb`, `app/models/mtg/scryfall/source.rb`, `config/puma.rb`, `.github/workflows/ci.yml`, `docs/releasing.md`; route `/up` (`health#show`) | 36 | 4 | 1 | 0 | 5 | 0 |
+| Testing and CI | 30 | 28 | `bin/rspec`, `bin/ci`, `config/ci.rb`, ActiveSupport 8.1.4 `continuous_integration.rb`, `../.github/workflows/app.yml`, `../.github/dependabot.yml`, `spec/requests/health_check_spec.rb`, `spec/rails_helper.rb`, `spec/support/http_stubbing.rb`, `spec/support/system.rb`, `spec/network_isolation_spec.rb`, `spec/cassettes/`, `.rubocop.yml`, `Gemfile`, `docs/releasing.md` (exists) | 27 | 1 | 0 | 0 | 2 | 0 |
+| Self-hosting (to `### Docker Compose`) | 16 | 15 | `compose.yaml`, `config/deploy.yml` (image, registry, volume), `Dockerfile`, `../.github/workflows/app.yml` (platforms, tags), `docs/releasing.md`, `config/database.yml`, `app/controllers/concerns/first_run.rb`, `app/models/registration.rb`, `app/controllers/registrations_controller.rb`, `app/models/user/command.rb` | 15 | 0 | 0 | 0 | 1 | 0 |
+| Docker Compose | 46 | 41 | `compose.yaml` (each variable, default, port, volume, healthcheck; no `env_file`), `Dockerfile`, `bin/docker-entrypoint`, `config/database.yml`, `lib/collector/currency.rb` (the 20 codes compared by script), `config/initializers/currency.rb`, `app/helpers/lots_helper.rb`, `app/views/lots/_form.html.erb`, `db/schema.rb`, `config/environments/production.rb`, `config/application.rb`, `lib/collector/trusted_proxies.rb`, `lib/tasks/collector.rake`, `app/models/mtg/art.rb`, `config/initializers/art_matching.rb`, `app/models/mtg/scryfall/source.rb`, `config/puma.rb`, `../.github/workflows/app.yml`, `docs/releasing.md`; route `/up` (`health#show`) | 36 | 4 | 1 | 0 | 5 | 0 |
 | Kamal | 18 | 9 | `config/deploy.yml` (server, registry, `image`, `env.secret`, `volumes`, `builder.arch`, aliases, `SOLID_QUEUE_IN_PUMA`), `bin/kamal`, `docs/releasing.md` (step 4) | 9 | 0 | 0 | 0 | 7 | 2 |
-| Card scanner (under Self-hosting) | 21 | 20 | `config/routes.rb`, `bin/rails routes -g scanner` and `-g ocr`, `app/controllers/ocr_assets_controller.rb`, `lib/collector/ocr_engine.rb`, `Dockerfile`, `.github/workflows/ci.yml`, `app/helpers/scanners_helper.rb`, `app/views/scanners/`, `app/controllers/concerns/scanner_page.rb`, `app/javascript/scanner/{recognition,detector}.js`, `app/javascript/controllers/{card_reader,camera,measurement}_controller.js`, `app/controllers/scanner/{readings,printings}_controller.rb`, `app/controllers/scanner/sittings/`, `app/models/mtg/art/sent.rb`, `config/deploy.yml`, `config/environments/production.rb`, `compose.yaml` | 16 | 3 | 1 | 0 | 1 | 0 |
+| Card scanner (under Self-hosting) | 21 | 20 | `config/routes.rb`, `bin/rails routes -g scanner` and `-g ocr`, `app/controllers/ocr_assets_controller.rb`, `lib/collector/ocr_engine.rb`, `Dockerfile`, `../.github/workflows/app.yml`, `app/helpers/scanners_helper.rb`, `app/views/scanners/`, `app/controllers/concerns/scanner_page.rb`, `app/javascript/scanner/{recognition,detector}.js`, `app/javascript/controllers/{card_reader,camera,measurement}_controller.js`, `app/controllers/scanner/{readings,printings}_controller.rb`, `app/controllers/scanner/sittings/`, `app/models/mtg/art/sent.rb`, `config/deploy.yml`, `config/environments/production.rb`, `compose.yaml` | 16 | 3 | 1 | 0 | 1 | 0 |
 | Accounts | 17 | 16 | `lib/tasks/collector.rake`, `app/models/user/command.rb`, `app/models/user.rb`, `app/models/registration.rb`, `app/controllers/registrations_controller.rb`, `app/controllers/admin/users_controller.rb`, `app/controllers/admin/sign_up_settings_controller.rb`, `app/views/admin/users/index.html.erb`, `app/views/layouts/_appbar.html.erb`, `app/views/layouts/_tabbar.html.erb`, `app/views/mores/show.html.erb`, `app/assets/stylesheets/collector/components.css`, `compose.yaml` (service `web`); routes `admin/users`, `registration` | 16 | 0 | 0 | 0 | 1 | 0 |
 | Upgrading to accounts | 8 | 8 | `app/controllers/concerns/first_run.rb`, `app/models/registration.rb`, `app/models/user/command.rb`, `db/migrate/20260930000003_create_accounts_users_sessions.rb`, `bin/docker-entrypoint`, `Dockerfile` (CMD), `config/deploy.yml`, `docs/releasing.md` | 8 | 0 | 0 | 0 | 0 | 0 |
 | Card catalog | 78 | 72 | `lib/tasks/catalog.rake`, `config/deploy.yml` (aliases), `compose.yaml`, `config/recurring.yml`, `config/puma.rb`, `config/application.rb`, solid_queue 1.7.0 (`engine.rb`, `recurring_task.rb`), `app/jobs/catalog/refresh_job.rb`, `app/models/catalog/{refresh,refresh_run,refresh_operation,operation,health}.rb`, `app/models/background_jobs/list.rb`, `app/models/mtg/scryfall/{source,client}.rb`, `app/models/mtg/art.rb`, `app/models/mtg/art/{build,operation}.rb`, `config/initializers/art_matching.rb`, `app/controllers/concerns/admin_only.rb`, `app/controllers/admin/` (catalogs, operation starts, jobs, retries, discards), views `admin/catalogs/*`, `admin/jobs/show`, `layouts/_appbar`, `layouts/_tabbar`, `mores/show`, `catalog/_not_loaded`, `catalog/entries/index`, `scanners/show`, `app/javascript/controllers/poll_controller.js`; `bin/rails routes -g admin` and `-g catalog`; spec 015 line 25 | 62 | 6 | 3 | 1 | 6 | 0 |
@@ -238,7 +238,7 @@ checks shows; the line changed only in the words "were already applied;".
 | README line | Claim | Reason |
 |---|---|---|
 | 46 | "This covers … `claude --worktree`" | What Claude Code does when it makes a worktree is another tool's behaviour (the hook that runs `bin/setup --skip-server` for a new linked worktree is checked and true) |
-| 46 | "and Orca worktrees (local or remote)" | Orca's behaviour (`orca.yaml`'s setup script is checked and true) |
+| 46 | "and Orca worktrees (local or remote)" | Orca's behaviour (`../orca.yaml`'s setup script is checked and true) |
 | 64 | "a remote Orca runtime has no copy of your local `config/master.key`" | A fact about another machine's contents |
 | 73 | "(about 15 MB)" | A download size; the code pins digests, not sizes |
 | 76-77 | "Browsers only allow a live camera on HTTPS (or on `localhost`)" | Browser behaviour |
@@ -306,7 +306,7 @@ No claim was left stale because the code is what's wrong.
 ## Gaps
 
 Noticed while checking claims; no reverse sweep was made. Nothing here was added to the README, no issue was opened
-and `docs/roadmap.md` is unchanged.
+and `../docs/roadmap.md` is unchanged.
 
 - **There is no "Using Collector" section.** The README has never described the collection page, adding a card, or
   lots.
@@ -381,8 +381,8 @@ variable table, by −1 (the removed row). None of the three warnings is stale (
   `Dockerfile`; Rails), `RAILS_DEVELOPMENT_HOSTS` (`config/environments/development.rb`; Rails),
   `KAMAL_REGISTRY_PASSWORD` (named only in `config/deploy.yml`; Kamal, and its reader is off-limits). `HOME` has no
   reader in the repository: the shell expands it. Every lookup excluded `.kamal/secrets`.
-- Paths: every repository path in backticks exists (`.ruby-version`, `.worktreeinclude`, `.githooks/`,
-  `.github/workflows/ci.yml`, `orca.yaml`, `compose.yaml`, `config/ci.rb`, `config/deploy.yml`,
+- Paths: every repository path in backticks exists (`../.ruby-version`, `../.worktreeinclude`, `../.githooks/`,
+  `../.github/workflows/app.yml`, `../orca.yaml`, `compose.yaml`, `config/ci.rb`, `config/deploy.yml`,
   `config/recurring.yml`, `docs/releasing.md`, `spec/cassettes` and the `bin/` scripts). Run-time paths were checked
   against the code that writes them, not by looking: `storage/` and `storage/catalog/mtg/` and
   `storage/catalog/mtg/art` (`config/application.rb:45`, `app/models/mtg/scryfall/source.rb`,
@@ -396,7 +396,7 @@ variable table, by −1 (the removed row). None of the three warnings is stale (
   `ocr_asset GET /ocr/:version/*path ocr_assets#show`, and `v7.0.0` is `Collector::OcrEngine::VERSION`. The README no
   longer names `/catalog/entries` (the introduction's rewrite removed it); the route exists
   (`catalog/entries#index`).
-- Links: all eight are `ok` (`#card-catalog`, `#card-scanner`, `#accounts`, `docs/roadmap.md`, `#self-hosting`,
+- Links: all eight are `ok` (`#card-catalog`, `#card-scanner`, `#accounts`, `../docs/roadmap.md`, `#self-hosting`,
   `https://scryfall.com`, `docs/export-format/README.md`, `LICENSE`).
 
 **`git diff --word-diff origin/main...HEAD -- README.md`**, every changed word outside the introduction:
@@ -487,7 +487,7 @@ M	.claude/memory/MEMORY.md
 
 Only the expected files: the two documents, `.rubocop.yml`, the testing rule, the four spec files (three changed, one
 deleted), memory entries under `.claude/memory/`, four lessons under `docs/lessons/`, and this spec's three files.
-`docs/roadmap.md` is not listed, and no other path under `docs/` is.
+`../docs/roadmap.md` is not listed, and no other path under `docs/` is.
 
 ## Implementation review
 
@@ -506,7 +506,7 @@ under the sweep table about Corrections row 1 (M3) and a repeated sentence in th
 | AC-1.3 | The introduction: "a catalog fed from Scryfall's bulk data"; "by searching the catalog, or by reading it with the card scanner on a phone, and add it to your collection" | pass |
 | AC-1.4 | The introduction: "An admin manages users and sign-up …, starts and watches the catalog's refreshes, and sees, retries and discards background jobs." | pass |
 | AC-1.5 | The introduction: search for "not built" and "public" finds nothing; read-through | pass |
-| AC-1.6 | The introduction: "pre-1.0" once, one link to `docs/roadmap.md`, no roadmap candidate named | pass |
+| AC-1.6 | The introduction: "pre-1.0" once, one link to `../docs/roadmap.md`, no roadmap candidate named | pass |
 | AC-1.7 | The introduction: one paragraph, 97 words | pass |
 | AC-1.8 | The introduction: the table of sections and routes | pass |
 | AC-2.1 | The sweep, by section; Corrections; Left stale (one claim, by ruling R3); Implementation review | pass, on the four checkers' findings and the review's 34 spot-checks, one of which found R5 |
@@ -522,7 +522,7 @@ under the sweep table about Corrections row 1 (M3) and a repeated sentence in th
 | AC-3.1 | The sweep, by section: 15 rows, each with its count and what it was checked against | pass |
 | AC-3.2 | Corrections: eight rows, each with old text, new text, evidence, and for the README rows the term and the result | pass |
 | AC-3.3 | Not refuted, Not checkable, Off-limits; Diff checks (the lists) | pass: 22 not refuted, 32 not checkable and 2 off-limits claims are listed, and none of their words changed (two share line 291 with the R5 correction; see Diff checks, the lists). The 23rd not-refuted claim, "never stored in logs", went with the row R2 removed (noted under Not refuted) |
-| AC-3.4 | Gaps (with the missing "Using Collector" section); Differing names ("avatar menu", "account menu"); `docs/roadmap.md` is not in `git diff --name-status`; no issue was opened | pass |
+| AC-3.4 | Gaps (with the missing "Using Collector" section); Differing names ("avatar menu", "account menu"); `../docs/roadmap.md` is not in `git diff --name-status`; no issue was opened | pass |
 | AC-3.5 | Left stale: one row, with the evidence and ruling R3 | pass |
 | AC-3.6 | `bin/ci` | pass at `ac13459`: every step passed, `1206 examples, 0 failures, 1 pending` (the commit after it changes only this record) |
 | AC-3.7 | [PR #72](https://github.com/plainprogrammer/Collector/pull/72): `gh pr view 72 --json body -q .body \| grep -cE 'Closes #63\|decision 7'` prints `2`; the description closes #63 and names the removal of the prose-document checks as a second outcome | pass |

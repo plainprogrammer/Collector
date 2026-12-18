@@ -157,7 +157,7 @@ Read in this feature's own commits (`git diff 6b422d1..861f076`, `6b422d1` being
 
 - `CLAUDE.md`: the status line says a collector previews importing a file (`CollectionImport`, `/collection/import_preview/new`, spec 025) and applying isn't built; the Active Storage fact says no Active Storage upload exists and ADR 0013's owed validation stays with the first one; the export format fact names `CollectionImport`, `ExportFormat::Rules`, the schema's copy and `json_schemer` in the app's bundle; a new Import preview fact gives the routes, the 32 MB refusal and the 40 MB limits at Puma, Thruster and kamal-proxy.
 - `README.md`: Compose gains an "Upload limit" bullet (40 MB at Puma and Thruster, above the 32 MB file limit; keep a reverse proxy's at 40 MB or more); Kamal gains a sentence on `buffering: max_request_body: 40_000_000`; the Kamal HTTPS step now says to uncomment `ssl: true` under `proxy:`, matching `config/deploy.yml`, whose `proxy:` is now uncommented; "Your data" says a collector can preview an import from the account menu or More and applying isn't in the app yet.
-- `docs/roadmap.md`: theme A item 4 is **Done 2026-10-15** with links to spec 025 and ADR 0021 (the PR link is added once the PR exists).
+- `../docs/roadmap.md`: theme A item 4 is **Done 2026-10-15** with links to spec 025 and ADR 0021 (the PR link is added once the PR exists).
 - `docs/adr/README.md`: ADR 0021's line under Data safety.
 - `docs/adr/0020-export-format.md`: the consequence about where import's copy of the rules lives links to ADR 0021.
 - `docs/adr/0021-export-format-rules-in-the-app.md`: options A to C, Option A chosen, and the 2026-10-15 amendment for the per-lot pass with its consequence (the schema must keep the lot as `$defs/lot`).

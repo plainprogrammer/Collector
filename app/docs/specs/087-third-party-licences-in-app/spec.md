@@ -156,7 +156,7 @@ Also in the image and not listed here: Ruby and its default gems that have no en
 ### Story 7: Documents and evidence
 
 - [ ] **AC-7.1** Given the area docs When the work is done Then [catalog core](../../architecture/catalog-core.md) records the licence line's third sentence (and no longer says no other part is a link), the page, the reader and the manifest; [release and deploy](../../architecture/release-and-deploy.md) the smoke check; [tenancy and accounts](../../architecture/tenancy-and-accounts.md) the endpoint that skips sign-in; the design system `Footer.md` the new link and `Licences.md` the page; each statement with its source inline.
-- [ ] **AC-7.2** Given `README.md`, `CLAUDE.md` and `docs/roadmap.md` When the work is done Then the README says where an operator reads the licences, `CLAUDE.md`'s Project Status names the page, the manifest and the guard (spec 084 AC-5.4's form), and the roadmap's row for #376 is marked in progress and then done.
+- [ ] **AC-7.2** Given `README.md`, `CLAUDE.md` and `../docs/roadmap.md` When the work is done Then the README says where an operator reads the licences, `CLAUDE.md`'s Project Status names the page, the manifest and the guard (spec 084 AC-5.4's form), and the roadmap's row for #376 is marked in progress and then done.
 - [ ] **AC-7.3** Given `docs/specs/README.md` When it is read Then spec 087's row exists, spec 084's row names 087 under "Superseded by" and 087's names 084 under "Supersedes" (both directions).
 - [ ] **AC-7.4** Given the pull request When it is opened Then it carries screenshots of the page, desktop and phone, both themes, and a GIF of opening a row and following the licence line's link, embedded by SHA-pinned links.
 

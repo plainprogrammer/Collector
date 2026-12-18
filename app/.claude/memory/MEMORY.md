@@ -1,7 +1,7 @@
 # Memory Index
 
 - [Foundation](foundation.md) — mission and principles, loaded every session
-- North star and roadmap — `docs/north-star.md`, `docs/roadmap.md` (rulings of 2026-10-11 in the roadmap's decision log); steering/roadmap.md loads them into the SDD skills
+- North star and roadmap — `../docs/north-star.md`, `../docs/roadmap.md` (rulings of 2026-10-11 in the roadmap's decision log); steering/roadmap.md loads them into the SDD skills
 - [Small incremental commits](small-incremental-commits.md) — one Conventional Commit per step/change
 - [Secret files are user-verified](secret-files-user-verified.md) — agents are read-denied on secrets/storage; ask the user to cat them; briefs must forbid shell reads (grep/cat) too; .kamal/secrets is tracked, so every git grep ends with ':!.kamal/secrets'
 - [SDD review model choice](sdd-review-model-choice.md) — every PRD, spec and plan gets a read-only review by default before moving on, on Opus since 2026-10-12 (Fable only when named); drafting in the main session; implementation on Opus
@@ -45,14 +45,14 @@
 - [Spec 015 follow-ups](spec-015-followups.md) — PR #32 draft, CI green; unchecked: graceful restart, art matching on, focus rings; later spec: "Running." after a crash, "Attempts 0"
 - [CSS shell state by class](css-shell-state-by-class.md) — maintainer chose a layout-set class (`c-shell--footed`) over `:has()` (spec 018); a new body class breaks exact class-string assertions
 - [Browser spec image and window gotchas](browser-spec-image-and-window-gotchas.md) — card images via 127.0.0.1:9 + data: pictures (`spec/support/card_images.rb`); decode() vs load; around runs before driven_by; saved collection view; float noise; downloads to tmp/downloads (two Firefox prefs, synchronize(10)); default Capybara wait is 2 s; no async script calls in helpers (#127)
-- [Orca supervised stages](orca-supervised-stages.md) — as a dispatched worker: `orca orchestration ask` for decisions (30-minute cap: `--resume`, never re-ask; `check --ack`; `ask` has no `--task-id`, `--options` is one CSV, `check` takes `--terminal`), a Task may span spec to PR, heartbeat loop ended by a stop file, no orchestration messages for a pasted wrap
+- [Orca supervised stages](orca-supervised-stages.md) — as a dispatched worker: `orca orchestration ask` for decisions, since a status `send` is only a passive note (30-minute cap: `--resume`, never re-ask; `check --ack`; `ask` has no `--task-id`, `--options` is one CSV, `check` takes `--terminal`), a Task may span spec to PR, heartbeat loop ended by a stop file, no orchestration messages for a pasted wrap
 - [Spec 017 follow-ups](spec-017-followups.md) — PR #68 draft, owed: rendered-doc read, checks, ADR 0020 and log row 32 at merge; import reads `format_version` first; locations make version 2
 - [Spec 022 follow-ups](spec-022-followups.md) — export merged (PR #97, 2026-10-15); open: More focus ring, menu stays open after download; import inherits no `generator`, id order, times without fraction
 
 - [No prose-document specs](no-readme-wording-specs.md) — no RSpec examples for README.md, CLAUDE.md, skill files or docs/ Markdown (spec 020, decision 7); export format document, config and code checks stay; verify document criteria by reading
 - [Worktree shared test DB](worktree-shared-test-db.md) — bin/ci and subagents in one worktree share one SQLite test DB; parallel subagents get "don't run RSpec" while CI runs (not even single files: spec 026's stalled 1.5h on the lock); check background subagents after ~10 min
 - [Spec 024 follow-ups](spec-024-followups.md) — skip-while-a-retry-waits merged (PR #96, 2026-10-15); #77 must discard or run the waiting job first; accepted limits
-- [Edit specs your change makes stale](edit-specs-your-change-makes-stale.md) — a shipped spec made stale → record the supersession in the new spec and the index, update the area doc; never edit the old spec (R3, R8, 2026-10-15; first used by specs 025, 026)
+- [Edit specs your change makes stale](edit-specs-your-change-makes-stale.md) — a shipped spec made stale → record the supersession in the new spec and the index, update the area doc; never edit the old spec, except a path the move into app/ broke (R3, R8, 2026-10-15; first used by specs 025, 026; the exception, spec 097)
 - [No spec source gets an issue](no-spec-source-gets-an-issue.md) — distilling finds code behaviour no spec/ADR/issue states → open an issue for a ruling even if nothing contradicts it; area doc marks and links it (maintainer, 2026-10-15, #111)
 - [Orca coordinator loop](orca-coordinator-loop.md) — workers block silently at permission prompts: read their terminals after each empty inbox wait, answer "1" only for approved actions; heartbeat-only batches; `claude --continue` to resume a released worker; the memory hook reads the main checkout's index (false 'not found' from other worktrees)
 - [Worktree cleanup](worktree-cleanup.md) — check dirty / head in origin/main / PR merged; `orca worktree rm` for Orca's, `git worktree remove` otherwise; `-D` after the ancestor check; ask before deleting unpushed scratch commits
@@ -95,3 +95,4 @@
 - [Auto-mode refusal is not an ask rule](auto-mode-refusal-is-not-an-ask-rule.md) — a refused script write to an ask-rule file must not be redone with the Edit tool without asking; "no prompt" in auto mode proves nothing about a rule matching
 - [CLAUDE_PROJECT_DIR only in hook env](claude-project-dir-only-in-hook-env.md) — empty in Bash calls by design; check a hook through its spec
 - [Bound the implementation reviewer](bound-the-implementation-reviewer.md) — an Opus Mode B reviewer told to probe adversarially took ~2.6 h on 096; brief it with a time budget and probe families, warn that scratch commands trip the hooksPath/--no-verify asks, and require `cd "<scratch>" || exit 1` plus `&&`, never `;`
+- [sdd progress line formats](sdd-progress-line-formats.md) — Ruling needs three em-dash parts, Finding is `<summary> — <deferred|noted>` with no second dash, Task needs `commits <sha>..<sha>`; `sdd new` mis-numbers, so make the spec folder by hand

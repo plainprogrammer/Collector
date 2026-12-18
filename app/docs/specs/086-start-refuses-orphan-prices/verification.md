@@ -41,7 +41,7 @@ A bare Active Record connection to a new scratch primary (`bin/rails runner` in 
 
 ## Documents read (AC-3.2)
 
-Each says that a start refuses the volume, and none says only "never start" or that #375 "will" refuse it: `README.md` (Restore, "If a restore was interrupted"), `docs/backup-restore.md` (the killed-restore paragraph), `docs/releasing.md` (an upgrade note), `docs/architecture/release-and-deploy.md` (the server-start rule and its citation `bin/docker-entrypoint:6-9`, the killed-restore rule, the smoke rule, Sources, the issues line), `docs/architecture/prices.md` (Sources), `docs/roadmap.md` (the #375 row: done), `CLAUDE.md` (Project Status clause and the Release and deploy bullet's spec list). A `git grep -n -i "never start\|don.t start\|#375"` outside `docs/lessons/`, spec 081 and ADR 0029 finds no stale statement; the area doc's distillation-log row keeps its historical "(#375)".
+Each says that a start refuses the volume, and none says only "never start" or that #375 "will" refuse it: `README.md` (Restore, "If a restore was interrupted"), `docs/backup-restore.md` (the killed-restore paragraph), `docs/releasing.md` (an upgrade note), `docs/architecture/release-and-deploy.md` (the server-start rule and its citation `bin/docker-entrypoint:6-9`, the killed-restore rule, the smoke rule, Sources, the issues line), `docs/architecture/prices.md` (Sources), `../docs/roadmap.md` (the #375 row: done), `CLAUDE.md` (Project Status clause and the Release and deploy bullet's spec list). A `git grep -n -i "never start\|don.t start\|#375"` outside `docs/lessons/`, spec 081 and ADR 0029 finds no stale statement; the area doc's distillation-log row keeps its historical "(#375)".
 
 ## Deviations
 

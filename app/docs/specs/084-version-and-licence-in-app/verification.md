@@ -112,12 +112,12 @@ Decision 6's "never raises on any value" is also proved by facts "never raises, 
 | AC-5.2 | `docs/releasing.md` (`b8ec874d`): the build facts on every CI image, each trigger's version in the table, and step 6's footer check |
 | AC-5.3 | `docs/architecture/release-and-deploy.md` (`b8ec874d`): decisions 3 to 7, 9 and 10 in "The image", a Named constants row and Sources. `docs/architecture/catalog-core.md` (`dff68597`): the licence line, its place, the always-present footer and the shared partial (decisions 1, 2, 11 and 12), and none of decision 1's stale statements |
 | AC-5.4 | `CLAUDE.md` (`4d34b5d3`): Project Status and the "Footer and open catalog" bullet. `docs/specs/README.md`: spec 084's row and spec 018's "Superseded by" entry (`b7ed6183`, `e90c34e1`) |
-| AC-5.5 | `docs/roadmap.md` (`a40d0e44`): #374's row and #376's row in the housekeeping lane; issue #376 was created by the coordinator |
+| AC-5.5 | `../docs/roadmap.md` (`a40d0e44`): #374's row and #376's row in the housekeeping lane; issue #376 was created by the coordinator |
 | AC-5.6 | `compose.yaml` (`b8ec874d`): no `build:` section, and its `COLLECTOR_IMAGE` comment points to "Building from source". `Dockerfile` (`e8f04ba2`): its header points to the README instead of a bare `docker build` |
 
 ## Deviations and notes
 
-- **T3.2 was written in the main session** (Opus), not by a Sonnet implementer, because the maintainer answers the `Dockerfile` and `ci.yml` permission prompts in the worker's terminal (ruling in `e8f04ba2`'s message). Every other task was written by a Sonnet 5.5 implementer, test first, one commit per task, and each commit names its model.
+- **T3.2 was written in the main session** (Opus), not by a Sonnet implementer, because the maintainer answers the `Dockerfile` and `app.yml` permission prompts in the worker's terminal (ruling in `e8f04ba2`'s message). Every other task was written by a Sonnet 5.5 implementer, test first, one commit per task, and each commit names its model.
 - **Implementers' fixes to the plan's code:**
   - facts' `read` helper takes `**given`: Ruby 3 binds a braceless string-keyed hash to keywords.
   - The visitor examples create a user first, so sign-in isn't first-run.
