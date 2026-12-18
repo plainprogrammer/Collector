@@ -35,3 +35,4 @@ Fix: M6 — a failed Git call ends with status 2 (Layout::GitFailed) — red the
 Fix: M7 — check_spec.rb's outer describe indented — whitespace-only, 120 examples, 0 failures
 Finding: M3, the spec 030 and 020 verification records now mix app.yml with pre-rename paths, for the maintainer — deferred
 Finding: M5, CLAUDE.md's new sentence conflicts with its own bare root-file names (11 references, reported only by decision 1) — deferred
+Handoff: review — done: script, sweep, hand edits, review fix pass, full bin/ci green on a4e1e98e, digest L1 L2 M1 M2 written uncommitted — next: after #481 lands merge origin/main, rerun check.rb to exit 0, write reports/last.txt, fill verification After #481, evidence.md PASS, commit the digest, push once, draft PR Closes #482, CI green, ready and assignee, worker_done — open: #481 not landed, the two deferred notes for the maintainer
