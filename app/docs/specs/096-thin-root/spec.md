@@ -7,6 +7,7 @@
 **Last Updated:** 2026-12-18
 **Branch:** `096-thin-root`
 **Issue:** [#481](https://github.com/plainprogrammer/wyrmshoard/issues/481), under the tracking issue [#485](https://github.com/plainprogrammer/wyrmshoard/issues/485)
+**Frozen:** the current rules are in [`release-and-deploy.md`](../../architecture/release-and-deploy.md) (whole spec); see the [specs index](../README.md)
 
 ---
 
