@@ -22,6 +22,10 @@ module PathReferences
   # The script can't find the move commit (decision 6, Contracts); the message says what to do.
   class NoMoveCommit < StandardError; end
 
+  # A Git command the script runs failed (an unreadable index, a repository that moved under it): an invalid state to
+  # report with status 2, not a backtrace.
+  class GitFailed < StandardError; end
+
   # The tree before the move and the tree now.
   class Layout
     # What #480 renamed besides moving it: the old path to the current one (decision 4.6).
@@ -118,7 +122,7 @@ module PathReferences
     # The output of a Git command run in the repository, with no hook's variables.
     def git(*args)
       out, err, status = Open3.capture3(GIT_ENV, "git", *args, chdir: @root)
-      raise "git #{args.join(' ')} failed: #{err}" unless status.success?
+      raise GitFailed, "git #{args.join(' ')} failed: #{err.strip}" unless status.success?
 
       out
     end

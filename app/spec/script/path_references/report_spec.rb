@@ -82,6 +82,19 @@ RSpec.describe PathReferences::Report, :git_sandbox, type: :model do
       expect(text.index("app/.claude/rules/y.md:2")).to be > text.index("Outside the sweep")
     end
 
+    it "says there is nothing in the rules and the skills when other folders have findings (AC-3.8)", :aggregate_failures do
+      sandbox({ "docs/lessons/l.md" => "`orca.yaml`\n" })
+      section = described_class.new(PathReferences::Check.new(dir, exempt: [], kept: []).call).to_s[/^Outside the sweep.*\z/m]
+      expect(section).to match(%r{^\s*0\s+app/\.claude/rules/$}).and match(%r{^\s*0\s+app/\.claude/skills/$})
+      expect(section.index("app/.claude/skills/")).to be < section.index("app/docs/lessons/l.md")
+    end
+
+    it "says it too when nothing outside the sweep needs a fix (AC-3.8)", :aggregate_failures do
+      sandbox
+      section = described_class.new(PathReferences::Check.new(dir, exempt: [], kept: []).call).to_s[/^Outside the sweep.*\z/m]
+      expect(section).to match(%r{^\s*0\s+app/\.claude/rules/$}).and match(%r{^\s*0\s+app/\.claude/skills/$})
+    end
+
     it "names a stale KEPT entry" do
       sandbox
       entry = PathReferences::Kept.new(file: "docs/roadmap.md", context: "c", token: "orca.yaml", count: 1, reason: "r")
@@ -150,6 +163,15 @@ RSpec.describe PathReferences::Report, :git_sandbox, type: :model do
     it "rejects --only and --form without --rewrite, and --rewrite with --list" do
       sandbox
       expect([ main("--only", "docs/").first, main("--form", "link").first, main("--rewrite", "--list").first ]).to eq([ 2, 2, 2 ])
+    end
+
+    it "answers a failed Git call with status 2 and a message, not a backtrace", :aggregate_failures do
+      sandbox
+      File.write(File.join(dir, ".git", "index"), "not an index")
+      status, out, err = main
+      expect(status).to eq(2)
+      expect(out).to eq("")
+      expect(err).to include("git ls-files").and include("failed")
     end
 
     it "says what to do when the move commit can't be found (status 2)", :aggregate_failures do

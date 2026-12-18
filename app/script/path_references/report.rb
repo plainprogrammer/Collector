@@ -73,12 +73,18 @@ module PathReferences
       "Exempt documents: #{count} #{count == 1 ? 'reference' : 'references'} would have been moved (--list prints them)"
     end
 
+    # The two folders that carry the agent's own instructions are always named, with a 0 when the move left nothing
+    # to fix there, so a clean result can be read off the report (AC-3.8).
+    FIRST_FOLDERS = %w[app/.claude/rules/ app/.claude/skills/].freeze
+
     def outside_summary
       per_file = @result.outside_sweep.map { it.reference.file }.tally
-      return "Outside the sweep (reported, never changed): nothing the move broke" if per_file.empty?
+      zero_lines = FIRST_FOLDERS.reject { |folder| per_file.keys.any? { it.start_with?(folder) } }
+      return "Outside the sweep (reported, never changed): nothing the move broke\n#{zero_lines.map { "  0  #{it}" }.join("\n")}" if per_file.empty?
 
       width = per_file.values.map { it.to_s.length }.max
       [ "Outside the sweep (reported, never changed): #{@result.outside_sweep.size} references in #{per_file.size} files",
+        *zero_lines.map { "  #{'0'.rjust(width)}  #{it}" },
         *per_file.map { |file, count| "  #{count.to_s.rjust(width)}  #{file}" } ].join("\n")
     end
 

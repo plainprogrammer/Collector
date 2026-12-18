@@ -32,7 +32,10 @@ module PathReferences
   # What a run found: the findings of the swept documents, the `KEPT` entries that no longer hold, and, for the
   # report, the references of the documents outside the sweep and the exempt documents' references that would have
   # been `:moved`.
-  Result = Data.define(:findings, :stale_kept, :outside_sweep, :would_be_moved) do
+  Result = Data.define(:findings, :stale_kept, :outside_sweep, :would_be_moved)
+
+  # (Reopened so the constants below belong to `Result`: inside the `Data.define` block they would land on the module.)
+  class Result
     # Every verdict that a finding can have.
     VERDICTS = %i[ok pinned pattern exempt kept history moved moved_with_line gone ambiguous].freeze
 
@@ -174,7 +177,7 @@ module PathReferences
           lines[file] = text.lines
           judged.each { |finding| findings << exempt(finding, would_be_moved) }
         else
-          outside_sweep.concat(judged.select { BROKEN.include?(it.verdict) })
+          outside_sweep.concat(judged.select { Result::BROKEN.include?(it.verdict) })
         end
       end
       stale = apply_kept(findings, lines)
@@ -271,7 +274,7 @@ module PathReferences
     result = check.call
     out.print Report.new(result).to_s(list: options[:list])
     result.exit_status
-  rescue UsageError, OptionParser::ParseError, NoMoveCommit => error
+  rescue UsageError, OptionParser::ParseError, NoMoveCommit, GitFailed => error
     err.puts "path_references: #{error.message}"
     2
   end
