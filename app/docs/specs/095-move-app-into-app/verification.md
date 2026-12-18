@@ -1,0 +1,33 @@
+# Verification: spec 095
+
+Running notes of the session started in `app/` (tasks T8 onward). The implementation review (T27) is added under `## Implementation review`.
+
+## Hand-over checks (2026-12-17, head `afff0c58`)
+
+- **Working folder.** `pwd` ends in `/095-move-app-into-app/app`.
+- **`CLAUDE_PROJECT_DIR`.** `echo "$CLAUDE_PROJECT_DIR"` in the Bash tool prints an empty string: Claude Code sets the variable in a hook's environment, not the Bash tool's (the coordinator confirmed this), so the empty echo proves nothing. What was seen instead: `app/CLAUDE.md`, `app/.claude/CLAUDE.md` and `app/.claude/rules/*.md` loaded as the project's instructions; the `SessionStart` hooks ran and injected `app/.claude/memory/` and `app/docs/specs/095-move-app-into-app/progress.md`; the auto-mode deny rules shown are the `app/` ones. So a session started in `app/` has `app/` as its project folder, and the hook commands need no `app/` prefix (spec decision 5's assumption holds). Direct proof from the hooks themselves, taken at the first natural point and recorded below as it comes: the post-edit RuboCop hook, the pre-commit hook on the first Ruby commit, the pre-push hook at the first push.
+- **`.worktreeinclude`.** Whether Claude Code reads it from the repository root or the session's folder is not observable without a `claude --worktree`; spec decision 5 covers both (`.githooks/post-checkout` reads the root file). Left as an open observation for the maintainer.
+- **Mise.** `script/worktree/with_mise --optional ruby -v` from `app/` prints `ruby 4.0.10 (2026-11-19 revision a704b7cd95) +PRISM [arm64-darwin25]`; `../.ruby-version` is found, `app/.ruby-version` does not exist (decision 6 holds).
+- **Layout helper.** `bin/rspec spec/lib/wyrms_hoard/repository_layout_spec.rb spec/repository_root_spec.rb`: 9 examples, 0 failures.
+- **`bin/ci checks` at the move's head (the expected red list, spec decision 17).** Red: `Docs: YARD builds without warnings` (the seven ADR and area-doc links to `../north-star.md` and `../roadmap.md`, T19) and `Docs: new and changed public code has a comment` (the ratchet's base is in the old layout, so every public method of `app/` counts as added, T16). Green but **inert**: `Upgrade: released migrations unchanged` printed "v0.4.0: its 0 migrations are unchanged" (T17) and `Names: the old name stays out` read nothing of `.github/`, `.githooks/`, `orca.yaml`, `.worktreeinclude` (T18). Brakeman, gem audit, importmap audit and the licence check pass. Log of the run: scratchpad `ci-checks-first.log`.
+
+## Running notes: how each task was proved (T8 to T19)
+
+Red first means the new or changed example was run and failed for the stated reason before the code changed.
+
+- **T8** (`d6db95e5`): the worktree-ignore example reads the root's `.gitignore` through `RepositoryRoot.dir`. It was green at once (the transitional root `.gitignore` of the move already carries the pattern), so there was no red state; the example is a reader fix. The four examples that read `orca.yaml` and `.worktreeinclude` stayed red until T15, as the plan says.
+- **T9** (`ed3328ce`): `git diff --cached -M100% --name-status` showed `R100 .github/workflows/ci.yml -> app.yml`; nothing else in the commit.
+- **T10** (`82a7f1dc`): 6 of 18 `app.yml` examples red (release tags beside the filter, the filter equals `APP_TRIGGERS`, `working-directory: app`, the Ruby version step, context `app`, the capybara path), then green after the edit. A fifth-vs-sixth count in one example was corrected (five `bin/` steps).
+- **T11** (`8ee28252`): 6 red (serial: shape and path; Dependabot; advisory: setup ids and shape; ghcr: shape), then 75 examples green across the four workflow specs.
+- **T12** (`6ad44f0e`): the `app/LICENSE` equals the root's example red before `cp ../LICENSE LICENSE`; the Dockerfile examples were already true.
+- **T13** (`1372ec80`): 3 red (the printenv count, the licence check, the source address), then 48 green in `image_publishing_spec`.
+- **T14** (`968a809e`, implementer): 9 new examples red (no `repository_root`, `.worktreeinclude` looked up in the app, `DevPort` 3000 for a worktree whose root is `app/`), 46 green.
+- **T15** (`0b9f8754`): the specs and the three root files were written before the first run, so the red state was not observed; 25 examples green (`project_config_spec`, `post_checkout_spec`), including the new-layout examples that run the real hook in a sandbox.
+- **T16** (`88159e81`, implementer): 3 of 4 new examples red (a head in `app/` against an old-layout base counted every public method as added), 86 green.
+- **T17** (`dcd6d1e2`, implementer): 6 red (the guard said "its 0 migrations are unchanged" for an old-layout tag from `app/`), 109 green. The manual check of `script/scanner/asset_growth.rb` in a sandbox whose `main` is in the old layout printed `app/javascript/controllers/a_controller.js 40 -> 82 (+42)`, `app/javascript/scanner/new.js 0 -> 42 (+42)` and the total of 84 bytes.
+- **T18** (`68e3ffa6`, implementer): 9 of 52 red (`OldName::ROOT_DIRECTORIES` missing), 52 green.
+- **T19** (`b111181a`, implementer): 6 red, 104 green in `spec/script/yard/`; `bin/yard doc` has no warning.
+
+## T20: `bin/ci` from `app/` at `b111181a` (2026-12-17)
+
+Every step passed: Setup, Upgrade guard ("v0.4.0: its 40 migrations are unchanged", not the 0 of the first check), Style, YARD, comment ratchet, Brakeman, gem audit, importmap audit, licences, old-name check, and RSpec in 4 workers (1361, 1356, 1490 and 1314 examples, 0 failures, 1 pending). Total 6 m 26 s. Log: scratchpad `ci-t20.log`.
