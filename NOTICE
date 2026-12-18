@@ -1,0 +1,25 @@
+Wyrm's Hoard: licence map
+
+This file says which licence covers which part of the repository, as far as that is decided today. It is a map of
+licences by folder, not a notice file in the sense of section 4(d) of the Apache License, 2.0, and it decides nothing.
+
+The repository
+  Wyrm's Hoard is under the GNU Affero General Public License, version 3 (AGPL-3.0). The text is in LICENSE.
+
+app/
+  Under the same licence. app/LICENSE is a byte-identical copy of LICENSE: the app's container image is built from
+  app/ and cannot see the root, so the copy is what the image carries (/rails/LICENSE). A spec keeps the two equal.
+
+Third-party files in the repository
+  Some tracked files are third-party and keep their own licences, for example the web fonts (SIL Open Font License,
+  version 1.1) and the icons (ISC). They, and the software the app's image includes, are listed in
+  app/config/third_party_licences.yml, which also feeds the /licences page of a running instance.
+
+site/ and mobile/
+  These folders do not exist yet, and this file makes no licence statement for them.
+
+Not decided here
+  Whether a folder carries a licence of its own, whether the AGPL-3.0 applies as "only" or "or any later version",
+  copyright lines, per-file licence identifiers and the terms on which contributions are accepted are open, in
+  https://github.com/plainprogrammer/wyrmshoard/issues/401. Until that is ruled, this file adds nothing to LICENSE
+  beyond the map above.

@@ -1,7 +1,7 @@
 # Implementation Plan: The Thin Root and the `deploy/` Guard
 
 **Goal:** Give the root its instructions, README, licence map, ignore files, a `deploy/` guard (one script behind a pre-commit hook, a pre-push hook and an always-run CI job), a minimal root `.claude/settings.json`, and a `docker` Dependabot entry.
-**Spec:** docs/specs/096-thin-root/spec.md (v1.0.1)
+**Spec:** docs/specs/096-thin-root/spec.md (v1.0.2)
 **Decisions:** none new (ADR 0034 decisions 3 and 4 are the source; no ADR for this spec)
 **Created:** 2026-12-18
 
@@ -308,7 +308,7 @@ Commit: `docs(096): the custom hooks path note names the deploy/ guard`.
 
 **Implements:** FR-1 | **Satisfies:** AC-1.1, AC-1.2, AC-1.4, AC-1.5, AC-1.6
 **Files:**
-- Create: `../AGENTS.md`, `../CLAUDE.md` (exactly `@AGENTS.md`), `../README.md`, `../NOTICE`
+- Create: `../AGENTS.md`, `../CLAUDE.md` (a symbolic link to `AGENTS.md`, spec PATCH 1.0.2: the `@AGENTS.md` import did not load in a headless session), `../README.md`, `../NOTICE`
 - Modify: `CLAUDE.md` (one pointer line to the root `AGENTS.md`, placed after the line that points at the layout document)
 
 **Interfaces:** none (prose). Content is spec decisions 1 to 3, with the six points, the README's contents and `NOTICE`'s statements named there; the figures of the spec's AC text are the checklist. `AGENTS.md` is at most 60 lines and names no Rails, RSpec or tool of one side; `NOTICE` adds no copyright line or SPDX identifier and decides nothing of #401.
