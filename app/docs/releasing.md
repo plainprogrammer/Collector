@@ -233,3 +233,4 @@ repository's workflow published (GitHub documents this as a public preview). If 
 fine-grained tokens) with `read:packages` and `delete:packages`, store it as the repository secret
 `GHCR_CLEANUP_TOKEN`, and change both `GH_TOKEN:` lines in the workflow to
 `${{ secrets.GHCR_CLEANUP_TOKEN }}`. Rotate it before it expires by replacing the secret.
+
