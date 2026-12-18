@@ -137,4 +137,41 @@ RSpec.describe Upgrade::Release, :git_sandbox, :upgrade do
       expect(release.all_migration_versions("v0.2.0")).to eq(%w[20261001000001 20261113100001])
     end
   end
+
+  # Spec 095 decision 11, AC-4.2: a tag holds the app at the repository root (every release before the move) or in
+  # `app/`, and the names it returns are app-relative either way.
+  describe "the migration tree of a ref in either layout" do
+    def app = File.join(dir, "app").tap { FileUtils.mkdir_p(it) }
+
+    it "reads a tag in the old layout from a checkout whose app is in app/", :aggregate_failures do
+      build_history(dir, "v0.1.0" => { "Gemfile" => "", "db/migrate/20261001000001_create_a.rb" => "a\n",
+                                       "db/prices_migrate/20261113100001_x.rb" => "x\n" })
+      release = described_class.new(app)
+
+      expect(release.migration_files("v0.1.0")).to eq([ "db/migrate/20261001000001_create_a.rb" ])
+      expect(release.migration_files("v0.1.0", "db/prices_migrate")).to eq([ "db/prices_migrate/20261113100001_x.rb" ])
+      expect(release.migration_versions("v0.1.0")).to eq(%w[20261001000001])
+      expect(release.all_migration_versions("v0.1.0")).to eq(%w[20261001000001 20261113100001])
+      expect(release.show("v0.1.0", "db/migrate/20261001000001_create_a.rb")).to eq("a\n")
+    end
+
+    it "reads a tag in the new layout with app-relative names, from app/ and from the root", :aggregate_failures do
+      build_history(dir, "v0.2.0" => { "app/Gemfile" => "", "app/db/migrate/20261001000001_create_a.rb" => "a\n",
+                                       "app/db/prices_migrate/20261113100001_x.rb" => "x\n" })
+
+      [ described_class.new(app), release ].each do |reader|
+        expect(reader.migration_files("v0.2.0")).to eq([ "db/migrate/20261001000001_create_a.rb" ])
+        expect(reader.migration_files("v0.2.0", "db/prices_migrate")).to eq([ "db/prices_migrate/20261113100001_x.rb" ])
+        expect(reader.all_migration_versions("v0.2.0")).to eq(%w[20261001000001 20261113100001])
+        expect(reader.show("v0.2.0", "db/migrate/20261001000001_create_a.rb")).to eq("a\n")
+      end
+    end
+
+    it "doesn't take Rails' own app/ folder of an old-layout tag for the new layout's prefix", :aggregate_failures do
+      build_history(dir, "v0.1.0" => { "Gemfile" => "", "app/db/migrate/20261001000001_odd.rb" => "x\n",
+                                       "db/migrate/20261001000002_real.rb" => "r\n" })
+
+      expect(release.migration_files("v0.1.0")).to eq([ "db/migrate/20261001000002_real.rb" ])
+    end
+  end
 end

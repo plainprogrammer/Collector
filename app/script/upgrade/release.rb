@@ -1,6 +1,12 @@
 # Release resolution for the upgrade proof (spec 031 decision 2): the release tags of a checkout, the tag being built, and
 # the previous release. Standard library only, so bin/ci's guard runs it before any gem is needed.
+#
+# A release tag holds the app at the repository root (every release before the move into `app/`) or in `app/`
+# (spec 095 decision 11, ADR 0034), while the working tree is read from the app's folder. So every read of a tag's
+# files goes through the tag's layout prefix (`WyrmsHoard::RepositoryLayout`) and the names it returns are app-relative:
+# the same name whichever layout the tag has, which is what the guard compares.
 require "open3"
+require_relative "../../lib/wyrms_hoard/repository_layout"
 
 module Upgrade
   class Release
@@ -9,6 +15,7 @@ module Upgrade
 
     # The directories whose migrations are released, and so never edited: the primary's and the prices database's (spec 081
     # decision 10). A ref without the second one lists nothing, because `git ls-tree` prints nothing for a missing path.
+    # App-relative; a tag's own prefix (`app/` or none) goes in front when git is asked.
     MIGRATION_DIRECTORIES = %w[db/migrate db/prices_migrate].freeze
 
     TAG = /\Av(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?\z/
@@ -95,7 +102,16 @@ module Upgrade
     end
 
     # The migration files of one directory at a ref, sorted; `db/migrate` unless another is named.
-    def migration_files(ref, directory = "db/migrate") = git("ls-tree", "-r", "--name-only", ref, "--", directory).lines(chomp: true).sort
+    #
+    # @param ref [String] a tag or commit
+    # @param directory [String] an app-relative directory
+    # @return [Array<String>] app-relative file names, whichever layout the ref has. Listed with `--full-tree`, so the
+    #   answer doesn't depend on the folder `Release` runs in (inside `app/`, a plain `ls-tree` path is relative to it)
+    def migration_files(ref, directory = "db/migrate")
+      prefix = layout_prefix(ref)
+      git("ls-tree", "-r", "--name-only", "--full-tree", ref, "--", "#{prefix}#{directory}")
+        .lines(chomp: true).map { it.delete_prefix(prefix) }.sort
+    end
 
     # The versions of those files.
     def migration_versions(ref, directory = "db/migrate") = migration_files(ref, directory).filter_map { File.basename(it)[/\A\d+/] }
@@ -103,7 +119,11 @@ module Upgrade
     # The versions of every migration directory at a ref, the primary's first (spec 081 decision 10).
     def all_migration_versions(ref) = MIGRATION_DIRECTORIES.flat_map { migration_versions(ref, it) }
 
-    def show(ref, path) = git("show", "#{ref}:#{path}", binmode: true)
+    # A file as the ref has it.
+    #
+    # @param path [String] app-relative, as `migration_files` returns it
+    # @return [String] its content, binary
+    def show(ref, path) = git("show", "#{ref}:#{layout_prefix(ref)}#{path}", binmode: true)
 
     def ancestor?(ref) = Open3.capture3("git", "merge-base", "--is-ancestor", ref, "HEAD", chdir: @dir).last.success?
 
@@ -112,6 +132,15 @@ module Upgrade
     def remote? = !git("remote").strip.empty?
 
     private
+      # `app/` or an empty string, by whether the ref holds `app/Gemfile`; a ref with neither has no app to move, so its
+      # paths are taken as they are (the layout before the move).
+      def layout_prefix(ref)
+        @prefixes ||= {}
+        @prefixes[ref] ||= WyrmsHoard::RepositoryLayout.of(@dir, ref)
+      rescue WyrmsHoard::RepositoryLayout::Unknown
+        @prefixes[ref] = ""
+      end
+
       def git(*args, binmode: false)
         out, err, status = Open3.capture3("git", *args, chdir: @dir, binmode:)
         raise Error, "git #{args.join(" ")} failed: #{err.strip}" unless status.success?
