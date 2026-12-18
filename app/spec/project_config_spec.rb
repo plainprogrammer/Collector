@@ -3,8 +3,9 @@ require "open3"
 require "yaml"
 
 RSpec.describe "Worktree project configuration" do
-  def git_ignored?(path)
-    _out, status = Open3.capture2e("git", "check-ignore", "-q", "--no-index", path, chdir: Rails.root.to_s)
+  # `directory` is the folder the path is relative to: the app's, unless the file belongs to the repository's root.
+  def git_ignored?(path, directory: Rails.root)
+    _out, status = Open3.capture2e("git", "check-ignore", "-q", "--no-index", path, chdir: directory.to_s)
     status.success?
   end
 
@@ -41,7 +42,10 @@ RSpec.describe "Worktree project configuration" do
   end
 
   describe "Claude Code worktree directory" do
-    it "is ignored by git" do
+    # Claude Code puts a `--worktree` checkout in `.claude/worktrees/` of the repository root, so the root's ignore
+    # file carries the pattern (the transitional one of spec 095, which #481's keeps).
+    it "is ignored by git where Claude Code puts it, the repository root", :aggregate_failures do
+      expect(git_ignored?(".claude/worktrees/example/Gemfile", directory: RepositoryRoot.dir)).to be(true)
       expect(git_ignored?(".claude/worktrees/example/Gemfile")).to be(true)
     end
 
