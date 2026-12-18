@@ -99,8 +99,8 @@ All bars were met, so no fallback (`quick_check` instead of `integrity_check`, o
 
 ## Phase 7 reading (documents)
 
-Read: plan.md 1-163 and Phase 7 (2971-3209); spec 030 AC-4.4, AC-5.1, AC-5.6, AC-5.7, AC-6.1, FR-7, FR-9, "Documents that change"; ADR 0024; plan-review N2 and m4; .claude/rules/documentation.md, testing.md, sqlite-and-migrations.md; README.md, CLAUDE.md, docs/releasing.md, docs/roadmap.md, docs/specs/README.md (030 row present), docs/adr/README.md (0024 line present; its "Expected" line names no backup mechanism, so nothing to remove).
-Checked against the code: lib/collector/backup.rb, backup/{archive,manifest,create,restore,snapshot,databases}.rb, lib/tasks/backup.rake, bin/backup-smoke, config/deploy.yml (alias `backup`, commented `/srv/collector-backups:/backups` volume), .github/workflows/ci.yml (Backup smoke test step after Smoke test), config/database.yml (production.sqlite3 and the three others), compose.yaml (service `web`, volume `collector_storage`).
+Read: plan.md 1-163 and Phase 7 (2971-3209); spec 030 AC-4.4, AC-5.1, AC-5.6, AC-5.7, AC-6.1, FR-7, FR-9, "Documents that change"; ADR 0024; plan-review N2 and m4; .claude/rules/documentation.md, testing.md, sqlite-and-migrations.md; README.md, CLAUDE.md, docs/releasing.md, ../docs/roadmap.md, docs/specs/README.md (030 row present), docs/adr/README.md (0024 line present; its "Expected" line names no backup mechanism, so nothing to remove).
+Checked against the code: lib/collector/backup.rb, backup/{archive,manifest,create,restore,snapshot,databases}.rb, lib/tasks/backup.rake, bin/backup-smoke, config/deploy.yml (alias `backup`, commented `/srv/collector-backups:/backups` volume), ../.github/workflows/app.yml (Backup smoke test step after Smoke test), config/database.yml (production.sqlite3 and the three others), compose.yaml (service `web`, volume `collector_storage`).
 
 | Criterion | What was read / checked |
 |---|---|
