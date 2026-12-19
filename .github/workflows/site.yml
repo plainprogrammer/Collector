@@ -1,7 +1,7 @@
-# The site's workflow (spec 098, ADR 0034 decision 2): builds the site in site/ and nothing else. It has no deploy step
-# and publishes nothing; where the site is hosted is not decided. The filter is the site's folder, the Ruby pin the
-# build runs on and this file, so a pull request that changes only the site starts this workflow and the root job, and
-# none of the app's CI (app.yml's filter names no path of the site).
+# The site's workflow (spec 098, ADR 0034 decision 2): builds the site in site/ and runs the old-name check (spec 100,
+# #515). It has no deploy step and publishes nothing; where the site is hosted is not decided. The filter is the
+# site's folder, the Ruby pin the build runs on and this file, so a pull request that changes only the site starts this
+# workflow and the root job, and none of the app's CI (app.yml's filter names no path of the site).
 name: Site
 
 on:
@@ -48,3 +48,11 @@ jobs:
       - name: Build the site
         working-directory: site
         run: bin/build
+
+      # The old-name check (spec 100, #515): the application's old name stays out of the site's files too. It is the app's
+      # script, which needs only Ruby and git, and it judges the app and the root as bin/ci checks does. app.yml's filter
+      # names no path of the site, so this step is what covers a change of the site alone.
+      - name: Check that the old name stays out
+        if: ${{ !cancelled() }}
+        working-directory: app
+        run: ruby script/old_name/check.rb
