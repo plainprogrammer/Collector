@@ -83,3 +83,19 @@ no Critical and no Important finding, no contract drift, four Minor findings, al
 in `568565ea`. The matrix, the branch coverage (14 of 15, the push to `main` owed after the merge), the rulings and
 the approval are in `evidence.md`. Three throwaway pull requests against the branch served the coverage: #519
 (`.ruby-version` alone starts `site.yml`), #520 (an app-only change does not) and #518 (closed as faulty).
+
+## Distillation (`distill-feature`)
+
+Run on 2026-12-18, before the merge. The spec lists one area with a doc, release and deploy.
+
+- `docs/architecture/release-and-deploy.md` holds what the spec established there: the Scope bullet for the site's
+  workflow and Dependabot entry, the invariant "The site's workflow is `.github/workflows/site.yml`…", `site.yml` in
+  the Ruby paragraph and the path-filter paragraph, the `/site` entry in the Dependabot paragraph, a Named constants
+  row, the spec in Sources (written with the change, `e46ced1b` and `568565ea`) and a Distillation log row naming #516
+  (`85dee896`).
+- Not distilled, because no area doc covers it: the site itself (Story 1 and AC-3.6). Its rules live in
+  `site/AGENTS.md` at the repository root. The root documents of AC-3.2 and AC-3.3 are the layout's own home.
+- The index row reads "Frozen in part: Story 2 … and AC-3.1 …, by release and deploy", Plan "none" (a bounded spec
+  has no plan, so nothing is owed a retirement). The spec carries its frozen line (`426de5c8`). No supersession.
+- No ADR proposed: Jekyll and the side's place were decided by ADR 0034 and the repository layout. `CLAUDE.md`
+  restates nothing the spec changed.

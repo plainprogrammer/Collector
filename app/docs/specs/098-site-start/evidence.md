@@ -77,6 +77,12 @@ failures in the four spec files that read the changed root files; and on #516 ev
 Declined to judge by the reviewer: whether `NOTICE`'s "no licence statement for it beyond the line under 'The
 repository'" implies the site's content is AGPL, which #401 has not ruled.
 
+## Changes after the reviewed head
+
+After `568565ea` the branch changed documents only: this folder, five lessons under `docs/lessons/` (`e6502d4c`), the
+area doc's Distillation log row and the index row (`85dee896`), and the spec's frozen line (`426de5c8`). No file under
+`site/` or `.github/`, and no code, changed.
+
 ## User Approval
 
 - Approved by: James Thompson
