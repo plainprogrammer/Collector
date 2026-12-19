@@ -2,7 +2,7 @@
 
 **Type:** bounded
 **Status:** Approved (by the worker on 2026-12-18: the coordinator stopped without answering Gate A and said to decide; both recommendations taken, to be confirmed or changed by a PATCH at the pull request)
-**Version:** 1.0.1
+**Version:** 1.0.2
 **Created:** 2026-12-18
 **Branch:** `100-old-name-site`
 **Issue:** [#515](https://github.com/plainprogrammer/wyrmshoard/issues/515)
@@ -85,10 +85,13 @@ Both were put to the coordinator at Gate A, who stopped without answering; the w
 - [ ] **AC-2.2** Given `WyrmsHoard::PushScope::APP_TRIGGERS` and the two `paths` lists of `app.yml` When they are read
   Then they are unchanged, no path of them is under `site/`, and `spec/image_publishing_spec.rb` and
   `spec/lib/wyrms_hoard/push_scope_spec.rb` pass.
-- [ ] **AC-2.3** Given a draft probe pull request whose base is `100-old-name-site` and whose diff is `COLLECTOR_X` in a
-  page under `site/` and nothing else When its checks finish Then the `Site` workflow's old-name step fails and names the
-  page and line, the build step is green, `root.yml` ran and `app.yml` did not run. The probe's number is recorded in
-  `verification.md` and the probe is closed unmerged.
+- [ ] **AC-2.3** Given a commit whose diff is `COLLECTOR_X` in a page under `site/` and nothing else When `bin/ci`
+  runs on it (the pre-push hook's run) Then the old-name step fails and names the page and line, and the real-tree
+  example of `spec/script/old_name/check_spec.rb` fails with it, with every other step passing; and given the `Site`
+  workflow's run on this pull request's head, the step "Check that the old name stays out" ran after the build and
+  passed on the clean tree. (A probe pull request on GitHub, whose `Site` step fails on the page, was the first form of
+  this criterion; it could not be pushed, because the pre-push hook refuses exactly that commit, and the maintainer
+  alone may bypass the hook. PATCH 1.0.2.)
 - [ ] **AC-2.4** Given this spec's pull request When its checks finish Then the `Site` workflow is green on the head
   commit, and `bin/ci checks` is green with the check reading `site/`.
 
@@ -157,5 +160,6 @@ Both were put to the coordinator at Gate A, who stopped without answering; the w
 
 | Version | Date | Change |
 |---------|------|--------|
+| 1.0.2 | 2026-12-19 | PATCH, found when the probe was pushed: AC-2.3's probe pull request cannot be pushed through the pre-push hook, which fails on the very commit that proves the check (that failure is itself the proof, recorded in `verification.md`); the criterion asks for the local run and the `Site` step's green run, and the GitHub-side failing probe is left to the maintainer, who may bypass the hook |
 | 1.0.1 | 2026-12-18 | PATCH, found while writing `site/AGENTS.md`: AC-3.6 asked the file to spell the old name's forms, but the check now reads that file and would fail on them; it names the old name and where the forms are listed, and spells none |
 | 1.0.0 | 2026-12-18 | Approved by the worker after the Opus review's two blocking and four major findings were fixed |

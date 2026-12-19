@@ -1,6 +1,6 @@
 # Verification: spec 100, the old-name check reads `site/`
 
-Spec 1.0.1. Branch `100-old-name-site`, issue [#515](https://github.com/plainprogrammer/wyrmshoard/issues/515).
+Spec 1.0.2. Branch `100-old-name-site`, issue [#515](https://github.com/plainprogrammer/wyrmshoard/issues/515).
 
 ## Criteria
 
@@ -11,7 +11,7 @@ Spec 1.0.1. Branch `100-old-name-site`, issue [#515](https://github.com/plainpro
 | AC-1.7 | PASS | `OldName.advice`: the app-only sentence is byte-for-byte the old one; a root or site finding gets "has no exclusion: ask the maintainer" and no "add an exclusion". Interpretation recorded: for a root-only failure the summary says the root and `site/` have no exclusion and does not mention the app's list, which says the same thing in the other direction. |
 | AC-2.1 | PASS (by reading) | `.github/workflows/site.yml`: the step "Check that the old name stays out" follows "Build the site", with `if: ${{ !cancelled() }}`, `working-directory: app` and `run: ruby script/old_name/check.rb`; filters, pins, permissions and timeout are unchanged; the header no longer says "nothing else". No guard spec holds it (spec 100 decision 2). |
 | AC-2.2 | PASS | `APP_TRIGGERS` and `app.yml` unchanged (only comment lines of `push_scope.rb` changed); `spec/image_publishing_spec.rb`, `spec/advisory_response_spec.rb`, `spec/lib/wyrms_hoard/push_scope_spec.rb` and `spec/script/old_name`: 170 examples, 0 failures. |
-| AC-2.3 | PENDING | The probe pull request (below). |
+| AC-2.3 | PARTLY (see below) | The local run of a site-only commit with an old-name form: recorded below. The `Site` step's run on the pull request's head: pending CI. |
 | AC-2.4 | PENDING | The `Site` workflow and the app checks on the head commit (below). |
 | AC-3.1 | PASS (by reading) | `release-and-deploy.md`: the old-name paragraph (`site/` read, no exclusion, the folder's README and ignore file read, spec 100 cited), the path-filter paragraph, the site-workflow paragraph, the exception to "root files the app's checks read run the app's CI", Sources. The Distillation log row is `distill-feature`'s, written before the pull request is ready. |
 | AC-3.2 | PASS (by reading) | `docs/repository-layout.md`: the tree comment for `site.yml`, the App bullet's exception, the Site bullet, the sentence on what the check reads. |
@@ -40,4 +40,8 @@ Read-only Opus review at high effort of commits `15b5a784`, `b00375ba`, `053f4ef
 
 ## Probe and CI
 
-To be filled in: the probe pull request's number and what its `Site` run showed (AC-2.3), and the pull request's checks on the head commit (AC-2.4).
+**The probe, run locally (2026-12-19).** Branch `100-old-name-site-probe` (local only, commit `e97a8715`, one added line, `PROBE: COLLECTOR_X=1`, in `site/index.md`, on top of `fea5fa13`). `git push` ran the pre-push hook's full `bin/ci` and the hook blocked the push: "Names: the old name stays out" failed with `site/index.md:14: an environment variable` and the summary "1 found. Use the new name (spec 092 decision 2). A file of the root or of site/ has no exclusion: ask the maintainer where the old name must stay (spec 100).", and the one RSpec failure of the four workers was "finds nothing in the real repository root's files either" (`site/index.md:14: an environment variable`); every other step and example passed. The same script is the `Site` workflow's step, so its failure on that commit is the proof of AC-1.1 and AC-1.6 on a real site-only diff.
+
+**What was not done.** The probe could not become a pull request on GitHub with a failing `Site` step: the only ways to push it are a hook bypass (`--no-verify`, the maintainer's to answer) or a route that skips the hook, and the worker took neither. The coordinator was asked and stopped without answering; the worker chose to change AC-2.3 (PATCH 1.0.2) to the local run plus the `Site` step's green run. **Owed to the maintainer:** if the GitHub-side failing run is wanted, `git push --no-verify -u origin 100-old-name-site-probe` from this worktree opens it (the branch is still here), then a draft pull request with base `100-old-name-site`, closed unmerged.
+
+**The pull request's checks on the head commit (AC-2.4)** and **the `Site` step's green run (AC-2.3)**: to be filled in from pull request #522.
