@@ -80,8 +80,8 @@ probe's merge, `7b2e8761`, one commit earlier), every check passed:
 
 SPEC-ALIGNED WITH NOTES. One read-only `code-reviewer` (`sdd-review`) reviewed `9f051026..cec73298`: ready to merge,
 no Critical and no Important finding, no contract drift, four Minor findings, all fixed at the maintainer's direction
-in `568565ea`. The matrix, the branch coverage (14 of 15 at the review; the push to `main` was shown after the merge, so 15 of 15), the rulings and
-the approval are in `evidence.md`. Three throwaway pull requests against the branch served the coverage: #519
+in `568565ea`. The matrix, the branch coverage (14 of 15 at sign-off; the push to `main` was shown after the
+merge, so 15 of 15), the rulings and the approval are in `evidence.md`. Three throwaway pull requests against the branch served the coverage: #519
 (`.ruby-version` alone starts `site.yml`), #520 (an app-only change does not) and #518 (closed as faulty).
 
 ## Distillation (`distill-feature`)
@@ -99,3 +99,13 @@ Run on 2026-12-18, before the merge. The spec lists one area with a doc, release
   has no plan, so nothing is owed a retirement). The spec carries its frozen line (`426de5c8`). No supersession.
 - No ADR proposed: Jekyll and the side's place were decided by ADR 0034 and the repository layout. `CLAUDE.md`
   restates nothing the spec changed.
+
+## Follow-up after the merge (branch `098-followup-evidence`)
+
+Run on 2026-12-18, after #516 merged at `21848c20`. It records the push half of AC-2.1 (`site.yml` run 50439217476,
+success, linked from #483), settles the sentences above that called it owed or the merge future, and changes no
+other record. `spec.md` is untouched (spec 027 D4) and the index row stays "Frozen in part" with Plan "none": the
+area doc covers only Story 2 and AC-3.1. The coordinator confirmed the routing (a direct documentation fix, no spec
+or plan). One read-only Opus review of `625fdaed`: SPEC-ALIGNED WITH NOTES, no Critical and no Important finding.
+Its one Minor finding that mattered, "14 of 15 at the review" against evidence.md's "at sign-off", is fixed; the
+other, a cell in evidence.md that reads a little redundantly, is left as history. `bin/ci checks` passes.
