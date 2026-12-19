@@ -39,3 +39,4 @@ Fix: M2 — the repository layout's four sentences on a future move now describe
 Fix: M3 — the area doc's sentence on version updates names the Bundler entries — read
 Fix: M4 — site/AGENTS.md says what strict variables forbid — read
 Phase: review — complete — 2026-12-18 — evidence PASS
+Phase: finish — complete — 2026-12-18
