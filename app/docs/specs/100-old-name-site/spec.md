@@ -2,7 +2,7 @@
 
 **Type:** bounded
 **Status:** Approved (by the worker on 2026-12-18: the coordinator stopped without answering Gate A and said to decide; both recommendations taken, to be confirmed or changed by a PATCH at the pull request)
-**Version:** 1.0.0
+**Version:** 1.0.1
 **Created:** 2026-12-18
 **Branch:** `100-old-name-site`
 **Issue:** [#515](https://github.com/plainprogrammer/wyrmshoard/issues/515)
@@ -119,8 +119,9 @@ Both were put to the coordinator at Gate A, who stopped without answering; the w
   only builds. The rows of those specs are not edited (one row per worker; their supersession is recorded in this row).
 - [ ] **AC-3.6** Given `site/AGENTS.md` When it is read Then it says that the old-name check reads every tracked file under
   `site/`, that CI runs it in the `Site` workflow, how to run it locally (`ruby script/old_name/check.rb` from `app/`, which
-  a site change may run though it changes nothing outside `site/`), and that the old name's forms (Collector,
-  `COLLECTOR_…`, `collector-…`) are not to be written in the site; its other content is unchanged.
+  a site change may run though it changes nothing outside `site/`), and that the application's old name, which spec 092 describes
+  and the script lists, is not to be written in the site; it does not spell the forms, because the check would fail on
+  the file that spells them. Its other content is unchanged.
 
 ## Contracts
 
@@ -151,3 +152,10 @@ Both were put to the coordinator at Gate A, who stopped without answering; the w
 - Reading `mobile/`, which does not exist yet; a side added later extends the list in its own change.
 - Any change to the site's pages, `site/bin/build`, `site/README.md` or `_config.yml`.
 - A Dependabot, licence or branch-protection change.
+
+## Changelog
+
+| Version | Date | Change |
+|---------|------|--------|
+| 1.0.1 | 2026-12-18 | PATCH, found while writing `site/AGENTS.md`: AC-3.6 asked the file to spell the old name's forms, but the check now reads that file and would fail on them; it names the old name and where the forms are listed, and spells none |
+| 1.0.0 | 2026-12-18 | Approved by the worker after the Opus review's two blocking and four major findings were fixed |
