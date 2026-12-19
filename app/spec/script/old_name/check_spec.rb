@@ -279,18 +279,18 @@ RSpec.describe OldName::Check, type: :model do # rubocop:disable RSpec/SpecFileP
     let(:root_finding) { OldName::Finding.new(path: "site/index.md", line: 1, form: "the capitalised name") }
 
     it "keeps the exclusion sentence for a finding in the app, and says nothing of the root", :aggregate_failures do
-      advice = OldName.advice([ app_finding ], [])
+      advice = OldName.advice({ app: [ app_finding ], root: [] })
       expect(advice).to eq("Use the new name (spec 092 decision 2), or, where the old one must stay, add an exclusion with its reason in script/old_name/check.rb.")
     end
 
     it "says a root or site file has no exclusion and offers none", :aggregate_failures do
-      advice = OldName.advice([], [ root_finding ])
+      advice = OldName.advice({ app: [], root: [ root_finding ] })
       expect(advice).to include("Use the new name (spec 092 decision 2)", "no exclusion", "ask the maintainer")
       expect(advice).not_to include("add an exclusion")
     end
 
     it "gives both sentences when both passes found something" do
-      expect(OldName.advice([ app_finding ], [ root_finding ])).to include("add an exclusion with its reason", "no exclusion")
+      expect(OldName.advice({ app: [ app_finding ], root: [ root_finding ] })).to include("add an exclusion with its reason", "no exclusion")
     end
   end
 

@@ -21,7 +21,8 @@ module OldName
   # What the second pass reads at the repository's root: what the move left there (spec 095 decision 11), the root's
   # agent instructions, AGENTS.md and CLAUDE.md (spec 096 decision 8), and everything tracked under the site's folder,
   # its pages and its instructions alike (spec 100: the site is what the project says publicly, and it has no history
-  # document that may name the old name). The pass has no exclusion. Paths are relative to the repository's root.
+  # document that may name the old name; the site's workflow, `site.yml`, runs the check for a change of `site/` alone,
+  # because `app.yml` doesn't start for it). The pass has no exclusion. Paths are relative to the repository's root.
   ROOT_DIRECTORIES = %w[.github/ .githooks/ site/].freeze
   ROOT_FILES = %w[orca.yaml .worktreeinclude AGENTS.md CLAUDE.md].freeze
 
@@ -116,14 +117,13 @@ module OldName
   # What to tell the author of a failure. An exclusion can only be added for an app file, so a root or site file's
   # finding must not be sent to `EXCLUSIONS` (spec 100 AC-1.7).
   #
-  # @param app_found [Array<Finding>] the findings of the app's pass
-  # @param root_found [Array<Finding>] the findings of the root's and the site's pass
+  # @param passes [Hash{Symbol => Array<Finding>}] what {check_passes} returned
   # @return [String] one or two sentences
-  def self.advice(app_found, root_found)
+  def self.advice(passes)
     sentence = +"Use the new name (spec 092 decision 2)"
-    sentence << ", or, where the old one must stay, add an exclusion with its reason in script/old_name/check.rb" if app_found.any?
+    sentence << ", or, where the old one must stay, add an exclusion with its reason in script/old_name/check.rb" if passes[:app].any?
     sentence << "."
-    sentence << " A file of the root or of site/ has no exclusion: ask the maintainer where the old name must stay (spec 100)." if root_found.any?
+    sentence << " A file of the root or of site/ has no exclusion: ask the maintainer where the old name must stay (spec 100)." if passes[:root].any?
     sentence
   end
 
@@ -214,7 +214,7 @@ if $PROGRAM_NAME == __FILE__
     puts "The old name appears nowhere outside its exclusions (spec 092)."
   else
     warn found.map(&:to_s)
-    warn "\n#{found.size} found. #{OldName.advice(passes[:app], passes[:root])}"
+    warn "\n#{found.size} found. #{OldName.advice(passes)}"
     exit 1
   end
 end
