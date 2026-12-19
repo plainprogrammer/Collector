@@ -201,6 +201,99 @@ RSpec.describe OldName::Check, type: :model do # rubocop:disable RSpec/SpecFileP
     end
   end
 
+  # Spec 100 (issue #515): the site holds agent instructions of its own and the pages a visitor reads, so its tracked files
+  # are read with the root's, with no exclusion.
+  describe "the site's files (spec 100)", :git_sandbox do
+    let(:repo) { Pathname(new_repo(root.to_s, app: true, extra_files: extra)) }
+    let(:extra) { {} }
+
+    def whole_check = OldName.check_all(repo.join("app"), repo, exclusions: [])
+
+    {
+      "a page" => "site/index.md",
+      "an instruction file" => "site/AGENTS.md",
+      "the file that imports it" => "site/CLAUDE.md",
+      "the layout" => "site/_layouts/default.html",
+      "the stylesheet" => "site/assets/site.css"
+    }.each do |kind, path|
+      context "with the old name in #{kind}" do
+        let(:extra) { { path => "x\nCOLLECTOR_HTTPS=1\n" } }
+
+        it "finds it and names the file, the line and the form (AC-1.1)" do
+          expect(whole_check.map(&:to_s)).to eq([ "#{path}:2: an environment variable" ])
+        end
+      end
+    end
+
+    context "with a site path that is a form of the old name" do
+      let(:extra) { { "site/collector-mark.svg" => "<svg/>\n" } }
+
+      it "finds the path (AC-1.2)" do
+        expect(whole_check.map(&:to_s)).to eq([ "site/collector-mark.svg: a hyphenated name in the path" ])
+      end
+    end
+
+    context "with only what decision 10 keeps" do
+      let(:extra) { { "site/index.md" => "A collector adds cards by collector number; the export is collector-export.\n" } }
+
+      it "passes (AC-1.3)" do
+        expect(whole_check).to be_empty
+      end
+    end
+
+    context "with the form an app exclusion excuses, in the app and in the site" do
+      let(:extra) { { "app/spec/kept.rb" => "collector-backup-1\n", "site/spec/kept.rb" => "collector-backup-1\n" } }
+
+      it "excuses it in the app only and raises no stale exclusion (AC-1.4)" do
+        exclusions = [ OldName::Exclusion.new(path: "spec/kept.rb", pattern: /collector-backup/, reason: "r") ]
+        found = OldName.check_all(repo.join("app"), repo, exclusions:)
+        expect(found.map(&:to_s)).to eq([ "site/spec/kept.rb:1: a hyphenated name" ])
+      end
+    end
+
+    it "reads a site path through the second pass's lists and through no other (AC-1.5)", :aggregate_failures do
+      %w[site/index.md site/AGENTS.md site/_layouts/default.html site/assets/site.css].each do |path|
+        expect(OldName.read?(path, OldName::ROOT_DIRECTORIES, OldName::ROOT_FILES)).to be(true), path
+        expect(OldName.read?(path)).to be(false), path
+      end
+      %w[mobile/x.rb README.md docs/roadmap.md].each do |path|
+        expect(OldName.read?(path, OldName::ROOT_DIRECTORIES, OldName::ROOT_FILES)).to be(false), path
+      end
+    end
+
+    context "when the script is run as a command from app/ with the old name in a page" do
+      let(:extra) { { "site/index.md" => "COLLECTOR_HTTPS=1\n" } }
+
+      it "exits 1, names the page and says the site has no exclusion (AC-1.6, AC-1.7)", :aggregate_failures do
+        _out, err, status = Open3.capture3(GitSandbox::ENV_OVERRIDES, "ruby", Rails.root.join("script/old_name/check.rb").to_s,
+          chdir: repo.join("app").to_s)
+
+        expect(status.exitstatus).to eq(1)
+        expect(err).to include("site/index.md:1: an environment variable", "no exclusion")
+      end
+    end
+  end
+
+  describe ".advice (spec 100 AC-1.7)" do
+    let(:app_finding) { OldName::Finding.new(path: "app/x.rb", line: 1, form: "the capitalised name") }
+    let(:root_finding) { OldName::Finding.new(path: "site/index.md", line: 1, form: "the capitalised name") }
+
+    it "keeps the exclusion sentence for a finding in the app, and says nothing of the root", :aggregate_failures do
+      advice = OldName.advice({ app: [ app_finding ], root: [] })
+      expect(advice).to eq("Use the new name (spec 092 decision 2), or, where the old one must stay, add an exclusion with its reason in script/old_name/check.rb.")
+    end
+
+    it "says a root or site file has no exclusion and offers none", :aggregate_failures do
+      advice = OldName.advice({ app: [], root: [ root_finding ] })
+      expect(advice).to include("Use the new name (spec 092 decision 2)", "no exclusion", "ask the maintainer")
+      expect(advice).not_to include("add an exclusion")
+    end
+
+    it "gives both sentences when both passes found something" do
+      expect(OldName.advice({ app: [ app_finding ], root: [ root_finding ] })).to include("add an exclusion with its reason", "no exclusion")
+    end
+  end
+
   it "finds nothing in the real repository root's files either" do
     root = RepositoryRoot.dir
     found = described_class.new(root, directories: OldName::ROOT_DIRECTORIES, loose_files: OldName::ROOT_FILES, exclusions: []).call

@@ -40,3 +40,12 @@ at the pages while you work, run `bundle exec jekyll serve`. `_site/` and `.jeky
 them.
 
 The Ruby version is the repository root's `.ruby-version`; the site has none of its own.
+
+## The old name stays out
+
+The app's old name is not written anywhere in `site/`: a check reads every tracked file under `site/` (these instruction
+files too) and fails on any form of it (spec 092 describes the name and its forms, and `app/script/old_name/check.rb` lists
+them). This file doesn't spell them, or the check would fail on it. CI runs
+the check in the `Site` workflow, after the build. To run it before you push, run `ruby script/old_name/check.rb` from
+`app/`; it only reads files, so it is fine to run from a session in `site/`. A finding in `site/` has no exclusion:
+if a page truly needs the old name, open an issue and ask the maintainer.

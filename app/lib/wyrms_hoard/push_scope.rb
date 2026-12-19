@@ -37,7 +37,9 @@ module WyrmsHoard
     # It holds every root file an app spec or a `bin/ci checks` step reads, so a root-only change that breaks one shows
     # red on its own pull request: the root workflow (`root.yml`), the root `.claude/settings.json`, `.dockerignore`, and
     # the root `AGENTS.md` and `CLAUDE.md` that the old-name check reads (spec 096 decision 5, spec 095 decision 7).
-    # `README.md` and `NOTICE` are read by nothing and are not here. The order matches the workflow's two `paths` lists.
+    # `site/**` is read by that check too and is not here on purpose: the site's workflow (`site.yml`) runs the check
+    # for a change of the site alone (spec 100 decision 2). `README.md` and `NOTICE` are read by nothing and are not
+    # here. The order matches the workflow's two `paths` lists.
     APP_TRIGGERS = %w[
       app/** .ruby-version LICENSE .gitignore .dockerignore AGENTS.md CLAUDE.md orca.yaml .worktreeinclude .githooks/**
       .claude/settings.json .github/dependabot.yml .github/workflows/app.yml .github/workflows/serial.yml

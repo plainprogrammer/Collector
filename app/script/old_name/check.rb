@@ -2,10 +2,11 @@
 # outside a written exclusion (spec 092 decisions 9 to 11, FR-9, issue #438). It matches the old name's forms, never the
 # word: "a collector" is the person, collector_number the card's collector line, collector-export the export's
 # identifier, and those stay (decision 10). Run as `ruby script/old_name/check.rb` from app/ (the bin/ci checks step, so a
-# documentation-only push runs it too): it judges the app's files, then the files that stay at the repository's root
-# (the workflows, the Git hooks, orca.yaml, .worktreeinclude, and the root's AGENTS.md and CLAUDE.md, which a session
-# started at the root takes as its instructions; spec 095 decision 11, spec 096 decision 8). Development tooling: under script/,
-# outside the image.
+# documentation-only push runs it too, and the site's workflow, which covers a change of site/ alone): it judges the
+# app's files, then the files outside the app that have no exclusion: the root's (the workflows, the Git hooks,
+# orca.yaml, .worktreeinclude, and the root's AGENTS.md and CLAUDE.md, which a session started at the root takes as its
+# instructions; spec 095 decision 11, spec 096 decision 8) and every tracked file of site/ (spec 100, #515).
+# Development tooling: under script/, outside the image.
 return if defined?(OldName)
 
 require "open3"
@@ -17,9 +18,12 @@ module OldName
   DIRECTORIES = %w[app/ bin/ config/ db/ lib/ public/ script/ spec/ .claude/hooks/ .claude/rules/ .claude/skills/].freeze
   FILES = %w[.dockerignore .rubocop.yml .yardopts Dockerfile compose.yaml Gemfile Gemfile.lock
     Rakefile config.ru CLAUDE.md .claude/CLAUDE.md].freeze
-  # What the second pass reads at the repository's root: what the move left there (spec 095 decision 11) and the root's
-  # agent instructions, AGENTS.md and CLAUDE.md (spec 096 decision 8). Paths are relative to the repository's root.
-  ROOT_DIRECTORIES = %w[.github/ .githooks/].freeze
+  # What the second pass reads at the repository's root: what the move left there (spec 095 decision 11), the root's
+  # agent instructions, AGENTS.md and CLAUDE.md (spec 096 decision 8), and everything tracked under the site's folder,
+  # its pages and its instructions alike (spec 100: the site is what the project says publicly, and it has no history
+  # document that may name the old name; the site's workflow, `site.yml`, runs the check for a change of `site/` alone,
+  # because `app.yml` doesn't start for it). The pass has no exclusion. Paths are relative to the repository's root.
+  ROOT_DIRECTORIES = %w[.github/ .githooks/ site/].freeze
   ROOT_FILES = %w[orca.yaml .worktreeinclude AGENTS.md CLAUDE.md].freeze
 
   # One form of the old name (decision 9), named in a failure.
@@ -88,16 +92,39 @@ module OldName
   # @return [Boolean]
   def self.read?(path, directories = DIRECTORIES, loose_files = FILES) = loose_files.include?(path) || directories.any? { path.start_with?(it) }
 
-  # Both passes of the check: the app's files with the written exclusions, then the root's files with none (a root file
-  # has nowhere the old name may stay). A stale exclusion of the first pass is a finding.
+  # Both passes of the check, kept apart: the app's files with the written exclusions, then the files of the root and of
+  # `site/` with none (nothing there may name the old name). A stale exclusion of the first pass is a finding.
+  #
+  # @param app_root [Pathname, String] the app's directory (where the check is run from)
+  # @param repository_root [Pathname, String] the repository's root
+  # @param exclusions [Array<Exclusion>] the app pass's exclusions
+  # @return [Hash{Symbol => Array<Finding>}] `:app` and `:root` (the root's and the site's files), each empty when clean
+  def self.check_passes(app_root, repository_root, exclusions: EXCLUSIONS)
+    {
+      app: Check.new(app_root, exclusions:).call,
+      root: Check.new(repository_root, directories: ROOT_DIRECTORIES, loose_files: ROOT_FILES, exclusions: []).call
+    }
+  end
+
+  # Both passes of the check as one list.
   #
   # @param app_root [Pathname, String] the app's directory (where the check is run from)
   # @param repository_root [Pathname, String] the repository's root
   # @param exclusions [Array<Exclusion>] the app pass's exclusions
   # @return [Array<Finding>] every finding of both passes, empty when the old name is nowhere
-  def self.check_all(app_root, repository_root, exclusions: EXCLUSIONS)
-    Check.new(app_root, exclusions:).call +
-      Check.new(repository_root, directories: ROOT_DIRECTORIES, loose_files: ROOT_FILES, exclusions: []).call
+  def self.check_all(app_root, repository_root, exclusions: EXCLUSIONS) = check_passes(app_root, repository_root, exclusions:).values.flatten
+
+  # What to tell the author of a failure. An exclusion can only be added for an app file, so a root or site file's
+  # finding must not be sent to `EXCLUSIONS` (spec 100 AC-1.7).
+  #
+  # @param passes [Hash{Symbol => Array<Finding>}] what {check_passes} returned
+  # @return [String] one or two sentences
+  def self.advice(passes)
+    sentence = +"Use the new name (spec 092 decision 2)"
+    sentence << ", or, where the old one must stay, add an exclusion with its reason in script/old_name/check.rb" if passes[:app].any?
+    sentence << "."
+    sentence << " A file of the root or of site/ has no exclusion: ask the maintainer where the old name must stay (spec 100)." if passes[:root].any?
+    sentence
   end
 
   # The forms in one file's text, line by line.
@@ -181,12 +208,13 @@ end
 if $PROGRAM_NAME == __FILE__
   repository_root, status = Open3.capture2("git", "rev-parse", "--show-toplevel")
   abort "git rev-parse --show-toplevel failed" unless status.success?
-  found = OldName.check_all(Dir.pwd, repository_root.strip)
+  passes = OldName.check_passes(Dir.pwd, repository_root.strip)
+  found = passes.values.flatten
   if found.empty?
     puts "The old name appears nowhere outside its exclusions (spec 092)."
   else
     warn found.map(&:to_s)
-    warn "\n#{found.size} found. Use the new name (spec 092 decision 2), or, where the old one must stay, add an exclusion with its reason in script/old_name/check.rb."
+    warn "\n#{found.size} found. #{OldName.advice(passes)}"
     exit 1
   end
 end
