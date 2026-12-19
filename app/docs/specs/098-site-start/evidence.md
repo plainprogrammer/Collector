@@ -23,7 +23,7 @@ script, and of a document criterion a reading. Commands run from `site/` at the 
 | AC-1.6 | `site/_layouts/default.html:8,12,14-15` | grep of `_site/` for a loaded absolute address | none | `568565ea` |
 | AC-1.7 | `site/Gemfile:4,9`, `site/Gemfile.lock` `PLATFORMS`, `site/_config.yml:2-3,10-13` | read | `jekyll`, `bigdecimal`; `x86_64-linux`; strict Liquid | `568565ea` |
 | AC-1.8 | `site/.gitignore:1-5` | `git status --short --ignored site` | `!! site/.jekyll-cache/`, `!! site/_site/` only | `568565ea` |
-| AC-2.1 | `.github/workflows/site.yml` | `gh pr checks 516` | `Build the site: pass`. The run for a push to `main` is owed after the merge | `568565ea` |
+| AC-2.1 | `.github/workflows/site.yml` | `gh pr checks 516` | `Build the site: pass`. Push half: run 50439217476, event `push`, branch `main`, head `21848c20` (the merge of #516): success (`gh run view 50439217476`) | `568565ea`; run: `21848c20` |
 | AC-2.2 | pull request #517 | `gh pr view 517 --json files,statusCheckRollup` | files `site/README.md`; workflows Site and Root, no App; merged as `7b2e8761` | `cfc59262` |
 | AC-2.3 | `site.yml:9-18`, `app.yml:11-56` | script over both `paths` lists | no app path under `site/`; no site path under `app/`; shared: `.ruby-version` | `568565ea` |
 | AC-2.4 | `site.yml:20-21,27,30-32,36-45` | script over `uses:` lines | no pin of `site.yml` missing from `app.yml` | `568565ea` |
@@ -37,7 +37,8 @@ script, and of a document criterion a reading. Commands run from `site/` at the 
 - Coverage command: `unsupported` (the test-strategy steering file declares none); the reviewer enumerated every
   changed branch by hand.
 - Threshold: `90`
-- Result: `93%`, 14 of 15 enumerated branches shown by a run. The reviewer found 10 of 15; four more were run
+- Result: `93%` at sign-off, 14 of 15 enumerated branches shown by a run; `100%`, 15 of 15, after the merge, when the
+  `push` to `main` trigger was shown (see Uncovered Branches). The reviewer found 10 of 15; four more were run
   afterwards: two warnings ("Jekyll logged 2 warnings or errors", exit 1), a warning followed by a raised error
   (exit 1), the `.ruby-version` trigger (throwaway pull request #519: workflows App, Root and Site, Site green) and an
   app-only change (throwaway pull request #520: App and Root, no Site). Both were closed without merging and their
@@ -47,7 +48,7 @@ script, and of a document criterion a reading. Commands run from `site/` at the 
 
 | Branch (file:line) | Test or Ruling |
 |--------------------|----------------|
-| `.github/workflows/site.yml:13-18`, the `push` to `main` trigger | Ruling: it can only run after the merge; the run is linked from #483 then (AC-2.1) |
+| `.github/workflows/site.yml:13-18`, the `push` to `main` trigger | Ruling: it can only run after the merge; the run is linked from #483 then (AC-2.1). Shown after the merge: `site.yml` run 50439217476 for the push of `21848c20` to `main`, success, linked from #483. No branch is left uncovered |
 
 ## Rulings
 

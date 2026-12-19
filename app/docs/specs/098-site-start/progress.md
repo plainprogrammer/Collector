@@ -41,3 +41,4 @@ Fix: M4 — site/AGENTS.md says what strict variables forbid — read
 Phase: review — complete — 2026-12-18 — evidence PASS
 Phase: finish — complete — 2026-12-18
 Ruling: the evidence's SHA moves from 568565ea to 85dee896 without a new sign-off question — the commits between changed documents only (lessons, the distillation log row, the index row), the two approved lists are unchanged, and the build probe and every check on the pull request were run again on the head — the maintainer reads the distillation in the pull request and can ask for the question
+Ruling: the push half of AC-2.1 is recorded after the merge, in verification.md and evidence.md only, spec.md untouched under spec 027 D4, the index row unchanged — site.yml run 50439217476 on 21848c20 passed and the row already reads Frozen in part per the legend — a later reading that wants the row changed is a one-line edit
