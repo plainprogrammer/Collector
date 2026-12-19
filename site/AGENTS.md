@@ -26,7 +26,9 @@ built with Jekyll. The root `AGENTS.md` loads with this file; its rules apply he
 - **A file that is not a page or an asset goes in `exclude`.** Jekyll publishes every file it is not told to leave out.
   When you add one (a document, a script, a folder of notes), add it to `exclude` in `_config.yml` in the same change.
 - **Every page sets `layout` and `title`.** The templates are strict: an undefined variable, an unknown filter, a
-  syntax error or a missing layout fails the build check.
+  syntax error or a missing layout fails the build check. Strict means a template can't read a front matter key that
+  some page doesn't set, not even as `{% if page.description %}` or with `| default:`. A key the layout reads is set
+  on every page, or the layout doesn't read it.
 - Hosting and deployment are not decided. Don't add a deploy step, a `CNAME` or a host's settings.
 - Change files in `site/` only. If the site needs something from the app or the root, open an issue.
 

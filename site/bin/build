@@ -9,7 +9,8 @@
 # Run it from anywhere; it builds site/ into site/_site/. The workflow (.github/workflows/site.yml) runs this file.
 
 Dir.chdir(File.expand_path("..", __dir__))
-ENV["BUNDLE_GEMFILE"] ||= File.expand_path("Gemfile")
+# Always the site's own Gemfile, whatever bundle the caller runs in (a hook under the app's `bundle exec`, say).
+ENV["BUNDLE_GEMFILE"] = File.expand_path("Gemfile")
 
 require "bundler/setup"
 require "jekyll"

@@ -67,7 +67,7 @@ wyrmshoard/
 ├── .github/
 │   ├── dependabot.yml           one entry per manifest ("Dependency updates"); the app's Bundler entry is at /app and the site's at /site, and every entry is labelled
 │   └── workflows/
-│       ├── app.yml              today's ci.yml: the app's CI, image and release publishing
+│       ├── app.yml              the app's CI, image and release publishing
 │       ├── serial.yml           the weekly serial run of the app's suite; works in app/
 │       ├── advisory-audit.yml   the daily advisory audit; works in app/
 │       ├── ghcr-cleanup.yml     the weekly package cleanup; works in app/
@@ -91,7 +91,7 @@ wyrmshoard/
 └── mobile/              [later] the native shells, when that work starts
 ```
 
-The app's `.claude/` moves to `app/.claude/`, so **a session started at the repository root loads none of the app's settings, hooks, rules or skills**; it loads only the root's own small `.claude/settings.json` (deny rules on the secrets, no hooks) and the root `AGENTS.md` through `CLAUDE.md`. The app's work starts in `app/`. Orca and the editors are pointed there (a step of #485, the maintainer's). Claude Code loads instruction files from the working folder up to the root, so a session started in `app/` sees the root's `AGENTS.md` and the app's `CLAUDE.md`, and a session started in `site/` sees the root's and the site's own, and not the app's unless it reads files there.
+The app's `.claude/` is `app/.claude/`, so **a session started at the repository root loads none of the app's settings, hooks, rules or skills**; it loads only the root's own small `.claude/settings.json` (deny rules on the secrets, no hooks) and the root `AGENTS.md` through `CLAUDE.md`. The app's work starts in `app/`. Orca and the editors are pointed there (a step of #485, the maintainer's). Claude Code loads instruction files from the working folder up to the root, so a session started in `app/` sees the root's `AGENTS.md` and the app's `CLAUDE.md`, and a session started in `site/` sees the root's and the site's own, and not the app's unless it reads files there.
 
 ## What belongs at the root
 
@@ -150,11 +150,11 @@ What the guard does not do (spec 096 decision 5, "Limits"):
 
 ## CI
 
-- **App.** `.github/workflows/app.yml` (today's `ci.yml`, renamed by #480). It runs for a pull request or a push to `main` that changes a path in its filter, which is `WyrmsHoard::PushScope::APP_TRIGGERS` (a spec holds the workflow's `paths` equal to it): `app/**`, `.ruby-version`, `LICENSE`, the root `.gitignore` and `.dockerignore`, `AGENTS.md`, `CLAUDE.md`, `orca.yaml`, `.worktreeinclude`, `.githooks/**`, the root's `.claude/settings.json`, `.github/dependabot.yml`, the four app workflows, `.github/workflows/root.yml`, `docs/north-star.md` and `docs/roadmap.md`. The five paths of spec 096 (`.github/workflows/root.yml`, `.claude/settings.json`, `.dockerignore`, `AGENTS.md`, `CLAUDE.md`) are root files an app spec or a `bin/ci checks` step reads, so a change to one runs the app's CI; `README.md` and `NOTICE` are read by nothing and run only the root job. It runs the Ruby steps with `working-directory: app`, reads the Ruby version from the root `.ruby-version`, and builds the image with `context: app`. A release tag runs it whole whatever the filter says: GitHub doesn't evaluate path filters for pushes of tags (github/docs, `data/reusables/actions/workflows/triggering-a-workflow-paths1.md`). Its jobs are today's: the checks, the RSpec shards, the image, the smoke tests and the release publishing. The scheduled workflows `serial.yml`, `advisory-audit.yml` and `ghcr-cleanup.yml` work in `app/` and have no path filter.
+- **App.** `.github/workflows/app.yml` (`ci.yml` until #480 renamed it). It runs for a pull request or a push to `main` that changes a path in its filter, which is `WyrmsHoard::PushScope::APP_TRIGGERS` (a spec holds the workflow's `paths` equal to it): `app/**`, `.ruby-version`, `LICENSE`, the root `.gitignore` and `.dockerignore`, `AGENTS.md`, `CLAUDE.md`, `orca.yaml`, `.worktreeinclude`, `.githooks/**`, the root's `.claude/settings.json`, `.github/dependabot.yml`, the four app workflows, `.github/workflows/root.yml`, `docs/north-star.md` and `docs/roadmap.md`. The five paths of spec 096 (`.github/workflows/root.yml`, `.claude/settings.json`, `.dockerignore`, `AGENTS.md`, `CLAUDE.md`) are root files an app spec or a `bin/ci checks` step reads, so a change to one runs the app's CI; `README.md` and `NOTICE` are read by nothing and run only the root job. It runs the Ruby steps with `working-directory: app`, reads the Ruby version from the root `.ruby-version`, and builds the image with `context: app`. A release tag runs it whole whatever the filter says: GitHub doesn't evaluate path filters for pushes of tags (github/docs, `data/reusables/actions/workflows/triggering-a-workflow-paths1.md`). Its jobs are today's: the checks, the RSpec shards, the image, the smoke tests and the release publishing. The scheduled workflows `serial.yml`, `advisory-audit.yml` and `ghcr-cleanup.yml` work in `app/` and have no path filter.
 - **Site.** `.github/workflows/site.yml` ([#483](https://github.com/plainprogrammer/wyrmshoard/issues/483), spec 098). It runs when `site/**`, the root `.ruby-version` or the workflow changes, and builds the site with `site/bin/build`, which fails on a Jekyll warning as well as an error. It has no deploy step: where the site is hosted is not decided.
 - **Root.** `.github/workflows/root.yml` ([#481](https://github.com/plainprogrammer/wyrmshoard/issues/481), spec 096), one job, `deploy-guard`, with **no path filter**: it runs for every pull request and every push to `main`, and fails on a tracked path under `deploy/`, a tracked `.gitmodules` and any gitlink, in the tip and in every commit of a pull request (`.githooks/deploy-guard`).
 - **Required checks.** `main` is protected with no required status check today, so a pull request that touches no path of the app's filter (`app/**` and the few root files it reads) simply has no app check, and no summary job is needed. If a path-filtered check is ever made required, an always-run summary job has to come first, or the pull requests that skip the filter would wait for a check that never reports.
-- **Hooks.** Claude Code's pre-push hook (`app/.claude/hooks/pre_push_ci.rb` after the move) runs the app's `bin/ci` only when a path of the app's filter changed (`bin/ci checks` alone for a documentation-only branch).
+- **Hooks.** Claude Code's pre-push hook (`app/.claude/hooks/pre_push_ci.rb`) runs the app's `bin/ci` only when a path of the app's filter changed (`bin/ci checks` alone for a documentation-only branch).
 
 ## Dependency updates
 
@@ -162,7 +162,7 @@ Version updates come from `.github/dependabot.yml`, one entry per manifest, so e
 
 | Side | Entry | Made by |
 |---|---|---|
-| `app/` | Bundler at `/app`, labelled `app` (today at `/`, with its security group) | #480 |
+| `app/` | Bundler at `/app`, labelled `app` (with its security group) | #480 |
 | `site/` | Bundler at `/site`, labelled `site`, after the app's entry | #483 (spec 098) |
 | the workflows | GitHub Actions at `/`, labelled `repo` | #480 adds the label |
 | the app's container base image | Docker at `/app`, labelled `app` (it edits `app/Dockerfile`) | #481 |
