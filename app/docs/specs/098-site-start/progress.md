@@ -34,3 +34,8 @@ Finding: M2 the repository layout keeps four sentences that speak of the move as
 Finding: M3 the area doc's sentence on version updates reads as being about the Docker entry — deferred
 Finding: M4 site/AGENTS.md does not warn that strict variables forbid reading an optional front matter key — deferred
 Ruling: the push to main trigger of site.yml is shown after the merge and not before — no branch but main can show it — the site would have no check on main until the next pull request if it failed to start
+Fix: M1 — site/bin/build sets BUNDLE_GEMFILE unconditionally — red exit 1 then green exit 0 with the app's Gemfile in the environment
+Fix: M2 — the repository layout's four sentences on a future move now describe the layout as it is — read
+Fix: M3 — the area doc's sentence on version updates names the Bundler entries — read
+Fix: M4 — site/AGENTS.md says what strict variables forbid — read
+Phase: review — complete — 2026-12-18 — evidence PASS

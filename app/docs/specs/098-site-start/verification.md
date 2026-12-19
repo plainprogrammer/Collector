@@ -75,3 +75,11 @@ probe's merge, `7b2e8761`, one commit earlier), every check passed:
 - **The spec's number.** `sdd new` chose 486 from a stale remote branch (`485-lift-ask-rules-for-the-move`); the
   folder and branch were renamed to 098 before the first commit.
 - **Not done here, by the spec:** `site/.claude/settings.json` (#514) and the old-name check reading `site/` (#515).
+
+## Implementation review
+
+SPEC-ALIGNED WITH NOTES. One read-only `code-reviewer` (`sdd-review`) reviewed `9f051026..cec73298`: ready to merge,
+no Critical and no Important finding, no contract drift, four Minor findings, all fixed at the maintainer's direction
+in `568565ea`. The matrix, the branch coverage (14 of 15, the push to `main` owed after the merge), the rulings and
+the approval are in `evidence.md`. Three throwaway pull requests against the branch served the coverage: #519
+(`.ruby-version` alone starts `site.yml`), #520 (an app-only change does not) and #518 (closed as faulty).

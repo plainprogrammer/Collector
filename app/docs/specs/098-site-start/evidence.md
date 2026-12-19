@@ -1,13 +1,11 @@
 # Evidence: spec 098, start `site/` for wyrmshoard.com
 
-**Status:** FAIL
-**SHA:** f0afc9c5f07b8c63a8a2c15b190806cf9bf75a71
-
-Status stays FAIL until the maintainer approves the two lists below (User Approval).
+**Status:** PASS
+**SHA:** 568565ea5b4abe0acbb45ef764f28a3b90b139b9
 
 One read-only `code-reviewer` reviewed `9f051026..cec73298` (the head differs from it only in this folder): **ready to
-merge, no Critical and no Important finding**, four Minor findings, no contract drift. There was nothing for the fix
-pass to fix; the Minor findings are deferred below. The criterion-by-criterion record, with what was read, is in
+merge, no Critical and no Important finding**, four Minor findings, no contract drift. The maintainer asked
+for the four Minor findings to be fixed before sign-off; they were, in `568565ea` (see Deferred Minors). The criterion-by-criterion record, with what was read, is in
 `verification.md`.
 
 ## Acceptance Criteria
@@ -17,22 +15,22 @@ script, and of a document criterion a reading. Commands run from `site/` at the 
 
 | AC | Test (file:line) | Command | Output excerpt | SHA |
 |----|------------------|---------|----------------|-----|
-| AC-1.1 | `site/bin/build` | `bin/build; find _site -type f` | exit 0; `assets/site.css`, `index.html`, `licence/index.html`, `self-hosting/index.html` | `f0afc9c5` |
+| AC-1.1 | `site/bin/build` | `bin/build; find _site -type f` | exit 0; `assets/site.css`, `index.html`, `licence/index.html`, `self-hosting/index.html` | `568565ea` |
 | AC-1.2 | probe script (scratchpad, not tracked) | `build_check_probe.sh site` | `ok clean (exit 0)`; `ok missing_layout`, `liquid_syntax`, `undefined_variable`, `undefined_filter`, `invalid_front_matter` `(exit 1)` | `7b2e8761` |
-| AC-1.3 | `site/index.md:8,11`, `site/_layouts/default.html:14-15` | read `_site/index.html` | "self-hostable web app for tracking collectibles", "This site is coming soon." | `f0afc9c5` |
-| AC-1.4 | `site/self-hosting.md:10-11` | read | one link, to `…/blob/main/app/README.md` | `f0afc9c5` |
-| AC-1.5 | `site/licence.md:8-10` | read | "GNU Affero General Public License, version 3 (GNU AGPL v3)", link to `…/blob/main/LICENSE` | `f0afc9c5` |
-| AC-1.6 | `site/_layouts/default.html:8,12,14-15` | grep of `_site/` for a loaded absolute address | none | `f0afc9c5` |
-| AC-1.7 | `site/Gemfile:4,9`, `site/Gemfile.lock` `PLATFORMS`, `site/_config.yml:2-3,10-13` | read | `jekyll`, `bigdecimal`; `x86_64-linux`; strict Liquid | `f0afc9c5` |
-| AC-1.8 | `site/.gitignore:1-5` | `git status --short --ignored site` | `!! site/.jekyll-cache/`, `!! site/_site/` only | `f0afc9c5` |
-| AC-2.1 | `.github/workflows/site.yml` | `gh pr checks 516` | `Build the site: pass`. The run for a push to `main` is owed after the merge | `f0afc9c5` |
+| AC-1.3 | `site/index.md:8,11`, `site/_layouts/default.html:14-15` | read `_site/index.html` | "self-hostable web app for tracking collectibles", "This site is coming soon." | `568565ea` |
+| AC-1.4 | `site/self-hosting.md:10-11` | read | one link, to `…/blob/main/app/README.md` | `568565ea` |
+| AC-1.5 | `site/licence.md:8-10` | read | "GNU Affero General Public License, version 3 (GNU AGPL v3)", link to `…/blob/main/LICENSE` | `568565ea` |
+| AC-1.6 | `site/_layouts/default.html:8,12,14-15` | grep of `_site/` for a loaded absolute address | none | `568565ea` |
+| AC-1.7 | `site/Gemfile:4,9`, `site/Gemfile.lock` `PLATFORMS`, `site/_config.yml:2-3,10-13` | read | `jekyll`, `bigdecimal`; `x86_64-linux`; strict Liquid | `568565ea` |
+| AC-1.8 | `site/.gitignore:1-5` | `git status --short --ignored site` | `!! site/.jekyll-cache/`, `!! site/_site/` only | `568565ea` |
+| AC-2.1 | `.github/workflows/site.yml` | `gh pr checks 516` | `Build the site: pass`. The run for a push to `main` is owed after the merge | `568565ea` |
 | AC-2.2 | pull request #517 | `gh pr view 517 --json files,statusCheckRollup` | files `site/README.md`; workflows Site and Root, no App; merged as `7b2e8761` | `cfc59262` |
-| AC-2.3 | `site.yml:9-18`, `app.yml:11-56` | script over both `paths` lists | no app path under `site/`; no site path under `app/`; shared: `.ruby-version` | `f0afc9c5` |
-| AC-2.4 | `site.yml:20-21,27,30-32,36-45` | script over `uses:` lines | no pin of `site.yml` missing from `app.yml` | `f0afc9c5` |
-| AC-2.5 | pull request #516 | `gh pr checks 516` | `Build the site: pass` at `f0afc9c5`; the app's shards were green at `6f0c6249` and are re-running on this head, which changed only `progress.md` | `f0afc9c5` |
+| AC-2.3 | `site.yml:9-18`, `app.yml:11-56` | script over both `paths` lists | no app path under `site/`; no site path under `app/`; shared: `.ruby-version` | `568565ea` |
+| AC-2.4 | `site.yml:20-21,27,30-32,36-45` | script over `uses:` lines | no pin of `site.yml` missing from `app.yml` | `568565ea` |
+| AC-2.5 | pull request #516 | `gh pr checks 516` | every check passed at `568565ea` | `568565ea` |
 | AC-3.1 | `.github/dependabot.yml:34-41`, `app/spec/advisory_response_spec.rb` | `bin/ci` (from `app/`) | "Continuous Integration passed" at `e46ced1b`; the reviewer's run of 11 spec files: 496 examples, 0 failures | `cec73298` |
-| AC-3.2 to AC-3.5 | the documents named in the spec | read (`verification.md`) | met; stale sentences nearby are Minor M2 and M3 | `f0afc9c5` |
-| AC-3.6 | `site/CLAUDE.md:1`, `site/AGENTS.md`, `site/README.md:11-15` | read | met; no session was opened in `site/` to watch the files load | `f0afc9c5` |
+| AC-3.2 to AC-3.5 | the documents named in the spec | read (`verification.md`) | met; stale sentences nearby are Minor M2 and M3 | `568565ea` |
+| AC-3.6 | `site/CLAUDE.md:1`, `site/AGENTS.md`, `site/README.md:11-15` | read | met; no session was opened in `site/` to watch the files load | `568565ea` |
 
 ## Diff Branch Coverage
 
@@ -61,16 +59,26 @@ script, and of a document criterion a reading. Commands run from `site/` at the 
 
 ## Deferred Minors
 
-- `Finding:` M1, `site/bin/build:12` keeps a `BUNDLE_GEMFILE` the caller already set, so run from inside another bundle (an app hook under `bundle exec`) it fails with a load error instead of building; assign it unconditionally — deferred
-- `Finding:` M2, `docs/repository-layout.md` still has "(today at `/`, with its security group)" in the Dependabot table and three sentences that speak of the move as future, under an opening that now says the document describes the layout as it is — deferred
-- `Finding:` M3, `app/docs/architecture/release-and-deploy.md`'s sentence on which gems get version updates predates this branch, says "a manifest names" and now reads as being about the Docker entry — deferred
-- `Finding:` M4, strict variables make `{{ page.x | default: … }}` and `{% if page.x %}` fail the build for a key a page doesn't set, and `site/AGENTS.md` doesn't warn about it — deferred
+None. The reviewer's four Minor findings were first recorded as deferred and then fixed at the maintainer's direction
+(2026-12-18), in `568565ea`:
+
+- M1, `site/bin/build` always uses the site's own `Gemfile`: red, `BUNDLE_GEMFILE=<the app's> site/bin/build` exit 1;
+  green, exit 0.
+- M2, `docs/repository-layout.md`: "(today at `/`, …)", "today's ci.yml" (twice), "moves to `app/.claude/`" and
+  "after the move" for the push hook now describe the layout as it is.
+- M3, `app/docs/architecture/release-and-deploy.md`: "Version updates of each Bundler entry reach only the gems its
+  `Gemfile` names".
+- M4, `site/AGENTS.md` says a template can't read a front matter key some page doesn't set.
+
+After the fixes, at `568565ea`: the probe script's six cases as before; the old-name check clean; 88 examples, 0
+failures in the four spec files that read the changed root files; and on #516 every check passed (`Build the site`,
+`deploy-guard`, `checks`, `RSpec (1/4)` to `(4/4)`, `ci`, both images).
 
 Declined to judge by the reviewer: whether `NOTICE`'s "no licence statement for it beyond the line under 'The
 repository'" implies the site's content is AGPL, which #401 has not ruled.
 
 ## User Approval
 
-- Approved by: not yet
-- Date:
-- Lists approved:
+- Approved by: James Thompson
+- Date: 2026-12-18
+- Lists approved: Rulings; Deferred Minors, by having the four fixed first (the chat answer "Fix the 4 minors first", whose terms were: fix them, re-verify, then PASS with the rulings approved)
