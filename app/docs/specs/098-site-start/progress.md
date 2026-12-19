@@ -40,3 +40,4 @@ Fix: M3 — the area doc's sentence on version updates names the Bundler entries
 Fix: M4 — site/AGENTS.md says what strict variables forbid — read
 Phase: review — complete — 2026-12-18 — evidence PASS
 Phase: finish — complete — 2026-12-18
+Ruling: the evidence's SHA moves from 568565ea to 85dee896 without a new sign-off question — the commits between changed documents only (lessons, the distillation log row, the index row), the two approved lists are unchanged, and the build probe and every check on the pull request were run again on the head — the maintainer reads the distillation in the pull request and can ask for the question

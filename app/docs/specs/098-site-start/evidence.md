@@ -1,7 +1,7 @@
 # Evidence: spec 098, start `site/` for wyrmshoard.com
 
 **Status:** PASS
-**SHA:** 568565ea5b4abe0acbb45ef764f28a3b90b139b9
+**SHA:** 85dee896cc7a9146a694dbb584f58c985efc474e
 
 One read-only `code-reviewer` reviewed `9f051026..cec73298` (the head differs from it only in this folder): **ready to
 merge, no Critical and no Important finding**, four Minor findings, no contract drift. The maintainer asked
@@ -79,9 +79,13 @@ repository'" implies the site's content is AGPL, which #401 has not ruled.
 
 ## Changes after the reviewed head
 
-After `568565ea` the branch changed documents only: this folder, five lessons under `docs/lessons/` (`e6502d4c`), the
-area doc's Distillation log row and the index row (`85dee896`), and the spec's frozen line (`426de5c8`). No file under
-`site/` or `.github/`, and no code, changed.
+The code review read `9f051026..cec73298` and the fix pass ended at `568565ea`. After it the branch changed documents
+only: this folder, five lessons under `docs/lessons/` (`e6502d4c`), and the distillation, which added the area doc's
+Distillation log row and rewrote the index row (`85dee896`) and added the spec's frozen line (`426de5c8`). No file
+under `site/` or `.github/`, and no code, changed. The SHA above is `85dee896`, the last commit that changed a file
+outside this folder and `docs/lessons/`. Verified again on the head `0fb70fe6`: the probe script's six cases as
+before, and every check on #516 passed (`Build the site`, `deploy-guard`, `checks`, the four RSpec shards, `ci`, both
+images). The approved lists did not change, so the approval below stands (a Ruling in `progress.md` records this).
 
 ## User Approval
 
