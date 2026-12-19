@@ -16,8 +16,12 @@ Third-party files in the repository
   app/config/third_party_licences.yml; the /licences page of a running instance shows that list and reads the gems'
   licences from the bundle.
 
-site/ and mobile/
-  These folders do not exist yet, and this file makes no licence statement for them.
+site/
+  The site for wyrmshoard.com. Whether it carries a licence of its own awaits the ruling named under "Not decided
+  here", and until then this file makes no licence statement for it beyond the line under "The repository".
+
+mobile/
+  This folder does not exist yet, and this file makes no licence statement for it.
 
 Not decided here
   Whether a folder carries a licence of its own, whether the AGPL-3.0 applies as "only" or "or any later version",

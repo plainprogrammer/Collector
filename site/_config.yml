@@ -1,0 +1,21 @@
+title: Wyrm's Hoard
+url: https://wyrmshoard.com
+baseurl: ""
+
+# A page at self-hosting.md is published as /self-hosting/.
+permalink: pretty
+
+# A mistake in a template stops the build instead of leaving a gap in a page: a syntax error, an unknown filter and an
+# undefined variable are all errors. bin/build also fails on what Jekyll only warns about, such as a missing layout.
+liquid:
+  error_mode: strict
+  strict_filters: true
+  strict_variables: true
+
+# Jekyll publishes every file it is not told to leave out. A file added to site/ that is not a page or an asset goes
+# here. (Jekyll already leaves out Gemfile, Gemfile.lock, vendor and files whose names start with a dot.)
+exclude:
+  - AGENTS.md
+  - CLAUDE.md
+  - README.md
+  - bin

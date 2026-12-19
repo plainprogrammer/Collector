@@ -1,14 +1,14 @@
 # AGENTS.md
 
 Rules for every agent working in this repository, whichever side it works on. A side's own instructions
-(`app/CLAUDE.md` for the app) add to these and are not repeated here.
+(`app/CLAUDE.md` for the app, `site/AGENTS.md` for the site) add to these and are not repeated here.
 
 ## The sides
 
-Wyrm's Hoard is a monorepo in place: `app/` (the self-hostable web app, the only side today), `site/` (the project's
-site, when it starts) and `mobile/` (native shells, when they start). The layout, what the root may hold and where each
-kind of work lives are in `docs/repository-layout.md`; that document is the one home of the layout, so this file points
-to it and does not copy it.
+Wyrm's Hoard is a monorepo in place: `app/` (the self-hostable web app, the only side that releases), `site/` (the
+project's site, a placeholder today) and `mobile/` (native shells, when they start). The layout, what the root may
+hold and where each kind of work lives are in `docs/repository-layout.md`; that document is the one home of the
+layout, so this file points to it and does not copy it.
 
 Work on a side starts in that side's folder: its instructions, hooks, rules and skills load only for a session started
 there. A session started at the root, or by `claude --worktree` (which starts at the worktree's root), changes into the

@@ -1,0 +1,48 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# The site's build check (spec 098): runs `jekyll build --strict_front_matter` and fails when Jekyll fails or when
+# Jekyll logs a warning or an error. Jekyll exits 0 after a warning, and a missing layout is only a warning to it, so
+# its exit status alone would pass a page with no layout. Only what Jekyll itself logs counts: a deprecation notice
+# that Ruby or a gem prints is not Jekyll's and fails nothing.
+#
+# Run it from anywhere; it builds site/ into site/_site/. The workflow (.github/workflows/site.yml) runs this file.
+
+Dir.chdir(File.expand_path("..", __dir__))
+# Always the site's own Gemfile, whatever bundle the caller runs in (a hook under the app's `bundle exec`, say).
+ENV["BUNDLE_GEMFILE"] = File.expand_path("Gemfile")
+
+require "bundler/setup"
+require "jekyll"
+
+# Counts the warnings and errors that pass through Jekyll's logger, and still prints them.
+module CountedProblems
+  class << self
+    attr_accessor :count
+  end
+  self.count = 0
+
+  def warn(...)
+    CountedProblems.count += 1
+    super
+  end
+
+  def error(...)
+    CountedProblems.count += 1
+    super
+  end
+end
+Jekyll::LogAdapter.prepend(CountedProblems)
+
+at_exit do
+  problems = CountedProblems.count
+  # A failed build has already set a non-zero status; this turns a build that "succeeded" with problems into a failure.
+  if $!.nil? && problems.positive?
+    $stderr.puts "bin/build: Jekyll logged #{problems} warning#{"s" unless problems == 1} or error#{"s" unless problems == 1}; the build check fails."
+    exit! 1
+  end
+end
+
+# The same program `bundle exec jekyll` runs.
+ARGV.replace(%w[build --strict_front_matter])
+load Gem.bin_path("jekyll", "jekyll")
